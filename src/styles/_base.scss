@@ -1,0 +1,36 @@
+@use "sass:color";
+@use "abstracts" as *;
+
+html,
+body {
+  height: 100%;
+  background-color: $color-canvas;
+  color: $color-on-dark;
+}
+
+body {
+  @include type("body-md");
+  color: $color-body;
+  background-color: $color-canvas;
+
+  font-feature-settings: $font-feature-settings-base;
+  font-family: $font-family-base;
+}
+
+::selection {
+  background-color: $color-hairline-strong;
+  color: $color-on-dark;
+}
+
+:focus-visible {
+  outline: 2px solid $color-accent-blue;
+  outline-offset: 2px;
+  border-radius: $radius-xs;
+}
+
+
+@each $name, $color in $surface-ladder {
+  .surface-#{$name} {
+    background-color: $color;
+  }
+}

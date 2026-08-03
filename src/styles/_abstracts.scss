@@ -1,0 +1,117 @@
+@use 'sass:list';
+@use 'sass:map';
+
+$color-primary:            #ffffff;
+$color-primary-pressed:    #e8e8e8;
+$color-on-primary:         #000000;
+ 
+$color-ink:                #f4f4f6;
+$color-body:                #cdcdcd;
+$color-charcoal:           #d3d3d4;
+$color-mute:               #9c9c9d;
+$color-ash:                #6a6b6c;
+$color-stone:              #434345;
+ 
+$color-on-dark:            #ffffff;
+$color-on-dark-mute:       rgba(255, 255, 255, 0.72);
+ 
+$color-canvas:             #07080a;
+$color-surface:            #0d0d0d;
+$color-surface-elevated:   #101111;
+$color-surface-card:       #121212;
+ 
+$color-button-fg:          #18191a;
+ 
+$color-hairline:           #242728;
+$color-hairline-soft:      rgba(255, 255, 255, 0.08);
+$color-hairline-strong:    rgba(255, 255, 255, 0.16);
+ 
+$color-accent-blue:        #57c1ff;
+$color-accent-blue-soft:   rgba(87, 193, 255, 0.15);
+$color-accent-red:         #ff6161;
+$color-accent-red-soft:    rgba(255, 97, 97, 0.15);
+$color-accent-green:       #59d499;
+$color-accent-green-soft:  rgba(89, 212, 153, 0.15);
+$color-accent-yellow:      #ffc533;
+$color-accent-yellow-soft: rgba(255, 197, 51, 0.15);
+ 
+$color-hero-stripe-start:  #ff5757;
+$color-hero-stripe-end:    #a1131a;
+ 
+$color-key-bg-start:       #121212;
+$color-key-bg-end:         #0d0d0d;
+
+$surface-ladder: (
+  canvas:   $color-canvas,
+  surface:  $color-surface,
+  elevated: $color-surface-elevated,
+  card:     $color-surface-card,
+);
+
+$font-family-base: "Inter", sans-serif;
+$font-feature-settings-base: "calt", "kern", "liga", "ss03";
+$font-feature-settings-display: "calt", "kern", "ss02", "ss03", "ss08";
+
+$type-scale: (
+  display-xl:      (64px, 600, 1.1,  0px),
+  display-lg:      (56px, 500, 1.17, 0.2px),
+  heading-xl:      (24px, 500, 1.6,  0.2px),
+  heading-lg:       (22px, 500, 1.15, 0px),
+  heading-md:      (20px, 500, 1.4,  0.2px),
+  heading-sm:      (18px, 500, 1.4,  0.2px),
+  body-lg:         (18px, 400, 1.6,  0px),
+  body-md:         (16px, 400, 1.6,  0px),
+  body-strong:     (16px, 500, 1.4,  0.2px),
+  body-sm:         (14px, 400, 1.6,  0px),
+  body-sm-strong:  (14px, 500, 1.6,  0.2px),
+  caption-md:      (13px, 400, 1.4,  0.1px),
+  caption-sm:      (12px, 400, 1.5,  0.4px),
+  link-md:         (16px, 500, 1.4,  0.3px),
+  button-md:       (14px, 500, 1.6,  0.2px),
+);
+
+$radius-none: 0px;
+$radius-xs:   4px;
+$radius-sm:   6px;
+$radius-md:   8px;
+$radius-lg:   10px;
+$radius-xl:   16px;
+$radius-full: 9999px;
+
+$space-xxs:    2px;
+$space-xs:     4px;
+$space-sm:     8px;
+$space-md:     12px;
+$space-lg:     16px;
+$space-xl:     24px;
+$space-xxl:    32px;
+$space-section: 96px;
+
+@mixin type($name) {
+  $t: map.get($type-scale, $name);
+ 
+  @if not $t {
+    @warn "Unknown type token: #{$name}";
+  } @else {
+    font-family: $font-family-base;
+    font-size: list.nth($t, 1);
+    font-weight: list.nth($t, 2);
+    line-height: list.nth($t, 3);
+    letter-spacing: list.nth($t, 4);
+    font-feature-settings: $font-feature-settings-base;
+  }
+}
+
+$bounce-transition: linear(
+	0,
+	0.341 7.8%,
+	0.609 16.1%,
+	0.807 25%,
+	0.882 29.8%,
+	0.941 34.8%,
+	1.007 44%,
+	1.035 54.6%,
+	1.035 63.2%,
+	1.006 86.3%,
+	1
+);

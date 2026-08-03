@@ -1,0 +1,98 @@
+@use "abstracts" as *;
+
+h1 {
+  @include type("display-xl");
+  color: $color-ink;
+  font-feature-settings: $font-feature-settings-display;
+}
+
+h2 {
+  @include type("display-lg");
+  color: $color-ink;
+  font-feature-settings: $font-feature-settings-display;
+}
+
+h3 {
+  @include type("heading-xl");
+  color: $color-ink;
+}
+
+h4 {
+  @include type("heading-lg");
+  color: $color-ink;
+}
+
+h5 {
+  @include type("heading-md");
+  color: $color-ink;
+}
+
+h6 {
+  @include type("heading-sm");
+  color: $color-ink;
+}
+
+p {
+  @include type("body-md");
+  color: $color-body;
+}
+
+small {
+  @include type("caption-md");
+  color: $color-mute;
+}
+
+strong,
+b {
+  @include type("body-strong");
+}
+
+a.link {
+  @include type("link-md");
+  color: $color-on-dark;
+  transition: color 0.15s ease;
+
+  &:hover {
+    color: $color-mute;
+  }
+}
+
+button {
+  font: inherit;
+
+  @include type("button-md");
+
+  border-radius: $radius-md;
+  padding: 0.5rem;
+
+  background-color: transparent;
+
+  border: none;
+}
+
+hr {
+  border: none;
+  border-top: 1px solid $color-hairline;
+}
+
+section {
+  padding-top: $space-section;
+  padding-bottom: $space-section;
+}
+
+// bits ui
+[data-toolbar-group] {
+  padding: 1rem;
+
+  background-color: rgba($color-stone, 0.3);
+  
+  border-radius: $radius-full;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+
+  [data-toolbar-item] {
+    background-color: rgba($color-accent-blue-soft, 0.3);
+  }
+}
