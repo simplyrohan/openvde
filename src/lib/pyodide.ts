@@ -1,3 +1,5 @@
+import type { MeshData } from "./mesh.types";
+
 let worker: Worker;
 
 export function initPyodide() {
@@ -7,13 +9,25 @@ export function initPyodide() {
       type: "module",
     });
     worker.addEventListener("message", (event) => {
-      if (event.data.status == "ready") resolve();
+      if (event.data.status == "ready") {
+        window.addEventListener("beforeunload", () => {
+          console.log("terminating worker");
+          worker.terminate();
+        });
+        resolve();
+      }
     });
   });
 }
 
-export function runScript(script) {
+export function runScript(script: string) {
   worker.postMessage({
     script,
+  });
+
+  return new Promise<any>((resolve) => {
+    worker.addEventListener("message", (event) => {
+      resolve(event.data.response as MeshData);
+    });
   });
 }

@@ -7,6 +7,16 @@ button {
   }
 }
 
+button.primary {
+  // background-color: $red;
+  padding: 0.75rem;
+  border: 0.75px solid $hairline;
+  // background-color: $blue-soft;
+  border-radius: $radius-lg;
+
+  font-weight: 400;
+}
+
 .lucide,
 svg[data-lucide] {
   width: 1.1em;
