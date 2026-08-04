@@ -23,9 +23,9 @@
   scene.add(new THREE.Mesh(new THREE.BoxGeometry(10, 10, 10)));
 </script>
 
-{#await pyodideInit}
+<!-- {#await pyodideInit}
   <b>Loading pyodide...</b>
-{/await}
+{/await} -->
 
 <Viewer {scene} />
 

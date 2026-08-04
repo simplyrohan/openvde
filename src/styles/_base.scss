@@ -4,33 +4,29 @@
 html,
 body {
   height: 100%;
-  background-color: $color-canvas;
-  color: $color-on-dark;
+  background-color: $bg-1;
+  color: $white;
+  padding: 0;
+  margin: 0;
 }
 
 body {
-  @include type("body-md");
-  color: $color-body;
-  background-color: $color-canvas;
+  color: $white;
 
-  font-feature-settings: $font-feature-settings-base;
-  font-family: $font-family-base;
+  // font-feature-settings: $font-feature-settings-base;
+  font-family: "Inter Variable", sans-serif;
+
+  overflow-y: hidden;
+
 }
 
 ::selection {
-  background-color: $color-hairline-strong;
-  color: $color-on-dark;
+  background-color: $accent-soft;
+  // color: green;
 }
 
 :focus-visible {
-  outline: 2px solid $color-accent-blue;
+  outline: 2px solid $blue;
   outline-offset: 2px;
-  border-radius: $radius-xs;
-}
-
-
-@each $name, $color in $surface-ladder {
-  .surface-#{$name} {
-    background-color: $color;
-  }
+  // border-radius: $radius-xs;
 }
