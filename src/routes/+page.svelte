@@ -4,10 +4,11 @@
 
   import * as THREE from "three";
   import Viewer from "$lib/Viewer.svelte";
-  import FeatureBar from "./FeatureBar.svelte";
+  import ToolBar from "./ToolBar.svelte";
   import ScriptEditor from "./ScriptEditor.svelte";
   import type { MeshData } from "$lib/mesh.types";
   import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+  import { toolGroups } from "./tools";
 
   let ready = $state(false);
   onMount(async () => {
@@ -63,7 +64,7 @@
 
 <Viewer {scene} />
 
-<FeatureBar />
+<ToolBar {toolGroups} />
 
 <ScriptEditor bind:meshData />
 

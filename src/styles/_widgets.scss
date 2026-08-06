@@ -1,8 +1,9 @@
 @use "abstracts" as *;
 
 button {
+  transition: background-color 0.2s ease-in-out;
   &:hover {
-    background-color: rgba($bg-3, 0.8);
+    background-color: rgba($bg-3, 0.4);
     cursor: pointer;
   }
 }
@@ -25,14 +26,15 @@ svg[data-lucide] {
 
 [data-dropdown-menu-trigger] {
   padding: 0.1rem;
-  border-radius: $radius-xl - 0.5rem;
+  border-radius: $radius-md;
 
   font-size: 1rem;
   color: $secondary;
 }
 
-[data-dropdown-menu-content] {
-  background-color: rgba($bg-2, 0.6);
+[data-dropdown-menu-content],
+[data-command-content] {
+  background-color: rgba($bg-2, 0.9);
 
   border: $hairline 0.75px solid;
   border-radius: $radius-xl;
@@ -43,21 +45,38 @@ svg[data-lucide] {
 }
 
 [data-dropdown-menu-content],
-[data-dropdown-menu-group] {
+[data-dropdown-menu-group],
+[data-command-content],
+[data-command-group] {
   display: flex;
   flex-direction: column;
   gap: 0.2rem;
 }
 
-[data-dropdown-menu-group-heading] {
+[data-dropdown-menu-group-heading],
+[data-command-group-heading] {
   font-family: monospace;
   font-weight: 900;
   text-transform: uppercase;
-  margin-bottom: 0.25rem;
+  // margin-bottom: 0.25rem;
   padding: 0.25rem;
+
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  hr {
+    height: 0.1px;
+    border: 0.1px rgba($white, 0.5) solid;
+    min-width: 0.35rem;
+
+    &:last-of-type {
+      flex-grow: 1;
+    }
+  }
 }
 
-[data-dropdown-menu-item] > button {
+[data-command-item],
+[data-dropdown-menu-item] {
   display: flex;
   gap: 0.5rem;
   align-items: center;
@@ -65,6 +84,20 @@ svg[data-lucide] {
   font-size: 1.1rem;
 
   width: 100%;
-  border-radius: $radius-xl - 0.75rem;
-  padding: 0.25rem;
+  border-radius: $radius-sm;
+  padding: 0.5rem;
+
+  transition: background-color 0.2s ease-in-out;
+  &:hover {
+    background-color: rgba($bg-3, 0.4);
+    cursor: pointer;
+  }
+}
+
+[data-command-input] {
+  background-color: rgba($bg-2, 0);
+  border-radius: $radius-sm;
+  padding: 0.5rem;
+
+  margin-bottom: 0.25rem;
 }
