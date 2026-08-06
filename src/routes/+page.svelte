@@ -1,69 +1,100 @@
 <script lang="ts">
-  import { execBD } from "$lib/exec-bd";
   import { initPyodide } from "$lib/pyodide";
   import { onMount } from "svelte";
-
-  import { Accordion } from "bits-ui";
 
   import * as THREE from "three";
   import Viewer from "$lib/Viewer.svelte";
   import FeatureBar from "./FeatureBar.svelte";
   import ScriptEditor from "./ScriptEditor.svelte";
   import type { MeshData } from "$lib/mesh.types";
+  import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 
-  let pyodideInit: Promise<void>;
+  let ready = $state(false);
   onMount(async () => {
-    pyodideInit = initPyodide();
+    let pyodideInit = initPyodide();
     await pyodideInit;
+    ready = true;
   });
-
-  let script: string = "";
 
   // ---- Viewport
   let scene: THREE.Scene = new THREE.Scene();
 
   let meshData: MeshData | undefined = $state();
 
-  let mesh: THREE.Mesh = new THREE.Mesh(new THREE.BoxGeometry(10, 10, 10));
+  let mesh: THREE.Mesh | THREE.Group = new THREE.Mesh(
+    new THREE.BoxGeometry(10, 10, 10),
+  );
 
+  let loader = new GLTFLoader();
   scene.add(mesh);
   $effect(() => {
     if (!meshData) return;
     if (mesh) scene.remove(mesh);
 
-    let geometry = new THREE.BufferGeometry();
+    let arrayBuffer = meshData.buffer;
 
-    let vertices = new Float32Array(meshData.vertices);
-    geometry.setAttribute("position", new THREE.BufferAttribute(vertices, 3));
+    console.time("parsed model in");
+    loader.parse(
+      arrayBuffer,
+      "",
+      (gltf) => {
+        gltf.scene.traverse((child) => {
+          if (child.isMesh) {
+            child.material = new THREE.MeshStandardMaterial({
+              color: 0x00ff00,
+            }); // Assigns new material to all meshes
+          }
+        });
 
-    let indices = new Uint32Array(meshData.indices);
-    geometry.setIndex(new THREE.BufferAttribute(indices, 1));
+        mesh = gltf.scene;
 
-    geometry.computeVertexNormals();
+        mesh.scale.set(1000, 1000, 1000);
 
-    let colors = ["red", "green", "blue"];
-    let material = new THREE.MeshStandardMaterial({
-      color: colors[Math.floor((Math.random() * 30) / 10)],
-    });
-    mesh = new THREE.Mesh(geometry, material);
-    scene.add(mesh);
+        scene.add(mesh);
+        console.log("Model loaded successfully!");
+      },
+      (error) => {
+        console.error("error occurred while parsing:", error);
+      },
+    );
+    console.timeEnd("parsed model in");
   });
 </script>
 
-<!-- {#await pyodideInit}
-  <b>Loading pyodide...</b>
-{/await} -->
-
 <Viewer {scene} />
-
-<!-- <textarea bind:value={script}></textarea>
-
-<button
-  onclick={() => {
-    execBD(script);
-  }}>Run</button
-> -->
 
 <FeatureBar />
 
 <ScriptEditor bind:meshData />
+
+<div class="loading-banner" class:ready>
+  <span>Loading OpenVDE...</span>
+</div>
+
+<style lang="scss">
+  @use "../styles/abstracts" as *;
+
+  .loading-banner {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background-color: rgba($bg-1, 0.5);
+    backdrop-filter: blur(0.5rem);
+
+    opacity: 1;
+
+    transition: 0.2s;
+    transition-behavior: allow-discrete;
+    &.ready {
+      opacity: 0;
+      visibility: hidden;
+    }
+  }
+</style>

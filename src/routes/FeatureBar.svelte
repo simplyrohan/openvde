@@ -101,11 +101,4 @@
       }
     }
   }
-
-  // [data-toolbar-root],
-  // [data-toolbar-group] {
-  // }
-
-  // [data-toolbar-item] {
-  //   background-color: transparent;
 </style>

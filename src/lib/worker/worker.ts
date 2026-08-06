@@ -10,6 +10,7 @@ let pyodide: PyodideAPI;
 
 async function initPyodide() {
   console.log("loading pyodide...");
+  console.time("loaded pyodide in");
   pyodide = await loadPyodide({
     indexURL: `https://cdn.jsdelivr.net/pyodide/v${pyodideVersion}/full/`,
   });
@@ -50,22 +51,29 @@ site.getsitepackages()[0]
     console.log("using site_packages from indexeddb");
   }
 
+  console.timeEnd("loaded pyodide in");
   console.log("done!");
 }
 
-await initPyodide();
-self.postMessage({
-  status: "ready",
+initPyodide().then(() => {
+  self.postMessage({
+    status: "ready",
+  });
 });
 
 self.addEventListener("message", async (event) => {
   let { script } = event.data;
 
-  let res = await pyodide.runPythonAsync(script);
+  console.time("ran script in");
+  await pyodide.runPythonAsync(script);
+  console.timeEnd("ran script in");
+
   console.log("ran script");
-  console.log(typeof res)
+
+  let file = pyodide.FS.readFile("part.glb");
+
   postMessage({
     status: "done",
-    response: JSON.parse(JSON.stringify(res)),
+    response: file,
   });
 });

@@ -8,29 +8,29 @@ export async function execBD(script: string) {
   let part = script.split("\n").at(-1);
   console.log(`extracting ${part}`);
 
-  script += `
-vertices, triangles = ${part}.part.tessellate(tolerance=0.1, angular_tolerance=0.1)
+  let profiledScript = `
+import time
 
-flat_vertices = []
-for v in vertices:
-    flat_vertices.extend([v.X, v.Y, v.Z])
+__startTimeExecBD__ = time.time()
+`;
+  profiledScript += script;
 
-flat_indices = []
-for t in triangles:
-    flat_indices.extend(list(t))
+  profiledScript += `
 
-mesh_data = {
-    "vertices": flat_vertices,
-    "indices": flat_indices
-}
+print(f"Generated model in {time.time() - __startTimeExecBD__}sec")
 
-mesh_data
+__startTimeExecBD__ = time.time()
+
+from build123d import export_gltf
+export_gltf(${part}.part, "part.glb", binary=True, linear_deflection=1e-1, angular_deflection=0.5)
+
+print(f"Exported model in {time.time() - __startTimeExecBD__}sec")
 `;
 
   console.log("running script...");
 
   if (import.meta.env.VITE_WEB) {
-    return await runScript(script);
+    return await runScript(profiledScript);
   } else {
     throw "Unsupported env";
   }
