@@ -34,5 +34,8 @@ async def bootstrap(version: str | None = None) -> None:
     spec = f"build123d=={version}" if version else "build123d"
     await micropip.install(spec)
 
+    print("Installing trimesh")
+    await micropip.install("trimesh")
+
 
 await bootstrap()

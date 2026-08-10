@@ -76,7 +76,6 @@
     scene.add(spotLight);
     scene.add(ambientLight);
 
-
     // Three.js main loop
     (function animate() {
       resize();
@@ -89,7 +88,32 @@
   });
 </script>
 
-<div class="viewer" bind:this={viewport}>
+<!-- svelte-ignore a11y_click_events_have_key_events -->
+<!-- svelte-ignore a11y_no_static_element_interactions -->
+<div
+  class="viewer"
+  bind:this={viewport}
+  onclick={(event) => {
+    let raycaster = new THREE.Raycaster();
+    let cursor = new THREE.Vector2(
+      (event.offsetX / viewWidth) * 2 - 1,
+      -(event.offsetY / viewHeight) * 2 + 1,
+    );
+    raycaster.setFromCamera(cursor, camera);
+
+    let intersects = raycaster.intersectObjects(scene.children, true);
+
+    if (intersects.length > 0) {
+      let mesh = intersects[0].object as THREE.Mesh;
+
+      if (mesh.material.color.getHex() == 0xff0000) {
+        mesh.material.color.set(0x00ff00);
+      } else {
+        mesh.material.color.set(0xff0000);
+      }
+    }
+  }}
+>
   <canvas bind:this={canvas}></canvas>
 </div>
 

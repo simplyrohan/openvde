@@ -8,7 +8,7 @@
   import ScriptEditor from "./ScriptEditor.svelte";
   import type { MeshData } from "$lib/mesh.types";
   import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
-  import { toolGroups } from "./tools";
+  import { toolGroups, type ToolGroup } from "./tools";
 
   let ready = $state(false);
   onMount(async () => {
@@ -46,10 +46,11 @@
             }); // Assigns new material to all meshes
           }
         });
+        console.log(gltf.scenes);
 
         mesh = gltf.scene;
 
-        mesh.scale.set(1000, 1000, 1000);
+        const size = new THREE.Vector3();
 
         scene.add(mesh);
         console.log("Model loaded successfully!");
@@ -60,11 +61,13 @@
     );
     console.timeEnd("parsed model in");
   });
+
+  let toolbars: ToolGroup[][] = [toolGroups];
 </script>
 
 <Viewer {scene} />
 
-<ToolBar {toolGroups} />
+<ToolBar toolGroups={toolbars.at(-1)!} />
 
 <ScriptEditor bind:meshData />
 

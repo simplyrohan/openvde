@@ -1,12 +1,27 @@
 import { defineConfig } from "vite";
 import { sveltekit } from "@sveltejs/kit/vite";
-// @ts-expect-error type error without @types/node package
+import { viteStaticCopy } from "vite-plugin-static-copy";
+import { dirname, join } from "path";
+import { fileURLToPath } from "url";
+
 import process from "node:process";
+
 const host = process.env.TAURI_DEV_HOST;
 
+function getPyodideCopyPlugin() {
+  const pyodideDir = dirname(fileURLToPath(import.meta.resolve("pyodide")));
+  return viteStaticCopy({
+    targets: [
+      { src: `${pyodideDir}/*.{js,mjs,wasm,zip,json}`, dest: "assets/pyodide", rename: { stripBase: true } },
+    ],
+  });
+}
 // https://vite.dev/config/
 export default defineConfig(() => ({
-  plugins: [sveltekit()],
+  optimizeDeps: {
+    exclude: ["pyodide"],
+  },
+  plugins: [sveltekit(), getPyodideCopyPlugin()],
 
   // Vite options tailored for Tauri development and only applied in `tauri dev` or `tauri build`
   //

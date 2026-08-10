@@ -55,10 +55,10 @@ svg[data-lucide] {
 
 [data-dropdown-menu-group-heading],
 [data-command-group-heading] {
-  font-family: monospace;
-  font-weight: 900;
+  font-family: "Geist Mono Variable", monospace;
+  font-weight: 500;
+  font-size: 0.85rem;
   text-transform: uppercase;
-  // margin-bottom: 0.25rem;
   padding: 0.25rem;
 
   display: flex;
@@ -99,5 +99,5 @@ svg[data-lucide] {
   border-radius: $radius-sm;
   padding: 0.5rem;
 
-  margin-bottom: 0.25rem;
+  margin-bottom: 0.5rem;
 }
