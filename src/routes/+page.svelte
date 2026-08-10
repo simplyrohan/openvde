@@ -3,12 +3,14 @@
   import { onMount } from "svelte";
 
   import * as THREE from "three";
-  import Viewer from "$lib/Viewer.svelte";
   import ToolBar from "./ToolBar.svelte";
   import ScriptEditor from "./ScriptEditor.svelte";
   import type { MeshData } from "$lib/mesh.types";
   import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
   import { toolGroups, type ToolGroup } from "./tools";
+  import Viewer2 from "$lib/Viewer2.svelte";
+  import Model from "./Model.svelte";
+  import Scene from "./Scene.svelte";
 
   let ready = $state(false);
   onMount(async () => {
@@ -22,15 +24,20 @@
 
   let meshData: MeshData | undefined = $state();
 
-  let mesh: THREE.Mesh | THREE.Group = new THREE.Mesh(
-    new THREE.BoxGeometry(10, 10, 10),
-  );
+  // let mesh: THREE.Mesh | THREE.Group = new THREE.Mesh(
+  //   new THREE.BoxGeometry(10, 10, 10),
+  // );
+
+  // mesh.material = new THREE.MeshPhysicalMaterial({
+  //   color: 0x00ff00,
+  // }); // Assigns new material to all meshes
+  let model: THREE.Group | undefined = $state();
 
   let loader = new GLTFLoader();
-  scene.add(mesh);
+  // scene.add(mesh);
   $effect(() => {
     if (!meshData) return;
-    if (mesh) scene.remove(mesh);
+    // if (mesh) scene.remove(mesh);
 
     let arrayBuffer = meshData.buffer;
 
@@ -41,18 +48,21 @@
       (gltf) => {
         gltf.scene.traverse((child) => {
           if (child.isMesh) {
-            child.material = new THREE.MeshStandardMaterial({
+            child.geometry.computeVertexNormals();
+            child.material = new THREE.MeshPhysicalMaterial({
               color: 0x00ff00,
             }); // Assigns new material to all meshes
           }
         });
-        console.log(gltf.scenes);
+        // console.log(gltf.scenes);
 
-        mesh = gltf.scene;
+        // mesh = gltf.scene;
 
-        const size = new THREE.Vector3();
+        // const size = new THREE.Vector3();
 
-        scene.add(mesh);
+        // scene.add(mesh);
+        model = gltf.scene;
+
         console.log("Model loaded successfully!");
       },
       (error) => {
@@ -65,7 +75,12 @@
   let toolbars: ToolGroup[][] = [toolGroups];
 </script>
 
-<Viewer {scene} />
+<!-- <Viewer {scene} /> -->
+<Viewer2>
+  <Scene>
+    <Model model={model!} />
+  </Scene>
+</Viewer2>
 
 <ToolBar toolGroups={toolbars.at(-1)!} />
 

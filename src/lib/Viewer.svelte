@@ -11,7 +11,7 @@
   let viewWidth: number = $state(0);
   let viewHeight: number = $state(0);
 
-  let camera: THREE.PerspectiveCamera;
+  let camera: THREE.OrthographicCamera;
   let renderer: THREE.WebGLRenderer;
 
   let controls: OrbitControls;
@@ -22,7 +22,13 @@
   $effect(() => {
     if (!viewWidth || !viewHeight) return;
 
-    camera.aspect = viewWidth / viewHeight;
+    let aspect = viewWidth / viewHeight;
+    let d = 50; // Controls the view zoom scale
+
+    camera.left = -d * aspect;
+    camera.right = d * aspect;
+    camera.top = d;
+    camera.bottom = -d;
     camera.updateProjectionMatrix();
 
     renderer.setSize(viewWidth, viewHeight);
@@ -47,8 +53,19 @@
 
     viewWidth = viewport.clientWidth;
     viewHeight = viewport.clientHeight;
+
+    let aspect = viewWidth / viewHeight;
+    let d = 50; // Controls the view zoom scale
+
     // ---- Camera
-    camera = new THREE.PerspectiveCamera(75, viewWidth / viewHeight);
+    camera = new THREE.OrthographicCamera(
+      -d * aspect,
+      d * aspect,
+      d,
+      -d,
+      1,
+      1000,
+    );
     camera.position.x = 150;
     camera.position.y = 150;
     camera.position.z = 150;
@@ -66,15 +83,16 @@
     controls = new OrbitControls(camera, canvas);
 
     // ---- Lighting
-    const spotLight = new THREE.DirectionalLight(0xffffff, 1.25);
+    const spotLight = new THREE.DirectionalLight(0xffffff, 0.8);
+    camera.add(spotLight);
+    scene.add(camera);
+
     spotLight.position.set(100, 100, 100);
 
-    const ambientLight = new THREE.AmbientLight(0xffffff);
-    ambientLight.position.set(0, 0, 0);
-    ambientLight.intensity = 1;
-
-    scene.add(spotLight);
+    const ambientLight = new THREE.AmbientLight(0xffffff, 0.4);
     scene.add(ambientLight);
+    // ambientLight.position.set(0, 0, 0);
+    // ambientLight.intensity = 1;
 
     // Three.js main loop
     (function animate() {
@@ -86,6 +104,8 @@
 
     console.log("viewer initialized");
   });
+
+  let mouseDownPos = [0, 0];
 </script>
 
 <!-- svelte-ignore a11y_click_events_have_key_events -->
@@ -93,7 +113,18 @@
 <div
   class="viewer"
   bind:this={viewport}
-  onclick={(event) => {
+  onmousedown={(event) => {
+    mouseDownPos = [event.offsetX, event.offsetY];
+  }}
+  onmouseup={(event) => {
+    if (
+      Math.abs(event.offsetX - mouseDownPos[0]) > 8 &&
+      Math.abs(event.offsetY - mouseDownPos[1]) > 8
+    ) {
+      // viewer movement
+      return;
+    }
+
     let raycaster = new THREE.Raycaster();
     let cursor = new THREE.Vector2(
       (event.offsetX / viewWidth) * 2 - 1,
