@@ -1,24 +1,12 @@
 <script lang="ts">
-  import { Box, ChevronUp, PencilRuler, type LucideIcon } from "@lucide/svelte";
-  import {
-    Button,
-    Command,
-    DropdownMenu,
-    Toolbar,
-    type CommandInputProps,
-  } from "bits-ui";
-  import type { Component } from "svelte";
-  import type { LucideProps } from "@lucide/svelte";
+  import { currentFeature } from "$lib/featureMenu.svelte";
+  import type { Tool, ToolGroup } from "$lib/tools.types";
+  import { ChevronUp } from "@lucide/svelte";
+  import { Command, DropdownMenu } from "bits-ui";
 
-  export interface Tool {
-    name: string;
-    icon: Component<LucideProps>;
-    callback: () => void;
-  }
+  let { toolGroup }: { toolGroup: ToolGroup } = $props();
 
-  let { name, tools }: { name: string; tools: Tool[] } = $props();
-
-  let DefaultIcon = $derived(tools[0].icon);
+  let DefaultIcon = $derived(toolGroup.tools[0].icon); // svelte needs a better way to have dynamic components or I'm being stupid, idk
 
   let isOpen = $state(false);
 
@@ -29,13 +17,15 @@
 <span class="featurebar-option">
   <button data-feature>
     <DefaultIcon
-      onclick={tools[0].callback}
+      onclick={() => {
+        currentFeature.feature = new toolGroup.tools[0]();
+      }}
       strokeWidth={1.2}
       absoluteStrokeWidth
     />
   </button>
 
-  {#if tools.length > 1}
+  {#if toolGroup.tools.length > 1}
     <DropdownMenu.Root bind:open={isOpen}>
       <DropdownMenu.Trigger>
         <ChevronUp strokeWidth={2.5} absoluteStrokeWidth />
@@ -43,7 +33,7 @@
       <DropdownMenu.Content sideOffset={16} preventScroll={false}>
         <Command.Root>
           <Command.Input
-            placeholder="Search for {name.toLowerCase()}..."
+            placeholder="Search for {toolGroup.name.toLowerCase()}..."
             bind:ref={input}
           />
           <Command.List>
@@ -51,20 +41,24 @@
               <Command.Group>
                 <Command.GroupHeading>
                   <hr />
-                  <span>{name}</span>
+                  <span>{toolGroup.name}</span>
                   <hr />
                 </Command.GroupHeading>
                 <Command.GroupItems>
                   <Command.Empty
                     ><span class="secondary"
-                      >No matching {name.toLowerCase()}</span
+                      >No matching {toolGroup.name.toLowerCase()}</span
                     ></Command.Empty
                   >
 
-                  {#each tools as { name, icon: Icon, callback }}
-                    <Command.Item onSelect={callback}>
+                  {#each toolGroup.tools as { icon: Icon, ...tool }}
+                    <Command.Item
+                      onSelect={() => {
+                        currentFeature.feature = new toolGroup.tools[0]();
+                      }}
+                    >
                       <Icon strokeWidth={1.2} absoluteStrokeWidth />
-                      <span>{name}</span>
+                      <span>{tool.toolName}</span>
                     </Command.Item>
                   {/each}
                 </Command.GroupItems>

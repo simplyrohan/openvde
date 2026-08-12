@@ -1,13 +1,13 @@
 <script lang="ts">
   import ToolOption from "./ToolOption.svelte";
-  import type { ToolGroup } from "./tools";
+  import type { ToolGroup } from "../lib/tools.types";
 
   let { toolGroups }: { toolGroups: ToolGroup[] } = $props();
 </script>
 
 <div class="featurebar">
   {#each toolGroups as toolGroup}
-    <ToolOption name={toolGroup.name} tools={toolGroup.tools} />
+    <ToolOption {toolGroup} />
   {/each}
 </div>
 

@@ -7,10 +7,12 @@
   import ScriptEditor from "./ScriptEditor.svelte";
   import type { MeshData } from "$lib/mesh.types";
   import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
-  import { toolGroups, type ToolGroup } from "./tools";
+  import { type ToolGroup } from "../lib/tools.types";
   import Viewer2 from "$lib/Viewer2.svelte";
   import Model from "./Model.svelte";
   import Scene from "./Scene.svelte";
+  import FeatureMenu from "./FeatureMenu.svelte";
+  import { toolGroups } from "$lib/tools";
 
   let ready = $state(false);
   onMount(async () => {
@@ -54,13 +56,7 @@
             }); // Assigns new material to all meshes
           }
         });
-        // console.log(gltf.scenes);
 
-        // mesh = gltf.scene;
-
-        // const size = new THREE.Vector3();
-
-        // scene.add(mesh);
         model = gltf.scene;
 
         console.log("Model loaded successfully!");
@@ -85,6 +81,8 @@
 <ToolBar toolGroups={toolbars.at(-1)!} />
 
 <ScriptEditor bind:meshData />
+
+<FeatureMenu />
 
 <div class="loading-banner" class:ready>
   <span>Loading OpenVDE...</span>
