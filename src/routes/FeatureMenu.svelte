@@ -11,7 +11,7 @@
     {/each}
   </div>
 {/if}
-
+  
 <style lang="scss">
   @use "../styles/abstracts" as *;
 

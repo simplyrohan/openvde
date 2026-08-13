@@ -1,38 +1,76 @@
-import { Box, Pencil, PencilRuler, type LucideProps } from "@lucide/svelte";
+import { type LucideProps } from "@lucide/svelte";
 import type { Component } from "svelte";
 import { z } from "zod";
+import type { Generatable } from "./generation.types";
+import type { Primitive } from "./primitives.types";
+import type { PyProxy } from "pyodide/ffi";
 
-export interface ToolStatics<
-  Schema extends z.ZodObject<any> = z.ZodObject<any>,
-> {
-  new (): Tool<Schema>;
-  toolName: string;
-  icon: Component<LucideProps>;
+type BaseField = {
+  key: string;
+  label: string;
+  showIf?: (values: any) => boolean;
+};
 
-  parameterSchema: Schema;
-}
+type TextField = BaseField & { type: "text"; default?: string };
+type NumberField = BaseField & { type: "number"; default?: number };
+type CheckboxField = BaseField & { type: "checkbox"; default?: boolean };
+type SelectField<
+  Opt extends readonly { label: string; value: string }[] = any,
+> = BaseField & {
+  type: "select";
+  options: Opt;
+  default?: Opt[number]["value"];
+};
+type GroupField<Fs extends readonly Field[] = readonly Field[]> = BaseField & {
+  type: "group";
+  fields: Fs;
+}; // nests
 
-export interface ToolClass<
-  Schema extends z.ZodObject<any> = z.ZodObject<any>,
-> extends ToolStatics<Schema> {
-  new (): Tool<Schema>;
-}
+export type Field =
+  | TextField
+  | NumberField
+  | CheckboxField
+  | SelectField
+  | GroupField;
 
-export function staticImplements<T>() {
-  return <U extends T>(constructor: U) => constructor;
-}
+type FieldValue<F extends Field> = F extends TextField
+  ? string
+  : F extends NumberField
+    ? number
+    : F extends CheckboxField
+      ? boolean
+      : F extends SelectField<infer O>
+        ? O[number]["value"]
+        : F extends GroupField<infer Fs>
+          ? ValuesOf<Fs>
+          : never;
 
-export abstract class Tool<Schema extends z.ZodObject<any> = z.ZodObject<any>> {
-  parameters: Partial<z.infer<Schema>> = {};
+type ValuesOf<Fs extends readonly Field[]> = {
+  [F in Fs[number] as F["key"]]: FieldValue<F>;
+};
 
-  get parameterSchema(): Schema {
-    return (this.constructor as ToolStatics<Schema>).parameterSchema;
-  }
+// ---------- tool definition ----------
 
-  abstract callback(): unknown | Promise<unknown>;
+// function defineTool<const Fs extends readonly Field[]>(tool: {
+//   name: string;
+//   fields: Fs;
+//   generate: (values: ValuesOf<Fs>) => string;
+// }) {
+//   return tool;
+// }
+
+export interface Tool<
+  Fs extends readonly Field[] = readonly Field[],
+> extends Generatable {
+  readonly toolName: string;
+  readonly icon: Component<LucideProps>;
+  readonly fields: Fs;
+
+  genCode(values: ValuesOf<Fs>): string | void;
+  runDirect(values: ValuesOf<Fs>): Primitive | PyProxy;
 }
 
 export interface ToolGroup {
   name: string;
-  tools: ToolClass[];
+  tools: Tool[];
 }
