@@ -1,8 +1,8 @@
 import { type LucideProps } from "@lucide/svelte";
 import type { Component } from "svelte";
 import { z } from "zod";
-import type { Generatable } from "./generation.types";
-import type { Primitive } from "./primitives.types";
+import type { Generatable, Selector } from "./generation.types";
+import type { Face, Primitive } from "./primitives.types";
 import type { PyProxy } from "pyodide/ffi";
 
 type BaseField = {
@@ -25,14 +25,15 @@ type GroupField<Fs extends readonly Field[] = readonly Field[]> = BaseField & {
   type: "group";
   fields: Fs;
 }; // nests
-
+type FacesField = BaseField & { type: "faces" }
 
 export type Field =
   | TextField
   | NumberField
   | CheckboxField
   | SelectField
-  | GroupField<readonly Field[]>;
+  | GroupField<readonly Field[]>
+  | FacesField;
 
 type FieldValue<F extends Field> = F extends TextField
   ? string
@@ -44,7 +45,9 @@ type FieldValue<F extends Field> = F extends TextField
         ? O[number]["value"]
         : F extends GroupField<infer Fs>
           ? ValuesOf<Fs>
-          : never;
+          : F extends FacesField
+            ? Selector<Face[]>
+            : never;
 
 export type ValuesOf<Fs extends readonly Field[]> = {
   [F in Fs[number] as F["key"]]: FieldValue<F>;

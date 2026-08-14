@@ -10,7 +10,7 @@ export interface Generatable {
 
 // Types that are generatable but not features/tools
 
-export class Selector<P extends Primitive> implements Generatable {
+export class Selector<P extends Primitive | Primitive[]> implements Generatable {
   generatesVariable = false;
 
   genCode(): string | void {}

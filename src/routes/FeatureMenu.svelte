@@ -3,6 +3,7 @@
   import type { Field, ValuesOf } from "$lib/tools.types";
   import type { FogExp2 } from "three";
   import { optional } from "zod";
+  import FaceSelectorMenu from "./FaceSelectorMenu.svelte";
   // let { feature }: { feature: Feature } = $props();
 
   let fields = currentFeature.feature?.fields;
@@ -32,6 +33,8 @@
           <option value={option.value}>{option.label}</option>
         {/each}
       </select>
+    {:else if field.type == "faces"}
+      <FaceSelectorMenu bind:value={state[field.key]} />
     {/if}
   {/if}
 {/snippet}

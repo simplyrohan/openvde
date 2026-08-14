@@ -1,7 +1,7 @@
 <script lang="ts">
   import { T } from "@threlte/core";
   import * as THREE from "three";
-  import { objectDirection } from "three/tsl";
+  import { selected } from "./selector.svelte";
 
   let { model }: { model: THREE.Group } = $props();
 
@@ -29,8 +29,6 @@
       //   if (!selected.includes(current)) current?.material.color.set(0x00f000);
     };
   });
-
-  let selected: THREE.Mesh[] = [];
 </script>
 
 <T.Group
