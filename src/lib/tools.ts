@@ -2,7 +2,6 @@ import { Box, PencilRuler } from "@lucide/svelte";
 import type { Field, Tool, ToolGroup } from "./tools.types";
 import { Face, type Primitive } from "./primitives.types";
 import type { PyProxy } from "pyodide/ffi";
-import type { TypeOf } from "zod";
 
 class Sketch implements Tool<typeof Sketch.fields> {
   static readonly toolName = "Sketch";
@@ -57,27 +56,27 @@ class Sketch implements Tool<typeof Sketch.fields> {
 
 }
 
-const extrudeParams = z.object({
-  faces: z.instanceof(FaceSelector),
-});
-class Extrude extends Tool<typeof extrudeParams> {
-  static toolName = "Extrude";
-  static icon = Box;
+// const extrudeParams = z.object({
+//   faces: z.instanceof(FaceSelector),
+// });
+// class Extrude extends Tool<typeof extrudeParams> {
+//   static toolName = "Extrude";
+//   static icon = Box;
 
-  static parameterSchema = extrudeParams;
+//   static parameterSchema = extrudeParams;
 
-  callback() {
-    console.log("extruding");
-  }
-}
+//   callback() {
+//     console.log("extruding");
+//   }
+// }
 
 export let toolGroups: ToolGroup[] = [
   {
     name: "Sketch",
     tools: [Sketch],
   },
-  {
-    name: "Features",
-    tools: [Extrude],
-  },
+  // {
+  //   name: "Features",
+  //   tools: [Extrude],
+  // },
 ];

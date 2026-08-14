@@ -26,12 +26,13 @@ type GroupField<Fs extends readonly Field[] = readonly Field[]> = BaseField & {
   fields: Fs;
 }; // nests
 
+
 export type Field =
   | TextField
   | NumberField
   | CheckboxField
   | SelectField
-  | GroupField;
+  | GroupField<readonly Field[]>;
 
 type FieldValue<F extends Field> = F extends TextField
   ? string
@@ -45,7 +46,7 @@ type FieldValue<F extends Field> = F extends TextField
           ? ValuesOf<Fs>
           : never;
 
-type ValuesOf<Fs extends readonly Field[]> = {
+export type ValuesOf<Fs extends readonly Field[]> = {
   [F in Fs[number] as F["key"]]: FieldValue<F>;
 };
 
