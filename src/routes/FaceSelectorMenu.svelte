@@ -1,10 +1,26 @@
 <script lang="ts">
-  import type { Selector } from "$lib/generation.types";
+  import { Selector } from "$lib/generation.types";
   import type { Face } from "$lib/primitives.types";
-  import { selected } from "./selector.svelte";
+  import { onMount } from "svelte";
+  import { selected } from "./selected.svelte";
 
-  let { value = $bindable($derived(selected)) }: { value: Selector<Face[]> } = $props();
+  let selector = Selector.fromFaces(selected.faces);
 
+  let { value = $bindable() }: { value: Selector<Face[]> } = $props();
+
+  $effect(() => {
+    console.log("direct", selected.faces?.length);
+    console.log("proxy", selector.selection?.length);
+  });
+
+  $effect(() => {
+    value = selector;
+  });
 </script>
 
-<div class="face-selector">select face</div>
+<div class="face-selector">
+  Selected Faces:
+  {#each selector.selection as selection}
+    {selection.id},
+  {/each}
+</div>

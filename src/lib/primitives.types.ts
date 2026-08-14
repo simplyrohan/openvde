@@ -1,8 +1,10 @@
 import type { PyProxy } from "pyodide/ffi";
 import * as THREE from "three";
 
+// primitive is a build123d entity
 export interface Primitive {
-  proxy: PyProxy;
+  proxy?: PyProxy;
+  id: string;
 }
 
 // export class Face implements Primitive {
@@ -10,7 +12,6 @@ export interface Primitive {
 //   mesh: THREE.Mesh;
 // }
 
-interface Face extends Primitive {
-  proxy: PyProxy;
-  mesh: THREE.Mesh;
+export interface Face extends Primitive {
+  mesh: THREE.Object3D;
 }

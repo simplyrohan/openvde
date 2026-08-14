@@ -13,6 +13,7 @@
   import Scene from "./Scene.svelte";
   import FeatureMenu from "./FeatureMenu.svelte";
   import { toolGroups } from "$lib/tools";
+  import type { Face } from "$lib/primitives.types";
 
   let ready = $state(false);
   onMount(async () => {
@@ -50,6 +51,13 @@
       (gltf) => {
         gltf.scene.traverse((child) => {
           if (child.isMesh) {
+            let face: Face = {
+              id: child.name,
+              mesh: child,
+              proxy: undefined,
+            };
+
+            child.userData.face = face;
             child.geometry.computeVertexNormals();
             child.material = new THREE.MeshPhysicalMaterial({
               color: 0x00ff00,

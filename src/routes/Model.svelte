@@ -1,32 +1,38 @@
 <script lang="ts">
   import { T } from "@threlte/core";
   import * as THREE from "three";
-  import { selected } from "./selector.svelte";
+  import { selected } from "./selected.svelte";
+  import type { Face } from "$lib/primitives.types";
 
   let { model }: { model: THREE.Group } = $props();
 
-  let currentlyHovered: THREE.Mesh | undefined = $state(undefined);
+  let currentlyHovered: Face | undefined = $state(undefined);
 
   $effect(() => {
     const current = currentlyHovered;
 
     if (!current) return;
 
-    if (selected.includes(current)) {
-      // hovering over selected, do nothing
+    let index = selected.faces.findIndex((f) => f.id === current.id);
+
+    if (index !== -1) {
+      current.mesh.material.color.set(0xff0000); // handle on-off race conditions
+
+      // hovering over selected.faces, do nothing
     } else {
-      current?.material.color.set(0xf0ff00);
+      current?.mesh.material.color.set(0xf0ff00);
     }
 
-    // if (!selected.includes(current)) current?.material.color.set(0x00ff00);
+    // if (!selected.faces.includes(current)) current?.material.color.set(0x00ff00);
 
     return () => {
-      if (selected.includes(current)) {
-        // hovering over selected, do nothing
+      let index = selected.faces.findIndex((f) => f.id === current.id);
+      if (index !== -1) {
+        // hovering over selected.faces, do nothing
       } else {
-        current?.material.color.set(0x00ff00);
+        current?.mesh.material.color.set(0x00ff00);
       }
-      //   if (!selected.includes(current)) current?.material.color.set(0x00f000);
+      //   if (!selected.faces.includes(current)) current?.material.color.set(0x00f000);
     };
   });
 </script>
@@ -36,7 +42,9 @@
   onpointermove={(e) => {
     e.stopPropagation();
 
-    currentlyHovered = e.object;
+    let face = e.object.userData.face;
+
+    currentlyHovered = face;
   }}
   onpointerleave={(e) => {
     e.stopPropagation();
@@ -46,12 +54,21 @@
   onclick={(e) => {
     e.stopPropagation();
 
-    if (selected.includes(e.object)) {
-      e.object.material.color.set(0x00ff00);
-      selected = selected.filter((value) => value != e.object);
+    let face: Face = e.object.userData.face;
+    console.log(face);
+
+    let index = selected.faces.findIndex((f) => f.id === face.id);
+
+    if (index !== -1) {
+      console.log("unselecting");
+      face.mesh.material.color.set(0x00ff00);
+
+      selected.faces.splice(index, 1);
+      // selected.faces = selected.faces.filter((value) => value.id != face.id);
     } else {
-      selected.push(e.object);
-      e.object.material.color.set(0xff0000);
+      console.log("selecting");
+      selected.faces.push(face);
+      face.mesh.material.color.set(0xff0000);
     }
   }}
 ></T.Group>

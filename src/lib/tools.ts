@@ -1,6 +1,6 @@
 import { Box, PencilRuler, type LucideProps } from "@lucide/svelte";
 import type { Field, Tool, ToolGroup } from "./tools.types";
-import { Face, type Primitive } from "./primitives.types";
+import { type Face, type Primitive } from "./primitives.types";
 import type { PyProxy } from "pyodide/ffi";
 import type { Component } from "svelte";
 
