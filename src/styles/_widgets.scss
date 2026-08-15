@@ -1,5 +1,35 @@
 @use "abstracts" as *;
 
+@mixin mono-header {
+  font-family: "Geist Mono Variable", monospace;
+  font-weight: 500;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  padding: 0.25rem;
+
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  hr {
+    height: 0.1px;
+    border: 0.1px rgba($white, 0.5) solid;
+    min-width: 0.35rem;
+
+    &:last-of-type {
+      flex-grow: 1;
+    }
+  }
+}
+
+@mixin input-like() {
+  padding: $spacing * 3;
+  border: 0.75px solid $hairline;
+
+  border-radius: $radius-lg;
+
+  font-weight: 400;
+}
+
 button {
   transition: background-color 0.2s ease-in-out;
   &:hover {
@@ -55,24 +85,7 @@ svg[data-lucide] {
 
 [data-dropdown-menu-group-heading],
 [data-command-group-heading] {
-  font-family: "Geist Mono Variable", monospace;
-  font-weight: 500;
-  font-size: 0.85rem;
-  text-transform: uppercase;
-  padding: 0.25rem;
-
-  display: flex;
-  align-items: center;
-  gap: 0.3rem;
-  hr {
-    height: 0.1px;
-    border: 0.1px rgba($white, 0.5) solid;
-    min-width: 0.35rem;
-
-    &:last-of-type {
-      flex-grow: 1;
-    }
-  }
+  @include mono-header();
 }
 
 [data-command-item],
@@ -100,4 +113,15 @@ svg[data-lucide] {
   padding: 0.5rem;
 
   margin-bottom: 0.5rem;
+}
+
+input[type="text"],
+input[type="number"] {
+  @include input-like();
+  appearance: textfield;
+}
+
+p.error {
+  color: $red;
+  font-weight: 500;
 }

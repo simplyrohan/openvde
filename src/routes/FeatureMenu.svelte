@@ -2,56 +2,71 @@
   import { currentFeature } from "$lib/featureMenu.svelte";
   import type { Field, ValuesOf } from "$lib/tools.types";
   import type { FogExp2 } from "three";
-  import { optional } from "zod";
+  import { keyof, optional } from "zod";
   import FaceSelectorMenu from "./FaceSelectorMenu.svelte";
   // let { feature }: { feature: Feature } = $props();
 
-  let fields = currentFeature.feature?.fields;
+  let state: Record<string, any> = $state({});
 
-  let state: any = $state({});
+  $effect(() => {
+    if (currentFeature.feature?.fields) {
+      let fields = currentFeature.feature?.fields;
+      for (let field of fields) {
+        if (Object.hasOwn(field, "default")) {
+          state[field.key] = field["default"];
+        }
+      }
+    }
+  });
 </script>
 
 {#snippet parameter(field: Field)}
   {#if field.showIf ? field.showIf(state) : true}
-    <b>{field.label}</b>
+    <label for={field.key}>
+      <b
+        ><hr />
+        {field.label}
+        <hr /></b
+      >
 
-    {#if field.type == "group"}
-      <div class="field-group">
-        {#each field.fields as child}
-          {@render parameter(child)}
-        {/each}
-      </div>
-    {:else if field.type == "checkbox"}
-      <input type="checkbox" bind:checked={state[field.key]} />
-    {:else if field.type == "number"}
-      <input type="number" bind:value={state[field.key]} />
-    {:else if field.type == "text"}
-      <input type="text" bind:value={state[field.key]} />
-    {:else if field.type == "select"}
-      <select bind:value={state[field.key]}>
-        {#each field.options as option}
-          <option value={option.value}>{option.label}</option>
-        {/each}
-      </select>
-    {:else if field.type == "faces"}
-      <FaceSelectorMenu bind:value={state[field.key]} />
-    {/if}
+      {#if field.type == "group"}
+        <div class="field-group">
+          {#each field.fields as child}
+            {@render parameter(child)}
+          {/each}
+        </div>
+      {:else if field.type == "checkbox"}
+        <input type="checkbox" bind:checked={state[field.key]} />
+      {:else if field.type == "number"}
+        <input type="number" bind:value={state[field.key]} />
+      {:else if field.type == "text"}
+        <input type="text" bind:value={state[field.key]} />
+      {:else if field.type == "select"}
+        <select bind:value={state[field.key]}>
+          {#each field.options as option}
+            <option value={option.value}>{option.label}</option>
+          {/each}
+        </select>
+      {:else if field.type == "faces"}
+        <FaceSelectorMenu bind:value={state[field.key]} />
+      {/if}
+    </label>
   {/if}
 {/snippet}
 
 {#if currentFeature.feature}
   <div class="feature-menu">
     {#each currentFeature.feature?.fields as object}
-      <!-- {name}
-      {type} -->
-      <!-- {JSON.stringify(object)} -->
       {@render parameter(object)}
     {/each}
+
+    <button class="primary">Create Feature</button>
   </div>
 {/if}
 
 <style lang="scss">
   @use "../styles/abstracts" as *;
+  @use "../styles/widgets" as widgets;
 
   .feature-menu {
     position: absolute;
@@ -60,6 +75,7 @@
 
     display: flex;
     flex-direction: column;
+    gap: 0.75rem;
 
     padding: 1rem;
 
@@ -72,5 +88,17 @@
 
   .field-group {
     padding: 0.5rem;
+  }
+
+  label {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+
+    b {
+      @include widgets.mono-header();
+
+      color: $secondary;
+    }
   }
 </style>
