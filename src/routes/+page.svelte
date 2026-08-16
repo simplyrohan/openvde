@@ -40,7 +40,8 @@
   // scene.add(mesh);
   $effect(() => {
     if (!meshData) return;
-    // if (mesh) scene.remove(mesh);
+    // TODO: thouroughly destroy/dispose the model
+    if (model) scene.remove(model);
 
     let arrayBuffer = meshData.buffer;
 

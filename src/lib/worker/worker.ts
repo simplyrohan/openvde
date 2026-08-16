@@ -5,8 +5,6 @@ import {
 } from "pyodide";
 
 import bootstrap from "./bootstrap.py?raw";
-import type { build123dModule } from "./build123d";
-import { vala } from "svelte-highlight/languages";
 
 let pyodide: PyodideAPI;
 
@@ -64,13 +62,16 @@ initPyodide().then(() => {
 });
 
 self.addEventListener("message", async (event) => {
-  let { script }: {script: string} = event.data;
+  let { script }: { script: string } = event.data;
 
-
-  let partName = script.split("\n").filter((value) => value).at(-1);
+  let partName = script
+    .split("\n")
+    .filter((value) => value)
+    .at(-1);
   console.log(`extracting ${partName}`);
 
   console.time("ran script in");
+  // TODO: destroy this
   let part = await pyodide.runPythonAsync(script);
   console.timeEnd("ran script in");
 
@@ -97,7 +98,7 @@ for i, face in enumerate(faces):
     scene.add_geometry(mesh, node_name=name, geom_name=name);
 
 scene.export("part.glb");
-`)
+`);
 
   // let build123d = pyodide.pyimport("build123d") as build123dModule;
   // let trimesh = pyodide.pyimport("trimesh");
@@ -106,7 +107,6 @@ scene.export("part.glb");
   // //   linear_deflection: 1e-1,
   // //   angular_deflection: 0.5,
   // // });
-
 
   // let scene = trimesh.Scene();
   // let faces = part.part.faces();

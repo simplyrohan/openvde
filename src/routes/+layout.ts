@@ -6,4 +6,4 @@ export const ssr = false;
 
 import "@fontsource-variable/inter";
 import "@fontsource-variable/geist-mono";
-import '/src/styles/app.scss';
+import "/src/styles/app.scss";

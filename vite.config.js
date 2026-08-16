@@ -12,7 +12,11 @@ function getPyodideCopyPlugin() {
   const pyodideDir = dirname(fileURLToPath(import.meta.resolve("pyodide")));
   return viteStaticCopy({
     targets: [
-      { src: `${pyodideDir}/*.{js,mjs,wasm,zip,json}`, dest: "assets/pyodide", rename: { stripBase: true } },
+      {
+        src: `${pyodideDir}/*.{js,mjs,wasm,zip,json}`,
+        dest: "assets/pyodide",
+        rename: { stripBase: true },
+      },
     ],
   });
 }

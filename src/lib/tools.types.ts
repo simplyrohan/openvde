@@ -25,7 +25,7 @@ type GroupField<Fs extends readonly Field[] = readonly Field[]> = BaseField & {
   type: "group";
   fields: Fs;
 }; // nests
-type FacesField = BaseField & { type: "faces" }
+type FacesField = BaseField & { type: "faces" };
 
 export type Field =
   | TextField

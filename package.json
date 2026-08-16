@@ -9,7 +9,10 @@
     "preview": "vite preview",
     "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
     "check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
-    "tauri": "tauri"
+    "tauri": "tauri",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "prepare": "husky"
   },
   "license": "MIT",
   "dependencies": {
@@ -36,6 +39,8 @@
     "@sveltejs/vite-plugin-svelte": "^7.2.0",
     "@tauri-apps/cli": "^2.11.4",
     "cross-env": "^10.1.0",
+    "husky": "^9.1.7",
+    "prettier": "^3.9.6",
     "sass-embedded": "^1.100.0",
     "svelte": "^5.56.8",
     "svelte-check": "^4.7.4",

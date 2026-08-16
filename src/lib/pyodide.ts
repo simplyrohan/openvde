@@ -26,8 +26,12 @@ export function runScript(script: string) {
   });
 
   return new Promise<any>((resolve) => {
-    worker.addEventListener("message", (event) => {
-      resolve(event.data.response as MeshData);
-    });
+    worker.addEventListener(
+      "message",
+      (event) => {
+        resolve(event.data.response as MeshData);
+      },
+      { once: true },
+    );
   });
 }
