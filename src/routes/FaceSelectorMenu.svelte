@@ -10,11 +10,6 @@
   let { value = $bindable() }: { value: Selector<Face[]> } = $props();
 
   $effect(() => {
-    console.log("direct", selected.faces?.length);
-    console.log("proxy", selector.selection?.length);
-  });
-
-  $effect(() => {
     value = selector;
   });
 </script>

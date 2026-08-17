@@ -25,12 +25,12 @@
     "@threlte/core": "^8.5.16",
     "@threlte/extras": "^9.21.0",
     "@types/node": "^26.2.0",
-    "@types/three": "^0.185.3",
+    "@types/three": "^0.185.4",
     "bits-ui": "^2.18.1",
+    "comlink": "^4.4.2",
     "pyodide": "^314.0.3",
     "svelte-highlight": "^7.16.2",
     "three": "^0.185.1",
-    "vite-plugin-static-copy": "^4.1.1",
     "zod": "^4.4.3"
   },
   "devDependencies": {
@@ -45,6 +45,7 @@
     "svelte": "^5.56.8",
     "svelte-check": "^4.7.4",
     "typescript": "~6.0.3",
-    "vite": "^8.2.0"
+    "vite": "^8.2.0",
+    "vite-plugin-static-copy": "^4.1.1"
   }
 }

@@ -1,11 +1,11 @@
-import type { PyProxy } from "pyodide/ffi";
 import { type Face, type Primitive } from "./primitives.types";
+import type { PyFeatureResult } from "./mesh.types";
 
 export interface Generatable {
   generatesVariable: boolean; // if gen code will return value; expression vs statement
 
   genCode(...args: any): string | void;
-  runDirect(...args: any): Primitive | PyProxy;
+  runDirect(...args: any): Primitive | PyFeatureResult; // remove featureresult, just use primitives
 }
 
 // Types that are generatable but not features/tools

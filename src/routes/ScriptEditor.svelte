@@ -3,11 +3,11 @@
   import "svelte-highlight/themes/github-dark.css";
   import { HighlightEditable } from "svelte-highlight";
   import python from "svelte-highlight/languages/python";
-  import { execBD } from "$lib/exec-bd";
+  // import { runScript } from "$lib/exec-bd";
 
-import exampleCode from "./example.py?raw";
+  import exampleCode from "./example.py?raw";
 
-  let { meshData = $bindable() } = $props();
+  let { scriptData = $bindable() } = $props();
 
   let code = $state(exampleCode);
 </script>
@@ -23,7 +23,8 @@ import exampleCode from "./example.py?raw";
   <button
     class="primary"
     onclick={async () => {
-      meshData = await execBD(code);
+      // meshData = await execBD(code);
+      scriptData = code;
     }}>Evaluate</button
   >
 </div>

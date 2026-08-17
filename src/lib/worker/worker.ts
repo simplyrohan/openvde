@@ -1,3 +1,4 @@
+import * as Comlink from "comlink";
 import {
   loadPyodide,
   version as pyodideVersion,
@@ -5,8 +6,15 @@ import {
 } from "pyodide";
 
 import bootstrap from "./bootstrap.py?raw";
+import type { PyProxy } from "pyodide/ffi";
+import type { PyFeatureResult, MeshData, PyModel } from "$lib/mesh.types";
+import type { build123dModule } from "./build123d";
 
 let pyodide: PyodideAPI;
+
+// PyProxy registry
+// There is no good way to share PyProxy objects across threads (Comlink needs a proxy which makes everything weird)
+let proxyRegistry = new Map<string, PyProxy>();
 
 async function initPyodide() {
   console.log("loading pyodide...");
@@ -61,9 +69,7 @@ initPyodide().then(() => {
   });
 });
 
-self.addEventListener("message", async (event) => {
-  let { script }: { script: string } = event.data;
-
+async function runScript(script: string) {
   let partName = script
     .split("\n")
     .filter((value) => value)
@@ -72,76 +78,127 @@ self.addEventListener("message", async (event) => {
 
   console.time("ran script in");
   // TODO: destroy this
-  let part = await pyodide.runPythonAsync(script);
+  let part = (await pyodide.runPythonAsync(script)) as PyFeatureResult;
   console.timeEnd("ran script in");
 
+  let key = crypto.randomUUID();
+  proxyRegistry.set(key, part);
+
+  return key;
+}
+
+async function exportModel(modelKey: string) {
   console.time("exported model in");
 
-  await pyodide.runPythonAsync(`
-import build123d
-import trimesh
+  let model = proxyRegistry.get(modelKey);
 
-scene = trimesh.Scene()
-faces = ${partName}.part.faces()
+  if (!model) throw "Invalid model key";
 
-for i, face in enumerate(faces):
-    verts, tris = face.tessellate(1e-1, 0.5)
+  console.log("worker", model);
 
+  //   await pyodide.runPythonAsync(`
+  // import build123d
+  // import trimesh
 
-    mesh = trimesh.Trimesh(
-      vertices=[[(val.X), (val.Y), (val.Z)] for val in verts],
-      faces=tris,
-      process=False,
-    );
+  // scene = trimesh.Scene()
+  // faces = ${partName}.part.faces()
 
-    name = f"face_{i}";
-    scene.add_geometry(mesh, node_name=name, geom_name=name);
+  // for i, face in enumerate(faces):
+  //     verts, tris = face.tessellate(1e-1, 0.5)
 
-scene.export("part.glb");
-`);
+  //     mesh = trimesh.Trimesh(
+  //       vertices=[[(val.X), (val.Y), (val.Z)] for val in verts],
+  //       faces=tris,
+  //       process=False,
+  //     );
 
-  // let build123d = pyodide.pyimport("build123d") as build123dModule;
-  // let trimesh = pyodide.pyimport("trimesh");
-  // // build123d.export_gltf.callKwargs(part.part, "part.glb", {
-  // //   binary: true,
-  // //   linear_deflection: 1e-1,
-  // //   angular_deflection: 0.5,
-  // // });
-
-  // let scene = trimesh.Scene();
-  // let faces = part.part.faces();
-
-  // for (let [ind, face] of faces.entries()) {
-  //   let [vertices, triangles]: [
-  //     vertices: { X: number; Y: number; Z: number }[],
-  //     triangles: any[],
-  //   ] = face.tessellate(1e-1, 0.5);
-
-  //   if (!triangles) continue;
-
-  //   let val = vertices[0];
-  //   console.log(val.X, val.Y, val.Z);
-
-  //   let mesh = trimesh.Trimesh({
-  //     vertices: pyodide.toPy(
-  //       vertices.map((val) => [Number(val.X), Number(val.Y), Number(val.Z)]),
-  //     ),
-  //     faces: pyodide.toPy(triangles),
-  //     process: false,
-  //   });
-
-  //   let name = `face_${ind}`;
-  //   scene.add_geometry(mesh, { node_name: name, geom_name: name });
-  // }
+  //     name = f"face_{i}";
+  //     scene.add_geometry(mesh, node_name=name, geom_name=name);
 
   // scene.export("part.glb");
+  // `);
+
+  let build123d = pyodide.pyimport("build123d") as build123dModule;
+  let trimesh = pyodide.pyimport("trimesh");
+  // build123d.export_gltf.callKwargs(model.part, "part.glb", {
+  //   binary: true,
+  //   linear_deflection: 1e-1,
+  //   angular_deflection: 0.5,
+  // });
+
+  // I could not tell you why I need this but pyodide passes JSProxies to Trimesh if I don't
+  let [trimeshWrapCallback, trimeshWrapGeom, trimeshWrapExport] =
+    await pyodide.runPythonAsync(`
+import trimesh
+
+def trimeshWrapCallback(vertices, faces):
+    return trimesh.Trimesh(
+    vertices=vertices,
+    faces=faces,
+    process=False,
+  );
+
+def trimeshWrapGeom(scene, mesh, node_name, geom_name):
+    scene.add_geometry(mesh, node_name=node_name, geom_name=geom_name)
+
+def trimeshWrapExport(scene, name):
+    scene.export(name)
+
+(trimeshWrapCallback,trimeshWrapGeom,trimeshWrapExport)
+`);
+
+  let scene = trimesh.Scene();
+  let faces = model.part.faces();
+
+  for (let [ind, face] of faces.entries()) {
+    let [verts, tris] = face.tessellate(1e-1, 0.5);
+
+    if (!tris) continue;
+
+    let vertsJs = verts.map((v) => [v.X, v.Y, v.Z]);
+    let vertsPy = pyodide.toPy(vertsJs);
+
+    console.log(typeof vertsPy);
+
+    let mesh = trimeshWrapCallback.callKwargs({
+      vertices: vertsPy,
+      faces: tris,
+    });
+
+    let name = `face_${ind}`;
+    // scene.add_geometry(mesh, { node_name: name, geom_name: name });
+    trimeshWrapGeom(scene, mesh, name, name);
+    vertsPy.destroy();
+    mesh.destroy();
+    verts.destroy();
+    tris.destroy();
+    face.destroy();
+  }
+
+  trimeshWrapExport(scene, "part.glb");
+
+  faces.destroy();
+  scene.destroy();
 
   console.timeEnd("exported model in");
 
-  let file = pyodide.FS.readFile("part.glb");
+  let file = pyodide.FS.readFile("part.glb").buffer as MeshData;
 
-  postMessage({
-    status: "done",
-    response: file,
-  });
-});
+  return file;
+}
+
+function destroyProxy(key: string) {
+  let proxy = proxyRegistry.get(key);
+
+  if (!proxy) throw "Invalid proxy key";
+
+  proxyRegistry.delete(key);
+
+  proxy.destroy();
+}
+
+let api = { runScript, exportModel, destroyProxy };
+
+export type WorkerAPI = typeof api;
+
+Comlink.expose(api);

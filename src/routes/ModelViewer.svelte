@@ -9,6 +9,9 @@
   let currentlyHovered: Face | undefined = $state(undefined);
 
   $effect(() => {
+    console.log(model);
+  })
+  $effect(() => {
     const current = currentlyHovered;
 
     if (!current) return;

@@ -7,11 +7,6 @@ export interface Primitive {
   id: string;
 }
 
-// export class Face implements Primitive {
-//   proxy: PyProxy = {} as PyProxy;
-//   mesh: THREE.Mesh;
-// }
-
 export interface Face extends Primitive {
   mesh: THREE.Object3D;
 }
