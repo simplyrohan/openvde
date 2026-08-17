@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { currentFeature } from "$lib/featureMenu.svelte";
+  import { createDraftContext } from "$lib/featureMenu.svelte";
+  import { toolGroups } from "$lib/tools";
   import type { Tool, ToolGroup } from "$lib/tools.types";
   import { ChevronUp } from "@lucide/svelte";
   import { Command, DropdownMenu } from "bits-ui";
@@ -18,7 +19,7 @@
   <button data-feature>
     <DefaultIcon
       onclick={() => {
-        currentFeature.feature = new toolGroup.tools[0]();
+        createDraftContext(toolGroup.tools[0]);
       }}
       strokeWidth={1.2}
       absoluteStrokeWidth
@@ -54,7 +55,7 @@
                   {#each toolGroup.tools as { icon: Icon, ...tool }}
                     <Command.Item
                       onSelect={() => {
-                        currentFeature.feature = new toolGroup.tools[0]();
+                        createDraftContext(toolGroup.tools[0]);
                       }}
                     >
                       <Icon strokeWidth={1.2} absoluteStrokeWidth />

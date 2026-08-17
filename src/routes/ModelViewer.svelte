@@ -3,6 +3,7 @@
   import * as THREE from "three";
   import { selected } from "./selected.svelte";
   import type { Face } from "$lib/primitives.types";
+  import { colors } from "$lib/config";
 
   let { model }: { model: THREE.Group } = $props();
 
@@ -19,11 +20,11 @@
     let index = selected.faces.findIndex((f) => f.id === current.id);
 
     if (index !== -1) {
-      current.mesh.material.color.set(0xff0000); // handle on-off race conditions
+      current.mesh.material.color.set(colors.selected); // handle on-off race conditions
 
       // hovering over selected.faces, do nothing
     } else {
-      current?.mesh.material.color.set(0xf0ff00);
+      current?.mesh.material.color.set(colors.hovered);
     }
 
     // if (!selected.faces.includes(current)) current?.material.color.set(0x00ff00);
@@ -33,7 +34,7 @@
       if (index !== -1) {
         // hovering over selected.faces, do nothing
       } else {
-        current?.mesh.material.color.set(0x00ff00);
+        current?.mesh.material.color.set(colors.default);
       }
       //   if (!selected.faces.includes(current)) current?.material.color.set(0x00f000);
     };
@@ -64,14 +65,14 @@
 
     if (index !== -1) {
       console.log("unselecting");
-      face.mesh.material.color.set(0x00ff00);
+      face.mesh.material.color.set(colors.default);
 
       selected.faces.splice(index, 1);
       // selected.faces = selected.faces.filter((value) => value.id != face.id);
     } else {
       console.log("selecting");
       selected.faces.push(face);
-      face.mesh.material.color.set(0xff0000);
+      face.mesh.material.color.set(colors.selected);
     }
   }}
 ></T.Group>

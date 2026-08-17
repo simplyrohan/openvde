@@ -20,7 +20,7 @@ export type NumberField = BaseField<z.ZodNumber> & {
   type: "number";
   default?: number;
 };
-export type CheckboxField = BaseField<z.ZodBoolean> & {
+export type CheckboxField = BaseField<z.ZodBoolean | z.ZodNull> & {
   type: "checkbox";
   default?: boolean;
 };
@@ -123,15 +123,6 @@ export function groupField<const Fs extends readonly Field[]>(f: {
   };
 }
 
-// helper ig?
-export function valuesSchema<const Fs extends readonly Field[]>(fields: Fs) {
-  const shape: Record<string, z.ZodTypeAny> = {};
-  for (const f of fields) shape[f.key] = f.schema;
-  return z.object(shape) as z.ZodObject<{
-    [F in Fs[number] as F["key"]]: F["schema"];
-  }>;
-}
-
 export function facesField(f: {
   key: string;
   label: string;
@@ -144,6 +135,32 @@ export function facesField(f: {
     schema: z.custom<Selector<Face[]>>(),
   };
 }
+
+// helpers
+export function valuesSchema<const Fs extends readonly Field[]>(fields: Fs) {
+  const shape: Record<string, z.ZodTypeAny> = {};
+  for (const f of fields) shape[f.key] = f.schema;
+  return z.object(shape) as z.ZodObject<{
+    [F in Fs[number] as F["key"]]: F["schema"];
+  }>;
+}
+
+export function defaultsFor<const Fs extends readonly Field[]>(
+  fields: Fs,
+): Partial<ValuesOf<Fs>> {
+  const out: Record<string, unknown> = {};
+
+  for (const f of fields) {
+    if (f.type === "group") {
+      out[f.key] = defaultsFor(f.fields); // recurse — nested partial object
+    } else if ("default" in f && f.default !== undefined) {
+      out[f.key] = f.default;
+    }
+  }
+
+  return out as Partial<ValuesOf<Fs>>;
+}
+
 // ---------- tool definition ----------
 
 export interface Tool<

@@ -15,6 +15,7 @@
   import type { Face } from "$lib/primitives.types";
   import ModelViewer from "./ModelViewer.svelte";
   import { destroyProxy, exportModel, runScript } from "$lib/exec-bd";
+  import { colors } from "$lib/config";
 
   let ready = $state(false);
   onMount(async () => {
@@ -89,7 +90,7 @@
             child.userData.face = face;
             child.geometry.computeVertexNormals();
             child.material = new THREE.MeshPhysicalMaterial({
-              color: 0x00ff00,
+              color: colors.default,
             }); // Assigns new material to all meshes
           }
         });

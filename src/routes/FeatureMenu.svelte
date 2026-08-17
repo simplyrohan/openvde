@@ -1,62 +1,83 @@
 <script lang="ts">
   import { currentFeature } from "$lib/featureMenu.svelte";
-  import type { Field, ValuesOf } from "$lib/tools.types";
-  import type { FogExp2 } from "three";
-  import { keyof, optional } from "zod";
+  import { defaultsFor, type Field, type ValuesOf } from "$lib/tools.types";
   import FaceSelectorMenu from "./FaceSelectorMenu.svelte";
   // let { feature }: { feature: Feature } = $props();
 
-  let state: Record<string, any> = $state({});
+  // let state: Record<string, any> = $state({});
 
+  // ripple effect
   $effect(() => {
-    if (currentFeature.feature?.fields) {
-      let fields = currentFeature.feature?.fields;
-      for (let field of fields) {
-        if (Object.hasOwn(field, "default")) {
-          state[field.key] = field["default"];
-        }
-      }
-    }
+    //   if (!currentFeature) return;
+
+    console.log("making defaults for new tool context", currentFeature.context);
+    // currentFeature.fields = defaultsFor(currentFeature.feature.fields);
+
+    // TODO: is a cleanup necessary here to discard old feature?
   });
+
+  // $effect(() => {
+  //   if (currentFeature.feature?.fields) {
+  //     let fields = currentFeature.feature?.fields;
+  //     for (let field of fields) {
+  //       if (Object.hasOwn(field, "default")) {
+  //         state[field.key] = field["default"];
+  //       }
+  //     }
+  //   }
+  // });
 </script>
 
-{#snippet parameter(field: Field)}
-  {#if field.showIf ? field.showIf(state) : true}
-    <label for={field.key}>
-      <b
-        ><hr />
-        {field.label}
-        <hr /></b
-      >
+{#snippet parameter<F extends Field>(field: Field)}
+  {#if currentFeature.context}
+    {#if field.showIf ? field.showIf(currentFeature.context.fields) : true}
+      <label for={field.key}>
+        <b
+          ><hr />
+          {field.label}
+          <hr /></b
+        >
 
-      {#if field.type == "group"}
-        <div class="field-group">
-          {#each field.fields as child}
-            {@render parameter(child)}
-          {/each}
-        </div>
-      {:else if field.type == "checkbox"}
-        <input type="checkbox" bind:checked={state[field.key]} />
-      {:else if field.type == "number"}
-        <input type="number" bind:value={state[field.key]} />
-      {:else if field.type == "text"}
-        <input type="text" bind:value={state[field.key]} />
-      {:else if field.type == "select"}
-        <select bind:value={state[field.key]}>
-          {#each field.options as option}
-            <option value={option.value}>{option.label}</option>
-          {/each}
-        </select>
-      {:else if field.type == "faces"}
-        <FaceSelectorMenu bind:value={state[field.key]} />
-      {/if}
-    </label>
+        {#if field.type == "group"}
+          <div class="field-group">
+            {#each field.fields as child}
+              {@render parameter(child)}
+            {/each}
+          </div>
+        {:else if field.type == "checkbox"}
+          <input
+            type="checkbox"
+            bind:checked={currentFeature.context.fields[field.key]}
+          />
+        {:else if field.type == "number"}
+          <input
+            type="number"
+            bind:value={currentFeature.context.fields[field.key]}
+          />
+        {:else if field.type == "text"}
+          <input
+            type="text"
+            bind:value={currentFeature.context.fields[field.key]}
+          />
+        {:else if field.type == "select"}
+          <select bind:value={currentFeature.context.fields[field.key]}>
+            {#each field.options as option}
+              <option value={option.value}>{option.label}</option>
+            {/each}
+          </select>
+        {:else if field.type == "faces"}
+          <FaceSelectorMenu
+            bind:value={currentFeature.context.fields[field.key]}
+          />
+        {/if}
+      </label>
+    {/if}
   {/if}
 {/snippet}
 
-{#if currentFeature.feature}
+{#if currentFeature.context}
   <div class="feature-menu">
-    {#each currentFeature.feature?.fields as object}
+    {#each currentFeature.context.feature.fields as object}
       {@render parameter(object)}
     {/each}
 
