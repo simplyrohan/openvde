@@ -2,7 +2,7 @@
   import { T } from "@threlte/core";
   import * as THREE from "three";
   import { selected } from "./selected.svelte";
-  import type { Face } from "$lib/primitives.types";
+  import type { Face } from "$lib/primitives.svelte";
   import { colors } from "$lib/config";
 
   let { model }: { model: THREE.Group } = $props();
@@ -11,7 +11,7 @@
 
   $effect(() => {
     console.log(model);
-  })
+  });
   $effect(() => {
     const current = currentlyHovered;
 

@@ -1,9 +1,9 @@
 import { type LucideProps } from "@lucide/svelte";
 import type { Component } from "svelte";
 import { z } from "zod";
-import type { Generatable, Selector } from "./generation.types";
-import type { Face, Primitive } from "./primitives.types";
-import type { PyFeatureResult } from "./mesh.types";
+import type { StmtNode } from "py-ast";
+import { Binding, type CodeUnit } from "./codegen.svelte";
+import type { Model } from "$lib/primitives.svelte";
 
 type BaseField<S extends z.ZodTypeAny = z.ZodTypeAny> = {
   key: string;
@@ -161,31 +161,73 @@ export function defaultsFor<const Fs extends readonly Field[]>(
   return out as Partial<ValuesOf<Fs>>;
 }
 
-// ---------- tool definition ----------
-
-export interface Tool<
-  Fs extends readonly Field[] = readonly Field[],
-> extends Generatable {
+// Implementations for tools
+export interface ToolDefinition<Fs extends readonly Field[]> {
   readonly toolName: string;
   readonly icon: Component<LucideProps>;
+
   readonly fields: Fs;
 
-  genCode(values: ValuesOf<Fs>): string | void;
-  runDirect(values: ValuesOf<Fs>): Primitive | PyFeatureResult;
+  // serialize
+  toAst(
+    values: ValuesOf<Fs>,
+    bindings: readonly Binding<any>[],
+    // ctx: AstContext,
+  ): readonly StmtNode[];
+
+  // unserialize
+  fromAst(
+    ast: readonly StmtNode[],
+    // ctx: ParseContext,
+  ): Feature<Fs> | undefined;
+}
+
+// Instance of a tool
+export class Feature<Fs extends readonly Field[]> implements CodeUnit {
+  //   readonly tool: T;
+  fields: ValuesOf<Fs>;
+
+  tool: ToolDefinition<Fs>;
+
+  ast = $derived.by(() => this.tool.toAst(this.fields, this.bindings));
+
+  readonly bindings: Binding<any>[] = [new Binding<Model>("model")]; // todos
+
+  constructor(tool: ToolDefinition<Fs>, fields: ValuesOf<Fs>) {
+    this.tool = tool;
+    this.fields = $state(fields);
+  }
+}
+
+export class DraftFeature<Fs extends readonly Field[] = readonly Field[]> {
+  // tool: ToolDefinition<Fs>;
+  // fields: Partial<ValuesOf<Fs>>;
+
+  constructor(
+    public tool: ToolDefinition<Fs>,
+    public fields: Partial<ValuesOf<Fs>>,
+  ) {}
+
+  // Safe way to turn partial into full field set
+  validateDraftContext(): Feature<Fs> | false {
+    let result = valuesSchema(this.tool.fields).safeParse(this.fields);
+
+    if (result.success) {
+      return new Feature(this.tool, result.data as ValuesOf<Fs>);
+    }
+    return false;
+  }
 }
 
 export function defineTool<const Fs extends readonly Field[]>(tool: {
   toolName: string;
   icon: Component<LucideProps>;
   fields: Fs;
-  generatesVariable: boolean;
-  genCode(values: ValuesOf<Fs>): string | void;
-  runDirect(values: ValuesOf<Fs>): Primitive | PyFeatureResult;
-}): Tool<Fs> {
+  toAst(
+    values: ValuesOf<Fs>,
+    bindings: readonly Binding<any>[],
+  ): readonly StmtNode[];
+  fromAst(ast: readonly StmtNode[]): Feature<Fs> | undefined;
+}): ToolDefinition<Fs> {
   return tool;
-}
-
-export interface ToolGroup {
-  name: string;
-  tools: Tool[];
 }

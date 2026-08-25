@@ -1,7 +1,7 @@
 <script lang="ts">
   import { createDraftContext } from "$lib/featureMenu.svelte";
-  import { toolGroups } from "$lib/tools";
-  import type { Tool, ToolGroup } from "$lib/tools.types";
+  import { type ToolGroup } from "$lib/codegen/tools";
+  // import type { ToolDefinition } from "$lib/codegen/tools.svelte";
   import { ChevronUp } from "@lucide/svelte";
   import { Command, DropdownMenu } from "bits-ui";
 

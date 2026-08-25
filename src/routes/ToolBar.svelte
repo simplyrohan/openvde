@@ -1,6 +1,6 @@
 <script lang="ts">
   import ToolOption from "./ToolOption.svelte";
-  import type { ToolGroup } from "../lib/tools.types";
+  import type { ToolGroup } from "../lib/codegen/tools";
 
   let { toolGroups }: { toolGroups: ToolGroup[] } = $props();
 </script>

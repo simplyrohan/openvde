@@ -47,6 +47,9 @@ importers:
       lint-staged:
         specifier: ^17.3.0
         version: 17.3.0
+      py-ast:
+        specifier: ^1.16.0
+        version: 1.16.0
       pyodide:
         specifier: ^314.0.3
         version: 314.0.3
@@ -81,6 +84,9 @@ importers:
       prettier:
         specifier: ^3.9.6
         version: 3.9.6
+      prettier-plugin-svelte:
+        specifier: ^4.1.1
+        version: 4.1.1(prettier@3.9.6)(svelte@5.56.9)
       sass-embedded:
         specifier: ^1.100.0
         version: 1.102.0
@@ -825,10 +831,20 @@ packages:
     resolution: {integrity: sha512-u82N74LFzG8ca+dD8puPnplTXoGH4fTPpVGuIbt36G3qvNlkvfD0lEAZSxaly3KX8TS/L1A1gsCEmvKmBcVbkQ==}
     engines: {node: ^10 || ^12 || >=14}
 
+  prettier-plugin-svelte@4.1.1:
+    resolution: {integrity: sha512-wXvbXMjSvb4C9ENWTHXyd+ihakKCsJ6rJhLP6/8HFNj4GkZr48jqL9PoKsl2sk7SyCZRTnJ7O2TTowUpOxP/KA==}
+    engines: {node: '>=20'}
+    peerDependencies:
+      prettier: ^3.0.0
+      svelte: ^5.0.0
+
   prettier@3.9.6:
     resolution: {integrity: sha512-OpN0zzVdiaiAhxpuuj5efpIS4sY9j7bY6uR5mnj5yPzGkdkjNKSJeUThPb60Jw29QuAZgA4o+/iB49kFiaBX6g==}
     engines: {node: '>=14'}
     hasBin: true
+
+  py-ast@1.16.0:
+    resolution: {integrity: sha512-gwt7YEf5Y3umHCWh413G03s67lwtupfbuVt+NoeoH1HbhWjNa+9wQMEL/Gn+8mdKahhXDYLHpSBJsu2+GG5OzQ==}
 
   pyodide@314.0.3:
     resolution: {integrity: sha512-sK40My6m8tmBUYtYH9au9rXUeh9x0wfahtHdOlGmJxZDsKBGKtP6KznyFB2+u/klbQTdDionR0uaVd176zVQzQ==}
@@ -1769,7 +1785,14 @@ snapshots:
       picocolors: 1.1.1
       source-map-js: 1.2.1
 
+  prettier-plugin-svelte@4.1.1(prettier@3.9.6)(svelte@5.56.9):
+    dependencies:
+      prettier: 3.9.6
+      svelte: 5.56.9
+
   prettier@3.9.6: {}
+
+  py-ast@1.16.0: {}
 
   pyodide@314.0.3:
     dependencies:

@@ -1,13 +1,15 @@
 <script lang="ts">
-  import { Selector } from "$lib/generation.types";
-  import type { Face } from "$lib/primitives.types";
+  // import { Selector } from "$lib/generation.types";
+  import type { Face } from "$lib/primitives.svelte";
   import { onMount } from "svelte";
   import { selected } from "./selected.svelte";
   import { Trash } from "@lucide/svelte";
+  import { Expression } from "$lib/codegen/expressions.svelte";
+  import { selectorExpression } from "$lib/codegen/expressions";
 
-  let selector = Selector.fromFaces(selected.faces);
+  let selector = new Expression(selectorExpression, selected.faces);
 
-  let { value = $bindable() }: { value: Selector<Face[]> } = $props();
+  let { value = $bindable() }: { value: Expression<Face[]> } = $props();
 
   $effect(() => {
     value = selector;
@@ -15,13 +17,15 @@
 </script>
 
 <div class="face-selector">
-  {#each selector.selection as selection}
+  {#each selector.fields as selection}
     <span class="face">
       <span>{selection.id}</span>
-      <button onclick={() => {
-        let ind = selected.faces.indexOf(selection);
-        selected.faces.splice(ind, 1);
-      }}>
+      <button
+        onclick={() => {
+          let ind = selected.faces.indexOf(selection);
+          selected.faces.splice(ind, 1);
+        }}
+      >
         <Trash />
       </button>
     </span>

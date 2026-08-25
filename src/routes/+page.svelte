@@ -5,17 +5,21 @@
   import * as THREE from "three";
   import ToolBar from "./ToolBar.svelte";
   import ScriptEditor from "./ScriptEditor.svelte";
-  import type { MeshData, Model } from "$lib/mesh.types";
-  import { GLTFLoader, type GLTF } from "three/examples/jsm/loaders/GLTFLoader.js";
-  import { type ToolGroup } from "../lib/tools.types";
+  // import type { MeshData, Model } from "$lib/mesh.types";
+  import {
+    GLTFLoader,
+    type GLTF,
+  } from "three/examples/jsm/loaders/GLTFLoader.js";
+  import { type ToolGroup } from "../lib/codegen/tools";
   import Viewer2 from "$lib/Viewer2.svelte";
   import Scene from "./Scene.svelte";
   import FeatureMenu from "./FeatureMenu.svelte";
-  import { toolGroups } from "$lib/tools";
-  import type { Face } from "$lib/primitives.types";
+  import { toolGroups } from "$lib/codegen/tools";
   import ModelViewer from "./ModelViewer.svelte";
   import { destroyProxy, exportModel, runScript } from "$lib/exec-bd";
   import { colors } from "$lib/config";
+  import { Model, type Face } from "$lib/primitives.svelte";
+  import { Binding } from "$lib/codegen/codegen.svelte";
 
   let ready = $state(false);
   onMount(async () => {
@@ -27,25 +31,25 @@
   // ---- Viewport
   let scene: THREE.Scene = new THREE.Scene();
 
-  let model: Model = $state({});
+  let model = $state(new Model());
+  model.binding = new Binding();
+  let script = $state(``);
 
   // ripple effect; each layer of model is caught be effect and elevated
   // TODO; add escape hatches to skip script eval
 
   $effect(() => {
     if (!model) return;
-    if (!model.script) return;
+    if (!script) return;
 
     console.info("running script");
 
     let python: string;
 
-    runScript(model.script).then((p) => {
-      model.python = p;
+    runScript(script).then((p) => {
+      model.binding?.replaceProxy(p);
       python = p;
     });
-
-
 
     return async () => {
       console.log("destroying model pyproxy");
@@ -54,62 +58,64 @@
     };
   });
 
+  let loader = new GLTFLoader();
+
   $effect(() => {
     if (!model) return;
-    if (!model.python) return;
+    if (!model.binding?.proxyKey) return;
 
     console.info("exporting model");
 
-    exportModel(model.python).then((data) => {
+    exportModel(model.binding.proxyKey).then((data) => {
       console.log("exported model");
-      model.data = data;
+      // model.three = data;
+
+      console.info("parsing model");
+
+      console.time("parsed model in");
+      loader.parse(
+        data,
+        "",
+        (gltf: GLTF) => {
+          for (let [i, child] of gltf.scene.children.entries()) {
+            console.log(child);
+            if (child instanceof THREE.Mesh) {
+              let face: Face = {
+                id: child.name,
+                model: model,
+                mesh: child,
+                index: i,
+              };
+
+              child.userData.face = face;
+              child.geometry.computeVertexNormals();
+              child.material = new THREE.MeshPhysicalMaterial({
+                color: colors.default,
+              }); // Assigns new material to all meshes
+            }
+          }
+
+          model.three = gltf.scene;
+          // scene.add(model.three)
+          console.log("Model loaded successfully!");
+        },
+        (error: any) => {
+          console.error("error occurred while parsing:", error);
+        },
+      );
+      console.timeEnd("parsed model in");
     });
   });
 
-  let loader = new GLTFLoader();
-  $effect(() => {
-    if (!model) return;
-    if (!model.data) return;
+  // $effect(() => {
+  //   if (!model) return;
+  //   if (!model.data) return;
 
-    console.info("parsing model");
-
-    console.time("parsed model in");
-    console.log(model.data);
-    loader.parse(
-      model.data,
-      "",
-      (gltf: GLTF) => {
-        gltf.scene.traverse((child: THREE.Object3D) => {
-          if (child.isMesh) {
-            let face: Face = {
-              id: child.name,
-              mesh: child,
-              proxy: undefined,
-            };
-
-            child.userData.face = face;
-            child.geometry.computeVertexNormals();
-            child.material = new THREE.MeshPhysicalMaterial({
-              color: colors.default,
-            }); // Assigns new material to all meshes
-          }
-        });
-
-        model.three = gltf.scene;
-        // scene.add(model.three)
-        console.log("Model loaded successfully!");
-      },
-      (error: any) => {
-        console.error("error occurred while parsing:", error);
-      }
-    );
-    console.timeEnd("parsed model in");
-
-    return () => {
-      // TODO: tear down model fully
-      // scene.remove(model.three);
-    };
-  });
+  //   return () => {
+  //     // TODO: tear down model fully
+  //     // scene.remove(model.three);
+  //   };
+  // });
 
   let toolbars: ToolGroup[][] = [toolGroups];
 </script>
@@ -123,7 +129,7 @@
 
 <ToolBar toolGroups={toolbars.at(-1)!} />
 
-<ScriptEditor bind:scriptData={model.script} />
+<ScriptEditor bind:scriptData={script} />
 
 <FeatureMenu />
 

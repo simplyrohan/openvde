@@ -1,7 +1,8 @@
 <script lang="ts">
   import { currentFeature } from "$lib/featureMenu.svelte";
-  import { defaultsFor, type Field, type ValuesOf } from "$lib/tools.types";
+  import { type Field } from "$lib/codegen/tools.svelte";
   import FaceSelectorMenu from "./FaceSelectorMenu.svelte";
+  import { studio } from "$lib/codegen/codegen.svelte";
   // let { feature }: { feature: Feature } = $props();
 
   // let state: Record<string, any> = $state({});
@@ -10,7 +11,7 @@
   $effect(() => {
     //   if (!currentFeature) return;
 
-    console.log("making defaults for new tool context", currentFeature.context);
+    console.log("making defaults for new tool context", currentFeature.draft);
     // currentFeature.fields = defaultsFor(currentFeature.feature.fields);
 
     // TODO: is a cleanup necessary here to discard old feature?
@@ -29,8 +30,8 @@
 </script>
 
 {#snippet parameter<F extends Field>(field: Field)}
-  {#if currentFeature.context}
-    {#if field.showIf ? field.showIf(currentFeature.context.fields) : true}
+  {#if currentFeature.draft}
+    {#if field.showIf ? field.showIf(currentFeature.draft.fields) : true}
       <label for={field.key}>
         <b
           ><hr />
@@ -47,27 +48,27 @@
         {:else if field.type == "checkbox"}
           <input
             type="checkbox"
-            bind:checked={currentFeature.context.fields[field.key]}
+            bind:checked={currentFeature.draft.fields[field.key]}
           />
         {:else if field.type == "number"}
           <input
             type="number"
-            bind:value={currentFeature.context.fields[field.key]}
+            bind:value={currentFeature.draft.fields[field.key]}
           />
         {:else if field.type == "text"}
           <input
             type="text"
-            bind:value={currentFeature.context.fields[field.key]}
+            bind:value={currentFeature.draft.fields[field.key]}
           />
         {:else if field.type == "select"}
-          <select bind:value={currentFeature.context.fields[field.key]}>
+          <select bind:value={currentFeature.draft.fields[field.key]}>
             {#each field.options as option}
               <option value={option.value}>{option.label}</option>
             {/each}
           </select>
         {:else if field.type == "faces"}
           <FaceSelectorMenu
-            bind:value={currentFeature.context.fields[field.key]}
+            bind:value={currentFeature.draft.fields[field.key]}
           />
         {/if}
       </label>
@@ -75,13 +76,27 @@
   {/if}
 {/snippet}
 
-{#if currentFeature.context}
+{#if currentFeature.draft}
   <div class="feature-menu">
-    {#each currentFeature.context.feature.fields as object}
+    {#each currentFeature.draft.tool.fields as object}
       {@render parameter(object)}
     {/each}
 
-    <button class="primary">Create Feature</button>
+    <button
+      class="primary"
+      onclick={() => {
+        let validate = currentFeature.draft!.validateDraftContext();
+
+        if (validate == false) {
+          alert("failed!");
+          return;
+        }
+
+        // validate
+        console.log("pushign");
+        studio.timeline.features.push(validate);
+      }}>Create Feature</button
+    >
   </div>
 {/if}
 

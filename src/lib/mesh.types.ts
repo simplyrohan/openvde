@@ -14,9 +14,9 @@ export type PySketch = PyProxy;
 
 export type PyFeatureResult = PyModel | PySketch;
 
-export interface Model {
-  three?: THREE.Group;
-  data?: MeshData;
-  python?: string;
-  script?: string;
-}
+// export interface Model {
+//   three?: THREE.Group;
+//   data?: MeshData;
+//   python?: string;
+//   script?: string;
+// }

@@ -9,6 +9,7 @@ import bootstrap from "./bootstrap.py?raw";
 import type { PyProxy } from "pyodide/ffi";
 import type { PyFeatureResult, MeshData, PyModel } from "$lib/mesh.types";
 import type { build123dModule } from "./build123d";
+import type { PyProxyKey } from "$lib/codegen/python.types";
 
 let pyodide: PyodideAPI;
 
@@ -69,7 +70,7 @@ initPyodide().then(() => {
   });
 });
 
-async function runScript(script: string) {
+async function runScript(script: string): Promise<PyProxyKey<any>> {
   let partName = script
     .split("\n")
     .filter((value) => value)
