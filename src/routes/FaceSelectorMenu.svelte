@@ -1,23 +1,24 @@
 <script lang="ts">
   // import { Selector } from "$lib/generation.types";
-  import type { Face } from "$lib/primitives.svelte";
-  import { onMount } from "svelte";
-  import { selected } from "./selected.svelte";
-  import { Trash } from "@lucide/svelte";
-  import { Expression } from "$lib/codegen/expressions.svelte";
-  import { selectorExpression } from "$lib/codegen/expressions";
+  import type { Face } from '$lib/primitives.svelte';
+  import { onMount } from 'svelte';
+  import { selected } from './selected.svelte';
+  import { Trash } from '@lucide/svelte';
+  import { select } from 'three/tsl';
 
-  let selector = new Expression(selectorExpression, selected.faces);
+  let { value = $bindable() }: { value: Face[] } = $props();
 
-  let { value = $bindable() }: { value: Expression<Face[]> } = $props();
-
+  // onMount(
   $effect(() => {
-    value = selector;
+    // $inspect(selected);
+    // $inspect(selected.faces);
+    console.log('update');
+    value = selected.faces;
   });
 </script>
 
 <div class="face-selector">
-  {#each selector.fields as selection}
+  {#each value as selection}
     <span class="face">
       <span>{selection.id}</span>
       <button
@@ -35,7 +36,7 @@
 </div>
 
 <style lang="scss">
-  @use "../styles/abstracts" as *;
+  @use '../styles/abstracts' as *;
 
   .face-selector {
     display: flex;

@@ -1,4 +1,6 @@
 allowBuilds:
-  "@parcel/watcher": false
+  '@parcel/watcher': false
 packages:
-  - "."
+  - '.'
+patchedDependencies:
+  py-ast: patches/py-ast.patch

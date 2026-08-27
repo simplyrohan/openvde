@@ -4,6 +4,6 @@
 // See: https://v2.tauri.app/start/frontend/sveltekit/ for more info
 export const ssr = false;
 
-import "@fontsource-variable/inter";
-import "@fontsource-variable/geist-mono";
-import "/src/styles/app.scss";
+import '@fontsource-variable/inter';
+import '@fontsource-variable/geist-mono';
+import '/src/styles/app.scss';

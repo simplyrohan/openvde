@@ -1,13 +1,11 @@
 <script lang="ts">
-  interface Feature {
-    
-  }
+  interface Feature {}
 
   let { timeline }: { timeline: Feature[] } = $props();
 </script>
 
 <div class="sidebar">
-    {#each timeline as feature}
+  {#each timeline as feature}
     <span></span>
-    {/each}
+  {/each}
 </div>

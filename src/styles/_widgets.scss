@@ -1,7 +1,7 @@
-@use "abstracts" as *;
+@use 'abstracts' as *;
 
 @mixin mono-header {
-  font-family: "Geist Mono Variable", monospace;
+  font-family: 'Geist Mono Variable', monospace;
   font-weight: 500;
   font-size: 0.85rem;
   text-transform: uppercase;
@@ -115,8 +115,8 @@ svg[data-lucide] {
   margin-bottom: 0.5rem;
 }
 
-input[type="text"],
-input[type="number"] {
+input[type='text'],
+input[type='number'] {
   @include input-like();
   appearance: textfield;
 }

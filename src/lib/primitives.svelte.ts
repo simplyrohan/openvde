@@ -1,8 +1,11 @@
 // Primitives are objects that exist in the Python runtime and are a result of some AST
 
-import type { Binding } from "./codegen/codegen";
-import type { PyProxyKey } from "./codegen/python.types";
-import * as THREE from "three";
+import { GLTFLoader, type GLTF } from 'three/examples/jsm/Addons.js';
+import type { Binding } from './codegen/codegen.svelte';
+import type { PyProxyKey } from './codegen/python.types';
+import * as THREE from 'three';
+import { exportModel } from './pyodide';
+import { colors } from './config';
 
 export abstract class Primitive {
   // abstract destroy(): void;
@@ -17,8 +20,9 @@ export class Model extends Primitive {
 
   constructor() {
     super();
+
     this.cleanup = $effect.root(() => {
-      $effect(() => {});
+      // $effect(() => {});
     });
   }
 

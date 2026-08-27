@@ -1,4 +1,4 @@
-import type { ExprNode } from "py-ast";
+import type { ExprNode } from 'py-ast';
 
 export interface ExpressionDefinition<Fs extends any> {
   readonly expressionName: string;

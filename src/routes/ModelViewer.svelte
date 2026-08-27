@@ -1,16 +1,16 @@
 <script lang="ts">
-  import { T } from "@threlte/core";
-  import * as THREE from "three";
-  import { selected } from "./selected.svelte";
-  import type { Face } from "$lib/primitives.svelte";
-  import { colors } from "$lib/config";
+  import { T } from '@threlte/core';
+  import * as THREE from 'three';
+  import { selected } from './selected.svelte';
+  import type { Face } from '$lib/primitives.svelte';
+  import { colors } from '$lib/config';
 
   let { model }: { model: THREE.Group } = $props();
 
   let currentlyHovered: Face | undefined = $state(undefined);
 
   $effect(() => {
-    console.log(model);
+    // console.log(model);
   });
   $effect(() => {
     const current = currentlyHovered;
@@ -64,14 +64,14 @@
     let index = selected.faces.findIndex((f) => f.id === face.id);
 
     if (index !== -1) {
-      console.log("unselecting");
+      console.log('unselecting');
       face.mesh.material.color.set(colors.default);
 
       selected.faces.splice(index, 1);
       // selected.faces = selected.faces.filter((value) => value.id != face.id);
     } else {
-      console.log("selecting");
-      selected.faces.push(face);
+      console.log('selecting');
+      selected.faces = [...selected.faces, face];
       face.mesh.material.color.set(colors.selected);
     }
   }}

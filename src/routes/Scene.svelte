@@ -1,6 +1,6 @@
 <script>
-  import { T } from "@threlte/core";
-  import { OrbitControls, interactivity } from "@threlte/extras";
+  import { T } from '@threlte/core';
+  import { OrbitControls, interactivity } from '@threlte/extras';
 
   interactivity();
 

@@ -1,11 +1,11 @@
 <script lang="ts">
-  import "svelte-highlight/themes/base.css";
-  import "svelte-highlight/themes/github-dark.css";
-  import { HighlightEditable } from "svelte-highlight";
-  import python from "svelte-highlight/languages/python";
+  import 'svelte-highlight/themes/base.css';
+  import 'svelte-highlight/themes/github-dark.css';
+  import { HighlightEditable } from 'svelte-highlight';
+  import python from 'svelte-highlight/languages/python';
   // import { runScript } from "$lib/exec-bd";
 
-  import exampleCode from "./example.py?raw";
+  import exampleCode from './example.py?raw';
 
   let { scriptData = $bindable() } = $props();
 
@@ -30,7 +30,7 @@
 </div>
 
 <style lang="scss">
-  @use "../styles/abstracts" as *;
+  @use '../styles/abstracts' as *;
 
   .script-editor {
     position: fixed;

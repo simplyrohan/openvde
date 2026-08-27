@@ -1,49 +1,66 @@
-import { type LucideProps } from "@lucide/svelte";
-import type { Component } from "svelte";
-import { z } from "zod";
-import type { StmtNode } from "py-ast";
-import { Binding, type CodeUnit } from "./codegen.svelte";
-import type { Model } from "$lib/primitives.svelte";
+import { type LucideProps } from '@lucide/svelte';
+import type { Component } from 'svelte';
+import { z } from 'zod';
+import type { StmtNode } from 'py-ast';
+import { Binding, type CodeUnit } from './codegen.svelte';
+import type { Face, Model } from '$lib/primitives.svelte';
 
-type BaseField<S extends z.ZodTypeAny = z.ZodTypeAny> = {
-  key: string;
+type BaseField<
+  K extends string = string,
+  S extends z.ZodTypeAny = z.ZodTypeAny,
+> = {
+  key: K;
   label: string;
   schema: S;
   showIf?: (values: any) => boolean;
 };
 
-export type TextField = BaseField<z.ZodString> & {
-  type: "text";
+export type TextField<K extends string = string> = BaseField<K, z.ZodString> & {
+  type: 'text';
   default?: string;
 };
-export type NumberField = BaseField<z.ZodNumber> & {
-  type: "number";
+
+export type NumberField<K extends string = string> = BaseField<
+  K,
+  z.ZodNumber
+> & {
+  type: 'number';
   default?: number;
 };
-export type CheckboxField = BaseField<z.ZodBoolean | z.ZodNull> & {
-  type: "checkbox";
+
+export type CheckboxField<K extends string = string> = BaseField<
+  K,
+  z.ZodBoolean | z.ZodNull
+> & {
+  type: 'checkbox';
   default?: boolean;
 };
 
 export type SelectField<
+  K extends string = string,
   Opt extends readonly { label: string; value: string }[] = readonly {
     label: string;
     value: string;
   }[],
-> = BaseField<z.ZodEnum<{ [K in Opt[number]["value"]]: K }>> & {
-  type: "select";
+> = BaseField<K, z.ZodEnum<{ [V in Opt[number]['value']]: V }>> & {
+  type: 'select';
   options: Opt;
-  default?: Opt[number]["value"];
+  default?: Opt[number]['value'];
 };
 
-export type GroupField<Fs extends readonly Field[] = readonly Field[]> =
-  BaseField<z.ZodTypeAny> & {
-    type: "group";
-    fields: Fs;
-  };
+export type GroupField<
+  K extends string = string,
+  Fs extends readonly Field[] = readonly Field[],
+> = BaseField<K, z.ZodTypeAny> & {
+  type: 'group';
+  fields: Fs;
+};
 
-export type FacesField = BaseField<z.ZodType<Selector<Face[]>>> & {
-  type: "faces";
+export type FacesField<K extends string = string> = BaseField<
+  K,
+  z.ZodType<Face[]>
+> & {
+  type: 'faces';
 };
 
 export type Field =
@@ -51,89 +68,83 @@ export type Field =
   | NumberField
   | CheckboxField
   | SelectField
-  | GroupField<readonly Field[]>
+  | GroupField<string, readonly Field[]>
   | FacesField;
 
 // value type comes straight from the field's own zod schema
 type FieldValue<F extends Field> =
-  F extends GroupField<infer Fs> ? ValuesOf<Fs> : z.infer<F["schema"]>;
+  F extends GroupField<any, infer Fs> ? ValuesOf<Fs> : z.infer<F['schema']>;
 
 export type ValuesOf<Fs extends readonly Field[]> = {
-  [F in Fs[number] as F["key"]]: FieldValue<F>;
+  [F in Fs[number] as F['key']]: FieldValue<F>;
 };
 
 // field factories
-
-export function textField(f: {
-  key: string;
+export function textField<const K extends string>(f: {
+  key: K;
   label: string;
   default?: string;
   showIf?: (values: any) => boolean;
-}): TextField {
-  return { ...f, type: "text", schema: z.string() };
+}): TextField<K> {
+  return { ...f, type: 'text', schema: z.string() };
 }
 
-export function numberField(f: {
-  key: string;
+export function numberField<const K extends string>(f: {
+  key: K;
   label: string;
   default?: number;
   showIf?: (values: any) => boolean;
-}): NumberField {
-  return { ...f, type: "number", schema: z.number() };
+}): NumberField<K> {
+  return { ...f, type: 'number', schema: z.number() };
 }
 
-export function checkboxField(f: {
-  key: string;
+export function checkboxField<const K extends string>(f: {
+  key: K;
   label: string;
   default?: boolean;
   showIf?: (values: any) => boolean;
-}): CheckboxField {
-  return { ...f, type: "checkbox", schema: z.boolean() };
+}): CheckboxField<K> {
+  return { ...f, type: 'checkbox', schema: z.boolean() };
 }
 
 export function selectField<
+  const K extends string,
   const Opt extends readonly { label: string; value: string }[],
 >(f: {
-  key: string;
+  key: K;
   label: string;
   options: Opt;
-  default?: Opt[number]["value"];
+  default?: Opt[number]['value'];
   showIf?: (values: any) => boolean;
-}): SelectField<Opt> {
+}): SelectField<K, Opt> {
   const values = f.options.map((o) => o.value) as [
-    Opt[number]["value"],
-    ...Opt[number]["value"][],
+    Opt[number]['value'],
+    ...Opt[number]['value'][],
   ];
-  return { ...f, type: "select", schema: z.enum(values) as any };
+  return { ...f, type: 'select', schema: z.enum(values) as any };
 }
 
-export function groupField<const Fs extends readonly Field[]>(f: {
-  key: string;
+export function groupField<
+  const K extends string,
+  const Fs extends readonly Field[],
+>(f: {
+  key: K;
   label: string;
   fields: Fs;
   showIf?: (values: any) => boolean;
-}): GroupField<Fs> {
+}): GroupField<K, Fs> {
   const shape: Record<string, z.ZodTypeAny> = {};
   for (const sub of f.fields) shape[sub.key] = sub.schema;
-
-  return {
-    ...f,
-    type: "group",
-    schema: z.object(shape),
-  };
+  return { ...f, type: 'group', schema: z.object(shape) };
 }
 
-export function facesField(f: {
-  key: string;
+export function facesField<const K extends string>(f: {
+  key: K;
   label: string;
-  default?: Selector<Face[]>;
+  default?: Face[];
   showIf?: (values: any) => boolean;
-}): FacesField {
-  return {
-    ...f,
-    type: "faces",
-    schema: z.custom<Selector<Face[]>>(),
-  };
+}): FacesField<K> {
+  return { ...f, type: 'faces', schema: z.custom<Face[]>() };
 }
 
 // helpers
@@ -141,7 +152,7 @@ export function valuesSchema<const Fs extends readonly Field[]>(fields: Fs) {
   const shape: Record<string, z.ZodTypeAny> = {};
   for (const f of fields) shape[f.key] = f.schema;
   return z.object(shape) as z.ZodObject<{
-    [F in Fs[number] as F["key"]]: F["schema"];
+    [F in Fs[number] as F['key']]: F['schema'];
   }>;
 }
 
@@ -151,9 +162,9 @@ export function defaultsFor<const Fs extends readonly Field[]>(
   const out: Record<string, unknown> = {};
 
   for (const f of fields) {
-    if (f.type === "group") {
+    if (f.type === 'group') {
       out[f.key] = defaultsFor(f.fields); // recurse — nested partial object
-    } else if ("default" in f && f.default !== undefined) {
+    } else if ('default' in f && f.default !== undefined) {
       out[f.key] = f.default;
     }
   }
@@ -191,7 +202,7 @@ export class Feature<Fs extends readonly Field[]> implements CodeUnit {
 
   ast = $derived.by(() => this.tool.toAst(this.fields, this.bindings));
 
-  readonly bindings: Binding<any>[] = [new Binding<Model>("model")]; // todos
+  readonly bindings: Binding<any>[] = [new Binding<Model>('model')]; // todos
 
   constructor(tool: ToolDefinition<Fs>, fields: ValuesOf<Fs>) {
     this.tool = tool;
@@ -201,12 +212,14 @@ export class Feature<Fs extends readonly Field[]> implements CodeUnit {
 
 export class DraftFeature<Fs extends readonly Field[] = readonly Field[]> {
   // tool: ToolDefinition<Fs>;
-  // fields: Partial<ValuesOf<Fs>>;
+  fields: Partial<ValuesOf<Fs>>;
 
   constructor(
     public tool: ToolDefinition<Fs>,
-    public fields: Partial<ValuesOf<Fs>>,
-  ) {}
+    fields: Partial<ValuesOf<Fs>>,
+  ) {
+    this.fields = $state(fields);
+  }
 
   // Safe way to turn partial into full field set
   validateDraftContext(): Feature<Fs> | false {
@@ -223,11 +236,11 @@ export function defineTool<const Fs extends readonly Field[]>(tool: {
   toolName: string;
   icon: Component<LucideProps>;
   fields: Fs;
-  toAst(
+  toAst: (
     values: ValuesOf<Fs>,
     bindings: readonly Binding<any>[],
-  ): readonly StmtNode[];
-  fromAst(ast: readonly StmtNode[]): Feature<Fs> | undefined;
+  ) => readonly StmtNode[];
+  fromAst: (ast: readonly StmtNode[]) => Feature<Fs> | undefined;
 }): ToolDefinition<Fs> {
   return tool;
 }

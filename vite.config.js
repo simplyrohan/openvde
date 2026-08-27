@@ -1,20 +1,20 @@
-import { defineConfig } from "vite";
-import { sveltekit } from "@sveltejs/kit/vite";
-import { viteStaticCopy } from "vite-plugin-static-copy";
-import { dirname, join } from "path";
-import { fileURLToPath } from "url";
+import { defineConfig } from 'vite';
+import { sveltekit } from '@sveltejs/kit/vite';
+import { viteStaticCopy } from 'vite-plugin-static-copy';
+import { dirname, join } from 'path';
+import { fileURLToPath } from 'url';
 
-import process from "node:process";
+import process from 'node:process';
 
 const host = process.env.TAURI_DEV_HOST;
 
 function getPyodideCopyPlugin() {
-  const pyodideDir = dirname(fileURLToPath(import.meta.resolve("pyodide")));
+  const pyodideDir = dirname(fileURLToPath(import.meta.resolve('pyodide')));
   return viteStaticCopy({
     targets: [
       {
         src: `${pyodideDir}/*.{js,mjs,wasm,zip,json}`,
-        dest: "assets/pyodide",
+        dest: 'assets/pyodide',
         rename: { stripBase: true },
       },
     ],
@@ -23,7 +23,7 @@ function getPyodideCopyPlugin() {
 // https://vite.dev/config/
 export default defineConfig(() => ({
   optimizeDeps: {
-    exclude: ["pyodide"],
+    exclude: ['pyodide'],
   },
   plugins: [sveltekit(), getPyodideCopyPlugin()],
 
@@ -35,21 +35,21 @@ export default defineConfig(() => ({
   server: {
     port: 1420,
     strictPort: true,
-    host: host || "127.0.0.1",
+    host: host || '127.0.0.1',
     hmr: host
       ? {
-          protocol: "ws",
+          protocol: 'ws',
           host,
           port: 1421,
         }
       : undefined,
     watch: {
       // 3. tell Vite to ignore watching `src-tauri`
-      ignored: ["**/src-tauri/**"],
+      ignored: ['**/src-tauri/**'],
     },
     headers: {
-      "Cross-Origin-Opener-Policy": "same-origin",
-      "Cross-Origin-Embedder-Policy": "require-corp",
+      'Cross-Origin-Opener-Policy': 'same-origin',
+      'Cross-Origin-Embedder-Policy': 'require-corp',
     },
   },
 }));

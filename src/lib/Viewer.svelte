@@ -1,9 +1,9 @@
 <!-- Generic three.js viewport -->
 <script lang="ts">
-  import { onMount } from "svelte";
+  import { onMount } from 'svelte';
 
-  import * as THREE from "three";
-  import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
+  import * as THREE from 'three';
+  import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 
   let viewport: HTMLDivElement | undefined;
   let canvas: HTMLCanvasElement | undefined;
@@ -102,7 +102,7 @@
       renderer.render(scene, camera);
     })();
 
-    console.log("viewer initialized");
+    console.log('viewer initialized');
   });
 
   let mouseDownPos = [0, 0];

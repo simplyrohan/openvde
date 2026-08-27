@@ -1,15 +1,17 @@
-import * as Comlink from "comlink";
+import * as Comlink from 'comlink';
 import {
   loadPyodide,
   version as pyodideVersion,
   type PyodideAPI,
-} from "pyodide";
+} from 'pyodide';
 
-import bootstrap from "./bootstrap.py?raw";
-import type { PyProxy } from "pyodide/ffi";
-import type { PyFeatureResult, MeshData, PyModel } from "$lib/mesh.types";
-import type { build123dModule } from "./build123d";
-import type { PyProxyKey } from "$lib/codegen/python.types";
+import bootstrap from './bootstrap.py?raw';
+import type { PyProxy } from 'pyodide/ffi';
+import type { PyFeatureResult, MeshData, PyModel } from '$lib/mesh.types';
+import type { build123dModule } from './build123d';
+import type { PyProxyKey } from '$lib/codegen/python.types';
+import type { Binding } from '$lib/codegen/codegen.svelte';
+import { build } from '$service-worker';
 
 let pyodide: PyodideAPI;
 
@@ -18,14 +20,14 @@ let pyodide: PyodideAPI;
 let proxyRegistry = new Map<string, PyProxy>();
 
 async function initPyodide() {
-  console.log("loading pyodide...");
-  console.time("loaded pyodide in");
+  console.log('loading pyodide...');
+  console.time('loaded pyodide in');
   pyodide = await loadPyodide({
     indexURL: `https://cdn.jsdelivr.net/pyodide/v${pyodideVersion}/full/`,
   });
-  console.log("loaded");
+  console.log('loaded');
 
-  console.log("checking indexeddb");
+  console.log('checking indexeddb');
   const sitePackages = pyodide.runPython(`
 import site
 site.getsitepackages()[0]
@@ -45,42 +47,42 @@ site.getsitepackages()[0]
   } catch (e) {}
 
   if (!alreadyInstalled) {
-    console.log("bootstrapping ocp.wasm...");
-    await pyodide.loadPackage("micropip");
+    console.log('bootstrapping ocp.wasm...');
+    await pyodide.loadPackage('micropip');
 
     await pyodide.runPythonAsync(bootstrap);
 
-    pyodide.FS.writeFile(marker, "ok");
+    pyodide.FS.writeFile(marker, 'ok');
 
     // Push changes back out to IndexedDB
     await new Promise<void>((resolve, reject) => {
       pyodide.FS.syncfs(false, (err: any) => (err ? reject(err) : resolve()));
     });
   } else {
-    console.log("using site_packages from indexeddb");
+    console.log('using site_packages from indexeddb');
   }
 
-  console.timeEnd("loaded pyodide in");
-  console.log("done!");
+  console.timeEnd('loaded pyodide in');
+  console.log('done!');
 }
 
 initPyodide().then(() => {
   self.postMessage({
-    status: "ready",
+    status: 'ready',
   });
 });
 
 async function runScript(script: string): Promise<PyProxyKey<any>> {
   let partName = script
-    .split("\n")
+    .split('\n')
     .filter((value) => value)
     .at(-1);
   console.log(`extracting ${partName}`);
 
-  console.time("ran script in");
+  console.time('ran script in');
   // TODO: destroy this
   let part = (await pyodide.runPythonAsync(script)) as PyFeatureResult;
-  console.timeEnd("ran script in");
+  console.timeEnd('ran script in');
 
   let key = crypto.randomUUID();
   proxyRegistry.set(key, part);
@@ -88,44 +90,68 @@ async function runScript(script: string): Promise<PyProxyKey<any>> {
   return key;
 }
 
+/**
+ *
+ * @param snippet Code snippet to execute
+ * @param deps Bindings to inject into global namespace
+ * @param bindings Exports from namespace to save to registry
+ */
+async function runSnippet(
+  snippet: string,
+  deps: Binding<any>[],
+  bindings: Binding<any>[],
+) {
+  let build123d = pyodide.pyimport('build123d');
+  let globs: Record<string, PyProxy> = {
+    extrude: build123d.extrude,
+  };
+
+  for (let dep of deps) {
+    console.log(dep);
+    console.log('injecting dep', dep.name);
+
+    let pyprox = proxyRegistry.get(dep.proxyKey!);
+
+    if (!pyprox) {
+      console.warn('could not find proxy in registry, skipping');
+      continue;
+    }
+
+    globs[dep.name] = pyprox;
+  }
+
+  let globsPy = pyodide.toPy(globs);
+
+  await pyodide.runPythonAsync(snippet, { globals: globsPy });
+
+  let binds: Record<string, PyProxyKey<any>> = {};
+  for (let binding of bindings) {
+    console.log('getting', binding.name);
+    let value = globsPy.get(binding.name);
+    console.log(value);
+
+    let key = crypto.randomUUID();
+    proxyRegistry.set(key, value);
+
+    binds[binding.id] = key;
+  }
+
+  // console.log('name space is ', globsPy);
+
+  return binds;
+}
+
 async function exportModel(modelKey: string) {
-  console.time("exported model in");
+  console.time('exported model in');
 
   let model = proxyRegistry.get(modelKey);
 
-  if (!model) throw "Invalid model key";
+  if (!model) throw 'Invalid model key';
 
-  console.log("worker", model);
+  console.log('worker', model);
 
-  //   await pyodide.runPythonAsync(`
-  // import build123d
-  // import trimesh
-
-  // scene = trimesh.Scene()
-  // faces = ${partName}.part.faces()
-
-  // for i, face in enumerate(faces):
-  //     verts, tris = face.tessellate(1e-1, 0.5)
-
-  //     mesh = trimesh.Trimesh(
-  //       vertices=[[(val.X), (val.Y), (val.Z)] for val in verts],
-  //       faces=tris,
-  //       process=False,
-  //     );
-
-  //     name = f"face_{i}";
-  //     scene.add_geometry(mesh, node_name=name, geom_name=name);
-
-  // scene.export("part.glb");
-  // `);
-
-  let build123d = pyodide.pyimport("build123d") as build123dModule;
-  let trimesh = pyodide.pyimport("trimesh");
-  // build123d.export_gltf.callKwargs(model.part, "part.glb", {
-  //   binary: true,
-  //   linear_deflection: 1e-1,
-  //   angular_deflection: 0.5,
-  // });
+  let build123d = pyodide.pyimport('build123d') as build123dModule;
+  let trimesh = pyodide.pyimport('trimesh');
 
   // I could not tell you why I need this but pyodide passes JSProxies to Trimesh if I don't
   let [trimeshWrapCallback, trimeshWrapGeom, trimeshWrapExport] =
@@ -149,7 +175,7 @@ def trimeshWrapExport(scene, name):
 `);
 
   let scene = trimesh.Scene();
-  let faces = model.part.faces();
+  let faces = model.faces();
 
   for (let [ind, face] of faces.entries()) {
     let [verts, tris] = face.tessellate(1e-1, 0.5);
@@ -176,14 +202,14 @@ def trimeshWrapExport(scene, name):
     face.destroy();
   }
 
-  trimeshWrapExport(scene, "part.glb");
+  trimeshWrapExport(scene, 'part.glb');
 
   faces.destroy();
   scene.destroy();
 
-  console.timeEnd("exported model in");
+  console.timeEnd('exported model in');
 
-  let file = pyodide.FS.readFile("part.glb").buffer as MeshData;
+  let file = pyodide.FS.readFile('part.glb').buffer as MeshData;
 
   return file;
 }
@@ -191,14 +217,14 @@ def trimeshWrapExport(scene, name):
 function destroyProxy(key: string) {
   let proxy = proxyRegistry.get(key);
 
-  if (!proxy) throw "Invalid proxy key";
+  if (!proxy) throw 'Invalid proxy key';
 
   proxyRegistry.delete(key);
 
   proxy.destroy();
 }
 
-let api = { runScript, exportModel, destroyProxy };
+let api = { runScript, exportModel, destroyProxy, runSnippet };
 
 export type WorkerAPI = typeof api;
 

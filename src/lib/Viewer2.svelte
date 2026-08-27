@@ -1,6 +1,6 @@
 <script>
-  import { Canvas } from "@threlte/core";
-  import Scene from "../routes/Scene.svelte";
+  import { Canvas } from '@threlte/core';
+  import Scene from '../routes/Scene.svelte';
 
   let { children } = $props();
 </script>

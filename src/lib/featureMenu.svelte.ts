@@ -2,7 +2,7 @@ import {
   defaultsFor,
   DraftFeature,
   type ToolDefinition,
-} from "./codegen/tools.svelte";
+} from './codegen/tools.svelte';
 
 export let currentFeature: { draft: DraftFeature | undefined } = $state({
   draft: undefined,

@@ -1,9 +1,9 @@
 <script lang="ts">
-  import { createDraftContext } from "$lib/featureMenu.svelte";
-  import { type ToolGroup } from "$lib/codegen/tools";
+  import { createDraftContext } from '$lib/featureMenu.svelte';
+  import { type ToolGroup } from '$lib/codegen/tools';
   // import type { ToolDefinition } from "$lib/codegen/tools.svelte";
-  import { ChevronUp } from "@lucide/svelte";
-  import { Command, DropdownMenu } from "bits-ui";
+  import { ChevronUp } from '@lucide/svelte';
+  import { Command, DropdownMenu } from 'bits-ui';
 
   let { toolGroup }: { toolGroup: ToolGroup } = $props();
 
@@ -82,7 +82,7 @@
 />
 
 <style lang="scss">
-  @use "../styles/abstracts" as *;
+  @use '../styles/abstracts' as *;
 
   .featurebar-option {
     display: flex;

@@ -1,6 +1,6 @@
 <script lang="ts">
-  import ToolOption from "./ToolOption.svelte";
-  import type { ToolGroup } from "../lib/codegen/tools";
+  import ToolOption from './ToolOption.svelte';
+  import type { ToolGroup } from '../lib/codegen/tools';
 
   let { toolGroups }: { toolGroups: ToolGroup[] } = $props();
 </script>
@@ -12,7 +12,7 @@
 </div>
 
 <style lang="scss">
-  @use "../styles/abstracts" as *;
+  @use '../styles/abstracts' as *;
   .featurebar {
     position: fixed;
     left: 50%;

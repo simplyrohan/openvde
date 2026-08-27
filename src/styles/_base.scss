@@ -1,5 +1,5 @@
-@use "sass:color";
-@use "abstracts" as *;
+@use 'sass:color';
+@use 'abstracts' as *;
 
 html,
 body {
@@ -14,7 +14,7 @@ body {
   color: $white;
 
   // font-feature-settings: $font-feature-settings-base;
-  font-family: "Inter Variable";
+  font-family: 'Inter Variable';
 
   overflow-y: hidden;
 }
