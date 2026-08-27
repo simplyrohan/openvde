@@ -8,6 +8,8 @@ import {
 } from './tools.svelte';
 import { defineTool } from './tools.svelte';
 import { ast, literalEval, type Keyword } from 'py-ast';
+import { Binding } from './codegen.svelte';
+import type { Model } from '$lib/primitives.svelte';
 
 let extrudeFields = [
   facesField({ key: 'faces', label: 'Faces' }),
@@ -22,31 +24,46 @@ export let extrudeTool = defineTool({
 
   toAst(values, bindings) {
     console.log('gen ast', values);
-    console.log(bindings);
+    // console.log(bindings);
+
+    // let binding = new Binding('_model');
+    let binding = bindings[0];
 
     let modelFaces = ast.Call(
       ast.Attribute(ast.Name(values.faces[0].model.binding?.name!), 'faces'),
     );
-    return [
-      ast.Assign(
-        [ast.Name(bindings[0].name)],
-        ast.BinOp(
-          ast.Attribute(ast.Name(values.faces[0].model.binding?.name!), 'part'),
-          'Add',
-          ast.Call(
-            ast.Name('extrude'),
-            [ast.Subscript(modelFaces, ast.Constant(values.faces[0].index))],
-            [
-              {
-                nodeType: 'Keyword',
-                arg: 'amount',
-                value: ast.Constant(values.length),
-              } as Keyword,
-            ],
+
+    let extrude = ast.Call(
+      ast.Name('extrude'),
+      [
+        ast.List([
+          ...values.faces.map((face) =>
+            ast.Subscript(modelFaces, ast.Constant(face.index)),
           ),
+        ]),
+        ast.Constant(values.length),
+      ],
+      // [
+      //   {
+      //     nodeType: 'Keyword',
+      //     arg: 'amount',
+      //     value: ast.Constant(values.length),
+      //   } as Keyword,
+      // ],
+    );
+
+    let generatedAST = [
+      ast.Assign(
+        [ast.Name(binding.name)],
+        ast.BinOp(
+          ast.Name(values.faces[0].model.binding?.name!),
+          'Add',
+          extrude,
         ),
       ),
     ];
+
+    return generatedAST;
   },
 
   fromAst(ast) {},

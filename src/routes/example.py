@@ -32,4 +32,4 @@ with BuildPart() as key_cap:
         Rectangle(1.17 * MM, 4.1 * MM, mode=Mode.SUBTRACT)
     extrude(amount=3.5 * MM, mode=Mode.ADD)
 
-key_cap
+key_cap.part

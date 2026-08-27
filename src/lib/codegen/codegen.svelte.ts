@@ -13,9 +13,8 @@ import { Model } from '$lib/primitives.svelte';
 // This is for concrete already generated objects (eg. output of feature)
 export interface CodeUnit {
   // readonly id: string;
-
-  readonly ast: readonly ast.StmtNode[];
-  readonly bindings: readonly Binding<any>[]; // basically just public/exported properties
+  // readonly ast: readonly ast.StmtNode[];
+  // readonly bindings: readonly Binding<any>[]; // basically just public/exported properties
 }
 
 // wrapper for Python runtime object
@@ -94,11 +93,12 @@ export class Studio {
 
       $effect(() => {
         for (let feature of this.timeline.items) {
-          console.log('regening ' + feature);
+          console.log('regening ' + feature.tool.toolName);
 
+          let featureAST = feature.toAst();
           let mod = {
             nodeType: 'Module',
-            body: feature.ast,
+            body: featureAST,
           } as Module;
 
           let deps: Binding[] = [];
@@ -106,31 +106,34 @@ export class Studio {
           for (let node of ast.walk(mod)) {
             if (node.nodeType == 'Name') {
               let sym = this.symbol[node.id];
-              console.log('adding', node.id);
               if (sym) {
-                console.log('found sym');
+                if (deps.includes(sym)) {
+                  continue;
+                }
+
                 if (feature.bindings.includes(sym)) {
-                  console.log('nvm, thats the output');
+                  // export of the feature
                   continue;
                 }
                 deps.push(sym);
               } else {
-                console.warn('couldnt find symbol');
+                console.warn(`couldnt find symbol for ${node.id}`);
               }
             }
           }
 
           console.log('deps:', deps);
-          let unparsed = ast.unparse(mod);
 
-          console.log(unparsed);
+          let unparsed = ast.unparse(mod);
+          console.log('unparsed', unparsed);
 
           let untracked = feature.bindings.map((b) => {
             return b.toJSON() as Binding;
           });
+
           runSnippet(unparsed, deps, untracked).then((binds) => {
             this.model.binding = new Binding('_model'); // idk
-            this.model.binding!.replaceProxy(binds[feature.bindings[0].id]);
+            this.model.binding!.replaceProxy(binds[feature.bindings[0].id]);  // assume first binding is export model
             this.symbol['_model'] = this.model.binding!.toJSON() as Binding;
             console.log('replaced proxy');
             this.callback();

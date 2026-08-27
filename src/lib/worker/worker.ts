@@ -107,7 +107,7 @@ async function runSnippet(
   };
 
   for (let dep of deps) {
-    console.log(dep);
+    // console.log(dep);
     console.log('injecting dep', dep.name);
 
     let pyprox = proxyRegistry.get(dep.proxyKey!);
@@ -135,8 +135,6 @@ async function runSnippet(
 
     binds[binding.id] = key;
   }
-
-  // console.log('name space is ', globsPy);
 
   return binds;
 }
@@ -182,7 +180,7 @@ def trimeshWrapExport(scene, name):
 
     if (!tris) continue;
 
-    let vertsJs = verts.map((v) => [v.X, v.Y, v.Z]);
+    let vertsJs = verts.map((v: { X: any; Y: any; Z: any }) => [v.X, v.Y, v.Z]);
     let vertsPy = pyodide.toPy(vertsJs);
 
     console.log(typeof vertsPy);

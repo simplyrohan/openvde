@@ -200,13 +200,17 @@ export class Feature<Fs extends readonly Field[]> implements CodeUnit {
 
   tool: ToolDefinition<Fs>;
 
-  ast = $derived.by(() => this.tool.toAst(this.fields, this.bindings));
+  // ast = $derived.by(() => this.tool.toAst(this.fields, this.bindings));
 
   readonly bindings: Binding<any>[] = [new Binding<Model>('model')]; // todos
 
   constructor(tool: ToolDefinition<Fs>, fields: ValuesOf<Fs>) {
     this.tool = tool;
     this.fields = $state(fields);
+  }
+
+  toAst() {
+    return this.tool.toAst(this.fields, this.bindings);
   }
 }
 
@@ -232,15 +236,20 @@ export class DraftFeature<Fs extends readonly Field[] = readonly Field[]> {
   }
 }
 
-export function defineTool<const Fs extends readonly Field[]>(tool: {
-  toolName: string;
-  icon: Component<LucideProps>;
-  fields: Fs;
-  toAst: (
-    values: ValuesOf<Fs>,
-    bindings: readonly Binding<any>[],
-  ) => readonly StmtNode[];
-  fromAst: (ast: readonly StmtNode[]) => Feature<Fs> | undefined;
-}): ToolDefinition<Fs> {
+// export function defineTool<const Fs extends readonly Field[]>(tool: {
+//   toolName: string;
+//   icon: Component<LucideProps>;
+//   fields: Fs;
+//   toAst: (
+//     values: ValuesOf<Fs>,
+//   ) => readonly StmtNode[];
+//   fromAst: (ast: readonly StmtNode[]) => Feature<Fs> | undefined;
+// }): ToolDefinition<Fs> {
+//   return tool;
+// }
+
+export function defineTool<const Fs extends readonly Field[]>(
+  tool: ToolDefinition<Fs>,
+): ToolDefinition<Fs> {
   return tool;
 }
