@@ -1,9 +1,8 @@
 allowBuilds:
   '@parcel/watcher': false
+  esbuild: true
+  workerd: true
 packages:
   - '.'
 patchedDependencies:
   py-ast: patches/py-ast.patch
-allowBuilds:
-  esbuild: true
-  workerd: true
