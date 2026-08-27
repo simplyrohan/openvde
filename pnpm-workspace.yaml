@@ -4,3 +4,6 @@ packages:
   - '.'
 patchedDependencies:
   py-ast: patches/py-ast.patch
+allowBuilds:
+  esbuild: true
+  workerd: true
