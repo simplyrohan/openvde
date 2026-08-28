@@ -1,14 +1,11 @@
 import { ast, unparse, walk } from 'py-ast';
-import type { ASTNode, ExprNode, Module } from 'py-ast';
+import type { ExprNode, Module } from 'py-ast';
 import type { PyProxyKey } from './python.types';
-import type { Feature } from './tools.svelte';
-import { NodeError } from 'three/webgpu';
+import { Feature } from './tools.svelte';
 import { runSnippet } from '$lib/pyodide';
-import { SvelteMap } from 'svelte/reactivity';
-import { proxy } from 'comlink';
-import { v } from 'svelte-highlight/languages';
 import { Model } from '$lib/primitives.svelte';
 import { destroyProxy } from '$lib/exec-bd';
+import { scriptTool } from './tools/script';
 
 // CodeUnit is any python code snippet
 // This is for concrete already generated objects (eg. output of feature)
@@ -88,6 +85,11 @@ export function getBindingAST(binding: Binding): ExprNode {
   return ast.Name(`_objects__${binding.id}`);
 }
 
+export interface StudioStatus {
+  state: 'regening' | 'idle';
+  currentFeature?: Feature<any>;
+}
+
 // represents a single script-output; fully (un)serializable to/from python
 export class Studio {
   timeline: Timeline = $state({ items: [], index: 0 });
@@ -109,6 +111,10 @@ export class Studio {
   model: Model = new Model();
 
   callback: any;
+
+  loadingStatus: StudioStatus = $state({
+    state: 'idle',
+  });
 
   constructor() {
     $effect.root(() => {
@@ -133,6 +139,9 @@ export class Studio {
   }
 
   private regenFeature(feature: Feature<any>) {
+    this.loadingStatus.state = 'regening';
+    this.loadingStatus.currentFeature = feature;
+
     console.log('regening ' + feature.tool.toolName);
 
     let featureAST = feature.toAst();
@@ -191,6 +200,8 @@ export class Studio {
 
       console.log('replaced proxy');
       this.callback();
+
+      this.loadingStatus.state = 'idle';
     });
   }
 }

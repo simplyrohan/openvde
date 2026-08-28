@@ -63,13 +63,22 @@ export type FacesField<K extends string = string> = BaseField<
   type: 'faces';
 };
 
+export type ScriptField<K extends string = string> = BaseField<
+  K,
+  z.ZodString
+> & {
+  type: 'script';
+  default?: string;
+};
+
 export type Field =
   | TextField
   | NumberField
   | CheckboxField
   | SelectField
   | GroupField<string, readonly Field[]>
-  | FacesField;
+  | FacesField
+  | ScriptField;
 
 // value type comes straight from the field's own zod schema
 type FieldValue<F extends Field> =
@@ -145,6 +154,15 @@ export function facesField<const K extends string>(f: {
   showIf?: (values: any) => boolean;
 }): FacesField<K> {
   return { ...f, type: 'faces', schema: z.custom<Face[]>() };
+}
+
+export function scriptField<const K extends string>(f: {
+  key: K;
+  label: string;
+  default?: string;
+  showIf?: (values: any) => boolean;
+}): ScriptField<K> {
+  return { ...f, type: 'script', schema: z.string() };
 }
 
 // helpers
@@ -242,18 +260,6 @@ export class DraftFeature<Fs extends readonly Field[] = readonly Field[]> {
     return false;
   }
 }
-
-// export function defineTool<const Fs extends readonly Field[]>(tool: {
-//   toolName: string;
-//   icon: Component<LucideProps>;
-//   fields: Fs;
-//   toAst: (
-//     values: ValuesOf<Fs>,
-//   ) => readonly StmtNode[];
-//   fromAst: (ast: readonly StmtNode[]) => Feature<Fs> | undefined;
-// }): ToolDefinition<Fs> {
-//   return tool;
-// }
 
 export function defineTool<const Fs extends readonly Field[]>(
   tool: ToolDefinition<Fs>,

@@ -5,7 +5,6 @@
   import * as THREE from 'three';
   import ToolBar from './ToolBar.svelte';
   import ScriptEditor from './ScriptEditor.svelte';
-  // import type { MeshData, Model } from "$lib/mesh.types";
   import {
     GLTFLoader,
     type GLTF,
@@ -24,50 +23,59 @@
   import { selected } from './selected.svelte';
   import Timeline from './Timeline.svelte';
 
+  import exampleCode from '$lib/codegen/tools/example.py?raw';
+  import { Feature } from '$lib/codegen/tools.svelte';
+  import { scriptTool } from '$lib/codegen/tools/script';
+  import LoadingSpinner from './LoadingSpinner.svelte';
+
   let ready = $state(false);
   onMount(async () => {
     let pyodideInit = initPyodide();
     await pyodideInit;
     ready = true;
+
+    studio.timeline.items.push(
+      new Feature(scriptTool, { script: exampleCode }),
+    );
   });
 
   // ---- Viewport
-  let scene: THREE.Scene = new THREE.Scene();
+  // let scene: THREE.Scene = new THREE.Scene();
 
-  studio.model.binding = new Binding('_model');
-  let script = $state(``);
+  // studio.model.binding = new Binding('_model');
+  // let script = $state(``);
 
   // TODO: consolidate this into studio
-  $effect(() => {
-    if (!studio.model) return;
-    if (!script) return;
+  // $effect(() => {
+  //   if (!studio.model) return;
+  //   if (!script) return;
 
-    console.info('running script');
+  //   console.info('running script');
 
-    let python: string;
+  //   let python: string;
 
-    runScript(script).then((p) => {
-      console.log('ran script');
+  //   runScript(script).then((p) => {
+  //     console.log('ran script');
 
-      // jank way to inject script binding
-      if (!studio.model.binding) {
-        studio.model.binding = new Binding('_model');
-        studio.symbol[studio.model.binding.id] =
-          studio.model.binding!.toJSON() as Binding;
-      }
-      studio.model.binding.replaceProxy(p);
-      studio.symbol[studio.model.binding.id] =
-        studio.model.binding!.toJSON() as Binding; // no harm in redundancy... right?
+  //     // jank way to inject script binding
+  //     if (!studio.model.binding) {
+  //       studio.model.binding = new Binding('_model');
+  //       studio.symbol[studio.model.binding.id] =
+  //         studio.model.binding!.toJSON() as Binding;
+  //     }
+  //     studio.model.binding.replaceProxy(p);
+  //     studio.symbol[studio.model.binding.id] =
+  //       studio.model.binding!.toJSON() as Binding; // no harm in redundancy... right?
 
-      python = p;
-    });
+  //     python = p;
+  //   });
 
-    return async () => {
-      console.log('destroying studio.model pyproxy');
+  //   return async () => {
+  //     console.log('destroying studio.model pyproxy');
 
-      destroyProxy(python);
-    };
-  });
+  //     destroyProxy(python);
+  //   };
+  // });
 
   let loader = new GLTFLoader();
   $effect(() => {
@@ -79,51 +87,12 @@
     }
 
     console.info('exporting model');
-
-    exportModel(studio.model.binding.proxyKey).then((data) => {
-      console.log('exported model');
-      // model.three = data;
-
-      console.info('parsing model');
-
-      console.time('parsed model in');
-      loader.parse(
-        data,
-        '',
-        (gltf: GLTF) => {
-          for (let [i, child] of gltf.scene.children.entries()) {
-            // console.log(child);
-            if (child instanceof THREE.Mesh) {
-              let face: Face = {
-                id: child.name,
-                model: studio.model,
-                mesh: child,
-                index: i,
-              };
-
-              child.userData.face = face;
-              child.geometry.computeVertexNormals();
-              child.material = new THREE.MeshPhysicalMaterial({
-                color: colors.default,
-              }); // Assigns new material to all meshes
-            }
-          }
-
-          studio.model.three = gltf.scene;
-          // scene.add(model.three)
-          console.log('Model loaded successfully!');
-        },
-        (error: any) => {
-          console.error('error occurred while parsing:', error);
-        },
-      );
-      console.timeEnd('parsed model in');
-    });
+    studio.callback();
   });
 
-  // todo: holy jank, consolidate into studio/model
+  // todo: holy jank, consolidate into studio/model. this should be an effect
   studio.callback = () => {
-    exportModel(studio.model.binding.proxyKey!).then((data) => {
+    exportModel(studio.model.binding!.proxyKey!).then((data) => {
       console.log('exported model');
       // model.three = data;
 
@@ -166,7 +135,7 @@
 
   // clear selected on model change
   $effect(() => {
-    studio.model.three; // should ideally be the pyproxy
+    studio.model.three; // should ideally be the pyproxy but wtv this works for now
 
     console.log('clearing selected faces');
     selected.faces = [];
@@ -184,11 +153,13 @@
 
 <ToolBar toolGroups={toolbars.at(-1)!} />
 
-<ScriptEditor bind:scriptData={script} />
+<!-- <ScriptEditor bind:scriptData={script} /> -->
 
 <FeatureMenu />
 
 <Timeline />
+
+<LoadingSpinner />
 
 <div class="loading-banner" class:ready>
   <span>Loading OpenVDE...</span>
