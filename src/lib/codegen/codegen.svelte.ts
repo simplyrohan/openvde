@@ -1,5 +1,5 @@
-import * as ast from 'py-ast';
-import type { Module } from 'py-ast';
+import { ast, unparse, walk } from 'py-ast';
+import type { ASTNode, ExprNode, Module } from 'py-ast';
 import type { PyProxyKey } from './python.types';
 import type { Feature } from './tools.svelte';
 import { NodeError } from 'three/webgpu';
@@ -8,6 +8,7 @@ import { SvelteMap } from 'svelte/reactivity';
 import { proxy } from 'comlink';
 import { v } from 'svelte-highlight/languages';
 import { Model } from '$lib/primitives.svelte';
+import { destroyProxy } from '$lib/exec-bd';
 
 // CodeUnit is any python code snippet
 // This is for concrete already generated objects (eg. output of feature)
@@ -17,9 +18,17 @@ export interface CodeUnit {
   // readonly bindings: readonly Binding<any>[]; // basically just public/exported properties
 }
 
+// Static binding for AST generation
+export interface ShallowBinding<T = unknown> {
+  id: string;
+  name: string;
+  proxyKey?: PyProxyKey<T>;
+  revision: number;
+}
+
 // wrapper for Python runtime object
 export class Binding<T = unknown> {
-  readonly id = crypto.randomUUID();
+  readonly id = crypto.randomUUID().replace(/-/g, ''); // python-safe uuid
   name = $state('');
 
   proxyKey = $state<PyProxyKey<T> | undefined>();
@@ -37,7 +46,10 @@ export class Binding<T = unknown> {
     this.proxyKey = key;
     this.revision++;
 
-    // if (old && old !== key) runtime.destroy(old);
+    if (old && old !== key) {
+      console.log('destroying old proxy', this.name);
+      destroyProxy(old);
+    }
   }
 
   clearProxy() {
@@ -45,7 +57,10 @@ export class Binding<T = unknown> {
 
     this.proxyKey = undefined;
 
-    // if (old) runtime.destroy(old);
+    if (old) {
+      console.log('destroying old proxy', this.name);
+      destroyProxy(old);
+    }
   }
 
   toJSON() {
@@ -55,6 +70,22 @@ export class Binding<T = unknown> {
       name: this.name,
     };
   }
+}
+
+export function getShallowBinding(binding: Binding): ShallowBinding {
+  return {
+    id: binding.id,
+    name: binding.name,
+    proxyKey: binding.proxyKey,
+    revision: binding.revision,
+  };
+}
+
+export function getBindingAST(binding: Binding): ExprNode {
+  // will get swapped out for actual name when exporting
+  // this is for dynamic execution
+  // return ast.Subscript(ast.Name('_objects'), ast.Constant(binding.id));
+  return ast.Name(`_objects__${binding.id}`);
 }
 
 // represents a single script-output; fully (un)serializable to/from python
@@ -83,63 +114,83 @@ export class Studio {
     $effect.root(() => {
       $effect(() => {
         for (const unit of this.timeline.items) {
-          console.log('timeline update');
+          console.log('timeline update; updating bindings');
           for (const binding of unit.bindings) {
-            // console.log(binding.name, binding.toJSON());
-            this.symbol[binding.name] = binding.toJSON() as Binding;
+            console.log(binding.id, binding.name);
+
+            this.symbol[binding.id] = binding.toJSON() as Binding;
           }
         }
       });
 
       $effect(() => {
         for (let feature of this.timeline.items) {
-          console.log('regening ' + feature.tool.toolName);
-
-          let featureAST = feature.toAst();
-          let mod = {
-            nodeType: 'Module',
-            body: featureAST,
-          } as Module;
-
-          let deps: Binding[] = [];
-
-          for (let node of ast.walk(mod)) {
-            if (node.nodeType == 'Name') {
-              let sym = this.symbol[node.id];
-              if (sym) {
-                if (deps.includes(sym)) {
-                  continue;
-                }
-
-                if (feature.bindings.includes(sym)) {
-                  // export of the feature
-                  continue;
-                }
-                deps.push(sym);
-              } else {
-                console.warn(`couldnt find symbol for ${node.id}`);
-              }
-            }
-          }
-
-          console.log('deps:', deps);
-
-          let unparsed = ast.unparse(mod);
-          console.log('unparsed', unparsed);
-
-          let untracked = feature.bindings.map((b) => {
-            return b.toJSON() as Binding;
-          });
-
-          runSnippet(unparsed, deps, untracked).then((binds) => {
-            this.model.binding = new Binding('_model'); // idk
-            this.model.binding!.replaceProxy(binds[feature.bindings[0].id]);  // assume first binding is export model
-            this.symbol['_model'] = this.model.binding!.toJSON() as Binding;
-            console.log('replaced proxy');
-            this.callback();
-          });
+          // TODO: check if it needs changes based on deps
+          this.regenFeature(feature);
         }
       });
+    });
+  }
+
+  private regenFeature(feature: Feature<any>) {
+    console.log('regening ' + feature.tool.toolName);
+
+    let featureAST = feature.toAst();
+    let mod = {
+      nodeType: 'Module',
+      body: featureAST,
+    } as Module;
+
+    let deps: Binding[] = [];
+    // this whole dep walking could be cached into the feature itself
+    for (let node of walk(mod)) {
+      if (node.nodeType == 'Name') {
+        let prefix = '_objects__';
+        if (!node.id.startsWith(prefix)) {
+          continue; // assuming to be be an internal name
+        }
+        let bindingID = node.id.slice(prefix.length);
+
+        let sym = this.symbol[bindingID];
+        if (sym) {
+          if (deps.includes(sym)) {
+            continue;
+          }
+
+          if (feature.bindings.includes(sym)) {
+            // export of the feature
+            continue;
+          }
+
+          deps.push(sym);
+        } else {
+          console.warn(`couldnt find symbol for ${node.id}`);
+        }
+      }
+    }
+
+    console.log('deps:', deps);
+
+    // TODO: check if it needs changes based on deps
+
+    // only run this all after verifying the feature is dirty
+    let unparsed = unparse(mod);
+    console.log('unparsed', unparsed);
+
+    let untracked = feature.bindings.map((b) => {
+      return b.toJSON() as Binding;
+    });
+
+    runSnippet(unparsed, deps, untracked).then((binds) => {
+      this.model.binding = new Binding('_model'); // idk
+
+      this.model.binding!.replaceProxy(binds[feature.bindings[0].id]); // assume first binding is export model
+
+      this.symbol[this.model.binding.id] =
+        this.model.binding!.toJSON() as Binding; // note that we don't remove the old model symbol; this feature depends on it
+
+      console.log('replaced proxy');
+      this.callback();
     });
   }
 }

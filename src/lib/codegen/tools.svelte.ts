@@ -212,6 +212,13 @@ export class Feature<Fs extends readonly Field[]> implements CodeUnit {
   toAst() {
     return this.tool.toAst(this.fields, this.bindings);
   }
+
+  destroy() {
+    for (let binding of this.bindings) {
+      binding.clearProxy();
+    }
+    // TODO: remove from studio and symbol table
+  }
 }
 
 export class DraftFeature<Fs extends readonly Field[] = readonly Field[]> {

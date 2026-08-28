@@ -59,18 +59,18 @@
     e.stopPropagation();
 
     let face: Face = e.object.userData.face;
-    console.log(face);
+    // console.log(face);
 
     let index = selected.faces.findIndex((f) => f.id === face.id);
 
     if (index !== -1) {
-      console.log('unselecting');
+      // console.log('unselecting');
       face.mesh.material.color.set(colors.default);
 
       selected.faces.splice(index, 1);
       // selected.faces = selected.faces.filter((value) => value.id != face.id);
     } else {
-      console.log('selecting');
+      // console.log('selecting');
       selected.faces = [...selected.faces, face];
       face.mesh.material.color.set(colors.selected);
     }

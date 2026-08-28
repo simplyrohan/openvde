@@ -21,6 +21,8 @@
   import { Model, type Face } from '$lib/primitives.svelte';
   import { Binding, studio } from '$lib/codegen/codegen.svelte';
   import { mod } from 'three/tsl';
+  import { selected } from './selected.svelte';
+  import Timeline from './Timeline.svelte';
 
   let ready = $state(false);
   onMount(async () => {
@@ -32,13 +34,10 @@
   // ---- Viewport
   let scene: THREE.Scene = new THREE.Scene();
 
-  // let studio.model = $state(new Model());
   studio.model.binding = new Binding('_model');
   let script = $state(``);
 
-  // ripple effect; each layer of studio.model is caught be effect and elevated
-  // TODO; add escape hatches to skip script eval
-
+  // TODO: consolidate this into studio
   $effect(() => {
     if (!studio.model) return;
     if (!script) return;
@@ -49,14 +48,16 @@
 
     runScript(script).then((p) => {
       console.log('ran script');
+
+      // jank way to inject script binding
       if (!studio.model.binding) {
         studio.model.binding = new Binding('_model');
-        studio.symbol['_model'] = studio.model.binding!.toJSON() as Binding;
+        studio.symbol[studio.model.binding.id] =
+          studio.model.binding!.toJSON() as Binding;
       }
       studio.model.binding.replaceProxy(p);
-      // console.log('rewrote proxy', studio.model.binding.proxyKey)
-      studio.symbol['_model'] = studio.model.binding!.toJSON() as Binding; // no harm in redundancy... right?
-      // console.log('rewrote proxy', studio.symbol['_studio.model'].proxyKey)
+      studio.symbol[studio.model.binding.id] =
+        studio.model.binding!.toJSON() as Binding; // no harm in redundancy... right?
 
       python = p;
     });
@@ -67,8 +68,8 @@
       destroyProxy(python);
     };
   });
-  let loader = new GLTFLoader();
 
+  let loader = new GLTFLoader();
   $effect(() => {
     // elevates pyproxy to mesh
     console.log('proxy update for model');
@@ -120,8 +121,9 @@
     });
   });
 
+  // todo: holy jank, consolidate into studio/model
   studio.callback = () => {
-    exportModel(studio.model.binding.proxyKey).then((data) => {
+    exportModel(studio.model.binding.proxyKey!).then((data) => {
       console.log('exported model');
       // model.three = data;
 
@@ -162,15 +164,13 @@
     });
   };
 
-  // $effect(() => {
-  //   if (!studio.model) return;
-  //   if (!studio.model.data) return;
+  // clear selected on model change
+  $effect(() => {
+    studio.model.three; // should ideally be the pyproxy
 
-  //   return () => {
-  //     // TODO: tear down studio.model fully
-  //     // scene.remove(studio.model.three);
-  //   };
-  // });
+    console.log('clearing selected faces');
+    selected.faces = [];
+  });
 
   let toolbars: ToolGroup[][] = [toolGroups];
 </script>
@@ -187,6 +187,8 @@
 <ScriptEditor bind:scriptData={script} />
 
 <FeatureMenu />
+
+<Timeline />
 
 <div class="loading-banner" class:ready>
   <span>Loading OpenVDE...</span>

@@ -5,8 +5,6 @@ import type { PyFeatureResult, MeshData, PyModel } from './mesh.types';
 import * as py from './pyodide';
 
 export async function runScript(script: string) {
-  console.log('running script...');
-
   if (import.meta.env.VITE_WEB) {
     return await py.runScript(script);
   } else {
@@ -15,8 +13,6 @@ export async function runScript(script: string) {
 }
 
 export async function exportModel(model: string) {
-  console.log('exporting model...');
-
   if (import.meta.env.VITE_WEB) {
     return await py.exportModel(model);
   } else {
@@ -25,8 +21,6 @@ export async function exportModel(model: string) {
 }
 
 export async function destroyProxy(proxy: string) {
-  console.log('destroying proxy...');
-
   if (import.meta.env.VITE_WEB) {
     return await py.destroyProxy(proxy);
   } else {

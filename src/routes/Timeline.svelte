@@ -1,0 +1,51 @@
+<script lang="ts">
+  import { studio } from '$lib/codegen/codegen.svelte';
+</script>
+
+<div class="timeline">
+  <span>Timeline</span>
+  {#each studio.timeline.items as feature}
+    {let Icon = feature.tool.icon}
+    <span class="timeline-item"><Icon /> {feature.tool.toolName}</span>
+  {/each}
+</div>
+
+<style lang="scss">
+  @use '../styles/abstracts' as *;
+
+  .timeline {
+    position: absolute;
+    left: 2rem;
+    bottom: 2rem;
+
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+
+    padding: 1rem;
+
+    background-color: rgba($bg-2, 0.6);
+    backdrop-filter: blur(2rem);
+
+    border: $hairline 0.75px solid;
+    border-radius: $radius-xl;
+
+    .timeline-item {
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+
+      font-size: 1.1rem;
+
+      width: 100%;
+      border-radius: $radius-sm;
+      padding: 0.5rem;
+
+      transition: background-color 0.2s ease-in-out;
+      &:hover {
+        background-color: rgba($bg-3, 0.4);
+        cursor: pointer;
+      }
+    }
+  }
+</style>

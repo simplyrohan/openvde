@@ -32,7 +32,6 @@
     "@types/three": "^0.185.4",
     "bits-ui": "^2.19.0",
     "comlink": "^4.4.2",
-    "lint-staged": "^17.3.0",
     "py-ast": "^1.16.0",
     "pyodide": "^314.0.6",
     "svelte-highlight": "^7.19.0",
@@ -45,7 +44,6 @@
     "@sveltejs/vite-plugin-svelte": "^7.3.0",
     "@tauri-apps/cli": "^2.11.4",
     "cross-env": "^10.1.0",
-    "husky": "^9.1.7",
     "prettier": "^3.9.6",
     "prettier-plugin-svelte": "^4.1.1",
     "sass-embedded": "^1.103.1",
@@ -54,8 +52,5 @@
     "typescript": "~6.0.3",
     "vite": "^8.2.2",
     "vite-plugin-static-copy": "^4.1.1"
-  },
-  "lint-staged": {
-    "*.{js,ts,svelte,html,md,json,css}": "prettier --write --plugin-search-dir=."
   }
 }

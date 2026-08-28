@@ -1,24 +1,24 @@
 <script lang="ts">
-  // import { Selector } from "$lib/generation.types";
-  import type { Face } from '$lib/primitives.svelte';
-  import { onMount } from 'svelte';
+  // todo: onmount if no values then inherit selected, otherwise overwrite selected.
+  // todo: errors if invalid binding
+  import {
+    getShallowFace,
+    type Face,
+    type ShallowFace,
+  } from '$lib/primitives.svelte';
   import { selected } from './selected.svelte';
   import { Trash } from '@lucide/svelte';
-  import { select } from 'three/tsl';
 
-  let { value = $bindable() }: { value: Face[] } = $props();
+  let { value = $bindable() }: { value: ShallowFace[] } = $props();
 
-  // onMount(
   $effect(() => {
-    // $inspect(selected);
-    // $inspect(selected.faces);
-    console.log('update');
-    value = selected.faces;
+    // console.log('update');
+    value = $state.snapshot(selected.faces.map(getShallowFace));
   });
 </script>
 
 <div class="face-selector">
-  {#each value as selection}
+  {#each selected.faces as selection}
     <span class="face">
       <span>{selection.id}</span>
       <button

@@ -84,7 +84,7 @@ async function runScript(script: string): Promise<PyProxyKey<any>> {
   let part = (await pyodide.runPythonAsync(script)) as PyFeatureResult;
   console.timeEnd('ran script in');
 
-  let key = crypto.randomUUID();
+  let key = crypto.randomUUID(); // shouldn't need to by python safe i think...
   proxyRegistry.set(key, part);
 
   return key;
@@ -117,17 +117,19 @@ async function runSnippet(
       continue;
     }
 
-    globs[dep.name] = pyprox;
+    globs[`_objects__${dep.id}`] = pyprox;
   }
 
   let globsPy = pyodide.toPy(globs);
 
+  console.time('ran snippet in');
   await pyodide.runPythonAsync(snippet, { globals: globsPy });
+  console.timeEnd('ran snippet in');
 
-  let binds: Record<string, PyProxyKey<any>> = {};
+  let binds: Record<string, PyProxyKey<any>> = {}; // basically the exports of the feature
   for (let binding of bindings) {
     console.log('getting', binding.name);
-    let value = globsPy.get(binding.name);
+    let value = globsPy.get(`_objects__${binding.id}`);
     console.log(value);
 
     let key = crypto.randomUUID();
@@ -146,7 +148,7 @@ async function exportModel(modelKey: string) {
 
   if (!model) throw 'Invalid model key';
 
-  console.log('worker', model);
+  // console.log('worker', model);
 
   let build123d = pyodide.pyimport('build123d') as build123dModule;
   let trimesh = pyodide.pyimport('trimesh');

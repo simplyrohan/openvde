@@ -93,8 +93,10 @@
         }
 
         // validate
-        console.log('pushign');
+        console.log('pushing feature to timeline');
         studio.timeline.items.push(validate);
+
+        currentFeature.draft = undefined;
       }}>Create Feature</button
     >
   </div>
