@@ -130,7 +130,7 @@ export function selectField<
     Opt[number]['value'],
     ...Opt[number]['value'][],
   ];
-  return { ...f, type: 'select', schema: z.enum(values) as any };
+  return { ...f, type: 'select', schema: z.enum(values) };
 }
 
 export function groupField<
@@ -233,7 +233,7 @@ export class Feature<Fs extends readonly Field[]> implements CodeUnit {
   }
 
   toAst() {
-    let ast = this.tool.toAst(this.fields, this.bindings);
+    const ast = this.tool.toAst(this.fields, this.bindings);
     if (!this.dirty) {
       this.dirty = this.prevAST == ast;
     }
@@ -241,7 +241,7 @@ export class Feature<Fs extends readonly Field[]> implements CodeUnit {
   }
 
   destroy() {
-    for (let binding of this.bindings) {
+    for (const binding of this.bindings) {
       binding.clearProxy();
     }
     // TODO: remove from studio and symbol table
@@ -261,7 +261,7 @@ export class DraftFeature<Fs extends readonly Field[] = readonly Field[]> {
 
   // Safe way to turn partial into full field set
   validateDraftContext(): Feature<Fs> | false {
-    let result = valuesSchema(this.tool.fields).safeParse(this.fields);
+    const result = valuesSchema(this.tool.fields).safeParse(this.fields);
 
     if (result.success) {
       return new Feature(this.tool, result.data as ValuesOf<Fs>);

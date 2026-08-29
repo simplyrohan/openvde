@@ -7,7 +7,7 @@ export interface ToolGroup {
   tools: ToolDefinition<any>[];
 }
 
-export let toolGroups: ToolGroup[] = [
+export const toolGroups: ToolGroup[] = [
   // {
   //   name: "Sketch",
   //   tools: [],

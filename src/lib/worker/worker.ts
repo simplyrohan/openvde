@@ -17,7 +17,7 @@ let pyodide: PyodideAPI;
 
 // PyProxy registry
 // There is no good way to share PyProxy objects across threads (Comlink needs a proxy which makes everything weird)
-let proxyRegistry = new Map<string, PyProxy>();
+const proxyRegistry = new Map<string, PyProxy>();
 
 async function initPyodide() {
   console.log('loading pyodide...');
@@ -73,7 +73,7 @@ initPyodide().then(() => {
 });
 
 async function runScript(script: string): Promise<PyProxyKey<any>> {
-  let partName = script
+  const partName = script
     .split('\n')
     .filter((value) => value)
     .at(-1);
@@ -81,10 +81,10 @@ async function runScript(script: string): Promise<PyProxyKey<any>> {
 
   console.time('ran script in');
   // TODO: destroy this
-  let part = (await pyodide.runPythonAsync(script)) as PyFeatureResult;
+  const part = (await pyodide.runPythonAsync(script)) as PyFeatureResult;
   console.timeEnd('ran script in');
 
-  let key = crypto.randomUUID(); // shouldn't need to by python safe i think...
+  const key = crypto.randomUUID(); // shouldn't need to by python safe i think...
   proxyRegistry.set(key, part);
 
   return key;
@@ -101,16 +101,16 @@ async function runSnippet(
   deps: Binding<any>[],
   bindings: Binding<any>[],
 ) {
-  let build123d = pyodide.pyimport('build123d'); // maybe don't import everytime
-  let globs: Record<string, PyProxy> = {
+  const build123d = pyodide.pyimport('build123d'); // maybe don't import everytime
+  const globs: Record<string, PyProxy> = {
     extrude: build123d.extrude,
   };
 
-  for (let dep of deps) {
+  for (const dep of deps) {
     // console.log(dep);
     console.log('injecting dep', dep.name);
 
-    let pyprox = proxyRegistry.get(dep.proxyKey!);
+    const pyprox = proxyRegistry.get(dep.proxyKey!);
 
     if (!pyprox) {
       console.warn('could not find proxy in registry, skipping');
@@ -120,19 +120,19 @@ async function runSnippet(
     globs[`_objects__${dep.id}`] = pyprox;
   }
 
-  let globsPy = pyodide.toPy(globs);
+  const globsPy = pyodide.toPy(globs);
 
   console.time('ran snippet in');
   await pyodide.runPythonAsync(snippet, { globals: globsPy });
   console.timeEnd('ran snippet in');
 
-  let binds: Record<string, PyProxyKey<any>> = {}; // basically the exports of the feature
-  for (let binding of bindings) {
+  const binds: Record<string, PyProxyKey<any>> = {}; // basically the exports of the feature
+  for (const binding of bindings) {
     console.log('getting', binding.name);
-    let value = globsPy.get(`_objects__${binding.id}`);
+    const value = globsPy.get(`_objects__${binding.id}`);
     console.log(value);
 
-    let key = crypto.randomUUID();
+    const key = crypto.randomUUID();
     proxyRegistry.set(key, value);
 
     binds[binding.id] = key;
@@ -147,16 +147,16 @@ async function runSnippet(
 async function exportModel(modelKey: string) {
   console.time('exported model in');
 
-  let model = proxyRegistry.get(modelKey);
+  const model = proxyRegistry.get(modelKey);
 
   if (!model) throw 'Invalid model key';
 
   // console.log('worker', model);
 
-  let trimesh = pyodide.pyimport('trimesh');
+  const trimesh = pyodide.pyimport('trimesh');
 
   // I could not tell you why I need this but pyodide passes JSProxies to Trimesh if I don't
-  let [trimeshWrapCallback, trimeshWrapGeom, trimeshWrapExport] =
+  const [trimeshWrapCallback, trimeshWrapGeom, trimeshWrapExport] =
     await pyodide.runPythonAsync(`
 import trimesh
 
@@ -176,25 +176,25 @@ def trimeshWrapExport(scene, name):
 (trimeshWrapCallback,trimeshWrapGeom,trimeshWrapExport)
 `);
 
-  let scene = trimesh.Scene();
-  let faces = model.faces();
+  const scene = trimesh.Scene();
+  const faces = model.faces();
 
-  for (let [ind, face] of faces.entries()) {
-    let [verts, tris] = face.tessellate(1e-1, 0.5);
+  for (const [ind, face] of faces.entries()) {
+    const [verts, tris] = face.tessellate(1e-1, 0.5);
 
     if (!tris) continue;
 
-    let vertsJs = verts.map((v: { X: any; Y: any; Z: any }) => [v.X, v.Y, v.Z]);
-    let vertsPy = pyodide.toPy(vertsJs);
+    const vertsJs = verts.map((v: { X: any; Y: any; Z: any }) => [v.X, v.Y, v.Z]);
+    const vertsPy = pyodide.toPy(vertsJs);
 
     console.log(typeof vertsPy);
 
-    let mesh = trimeshWrapCallback.callKwargs({
+    const mesh = trimeshWrapCallback.callKwargs({
       vertices: vertsPy,
       faces: tris,
     });
 
-    let name = `face_${ind}`;
+    const name = `face_${ind}`;
     // scene.add_geometry(mesh, { node_name: name, geom_name: name });
     trimeshWrapGeom(scene, mesh, name, name);
     vertsPy.destroy();
@@ -211,13 +211,13 @@ def trimeshWrapExport(scene, name):
 
   console.timeEnd('exported model in');
 
-  let file = pyodide.FS.readFile('part.glb').buffer as MeshData;
+  const file = pyodide.FS.readFile('part.glb').buffer as MeshData;
 
   return file;
 }
 
 function destroyProxy(key: string) {
-  let proxy = proxyRegistry.get(key);
+  const proxy = proxyRegistry.get(key);
 
   if (!proxy) throw 'Invalid proxy key';
 
@@ -226,7 +226,7 @@ function destroyProxy(key: string) {
   proxy.destroy();
 }
 
-let api = { runScript, exportModel, destroyProxy, runSnippet };
+const api = { runScript, exportModel, destroyProxy, runSnippet };
 
 export type WorkerAPI = typeof api;
 

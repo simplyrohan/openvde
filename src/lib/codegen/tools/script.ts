@@ -5,20 +5,20 @@ import exampleCode from './example.py?raw';
 import { ast } from 'py-ast';
 import { getBindingAST } from '../codegen.svelte';
 
-let scriptFields = [
+const scriptFields = [
   scriptField({ key: 'script', label: 'Script', default: exampleCode }),
 ] as const;
 
-export let scriptTool = defineTool({
+export const scriptTool = defineTool({
   toolName: 'Script',
   icon: FileCode,
 
   fields: scriptFields,
 
   toAst(values, bindings) {
-    let parsed = parse(values.script).body;
+    const parsed = parse(values.script).body;
 
-    let name = parsed.at(-1)!;
+    const name = parsed.at(-1)!;
     if (name.nodeType != 'Expr') {
       throw new Error('last expression in script must be the model');
     }

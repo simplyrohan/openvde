@@ -121,7 +121,7 @@ export class Studio {
   constructor() {
     $effect.root(() => {
       $effect(() => {
-        for (let feature of this.timeline.items) {
+        for (const feature of this.timeline.items) {
           // should probably go into the feature itself; also i dont think this is dependanct on the actual binding state it should be
           for (const binding of feature.bindings) {
             this.symbol[binding.id] = binding.toJSON() as Binding;
@@ -137,8 +137,8 @@ export class Studio {
   exportStudio(): string {
     let script = `import build123d
 `
-    for (let feature of this.timeline.items) {
-      let s = this.exportFeature(feature)
+    for (const feature of this.timeline.items) {
+      const s = this.exportFeature(feature)
       
       script += s + '\n\n';
     }
@@ -152,23 +152,23 @@ export class Studio {
 
     console.log(`checking if ${feature.tool.toolName} needs regeneration`);
 
-    let featureAST = feature.toAst();
-    let mod = {
+    const featureAST = feature.toAst();
+    const mod = {
       nodeType: 'Module',
       body: featureAST,
     } as Module;
 
-    let deps: Binding[] = [];
+    const deps: Binding[] = [];
     // this whole dep walking could be cached into the feature itself
-    for (let node of walk(mod)) {
+    for (const node of walk(mod)) {
       if (node.nodeType == 'Name') {
-        let prefix = '_objects__';
+        const prefix = '_objects__';
         if (!node.id.startsWith(prefix)) {
           continue; // assuming to be be an internal name
         }
-        let bindingID = node.id.slice(prefix.length);
+        const bindingID = node.id.slice(prefix.length);
 
-        let sym = this.symbol[bindingID];
+        const sym = this.symbol[bindingID];
         if (sym) {
           if (
             deps.includes(sym) ||
@@ -212,20 +212,20 @@ export class Studio {
       return;
     }
 
-    let unparsed = unparse(mod);
+    const unparsed = unparse(mod);
     console.log('unparsed feature code:', unparsed);
 
-    let untracked = feature.bindings.map((b) => {
+    const untracked = feature.bindings.map((b) => {
       return b.toJSON() as Binding;
     });
 
     runSnippet(unparsed, deps, untracked).then((binds) => {
       this.model.binding = new Binding('_model'); // idk
 
-      this.model.binding!.replaceProxy(binds[feature.bindings[0].id]); // assume first binding is export model
+      this.model.binding.replaceProxy(binds[feature.bindings[0].id]); // assume first binding is export model
 
       this.symbol[this.model.binding.id] =
-        this.model.binding!.toJSON() as Binding; // note that we don't remove the old model symbol; this feature depends on it
+        this.model.binding.toJSON() as Binding; // note that we don't remove the old model symbol; this feature depends on it
 
       console.log('replaced proxy');
       this.callback();
@@ -236,28 +236,28 @@ export class Studio {
   }
 
   private exportFeature(feature: Feature<any>) {
-    let featureAST = feature.toAst();
-    let mod = {
+    const featureAST = feature.toAst();
+    const mod = {
       nodeType: 'Module',
       body: featureAST,
     } as Module;
 
-    for (let node of walk(mod)) {
+    for (const node of walk(mod)) {
       if (node.nodeType == 'Name') {
-        let prefix = '_objects__';
+        const prefix = '_objects__';
         if (!node.id.startsWith(prefix)) {
           continue; // assuming to be be an internal name
         }
-        let bindingID = node.id.slice(prefix.length);
+        const bindingID = node.id.slice(prefix.length);
 
-        let sym = this.symbol[bindingID];
+        const sym = this.symbol[bindingID];
         if (sym) {
           node.id = sym.name;
         }
       }
     }
 
-    let unparsed = unparse(mod);
+    const unparsed = unparse(mod);
 
     return unparsed;
   }
@@ -268,4 +268,4 @@ interface Timeline {
   index: number;
 }
 
-export let studio = new Studio();
+export const studio = new Studio();

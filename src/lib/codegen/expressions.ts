@@ -2,7 +2,7 @@ import type { ExprNode } from 'py-ast';
 import { Expression, type ExpressionDefinition } from './expressions.svelte';
 import type { Face } from '../primitives.svelte';
 
-export let selectorExpression: ExpressionDefinition<Face[]> = {
+export const selectorExpression: ExpressionDefinition<Face[]> = {
   expressionName: 'Selector',
 
   toAst: (values: Face[]): ExprNode => {

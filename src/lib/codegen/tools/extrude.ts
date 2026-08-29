@@ -3,12 +3,12 @@ import { facesField, numberField, defineTool } from '../tools.svelte';
 import { ast } from 'py-ast';
 import { getBindingAST } from '../codegen.svelte';
 
-let extrudeFields = [
+const extrudeFields = [
   facesField({ key: 'faces', label: 'Faces' }),
   numberField({ key: 'length', label: 'Length', default: 10 }),
 ] as const;
 
-export let extrudeTool = defineTool({
+export const extrudeTool = defineTool({
   toolName: 'Extrude',
   icon: Box,
 
@@ -25,15 +25,15 @@ export let extrudeTool = defineTool({
       throw new Error('model has no binding!');
     }
 
-    let outputBinding = bindings[0];
+    const outputBinding = bindings[0];
     // todo: don't generalize all faces to index 0 and have proper merge scopes
-    let inputModel = values.faces[0].model.binding;
+    const inputModel = values.faces[0].model.binding;
 
-    let modelFaces = ast.Call(
+    const modelFaces = ast.Call(
       ast.Attribute(getBindingAST(inputModel), 'faces'),
     );
 
-    let extrude = ast.Call(ast.Name('extrude'), [
+    const extrude = ast.Call(ast.Name('extrude'), [
       ast.List([
         ...values.faces.map((face) =>
           ast.Subscript(modelFaces, ast.Constant(face.index)),
@@ -42,7 +42,7 @@ export let extrudeTool = defineTool({
       ast.Constant(values.length),
     ]);
 
-    let generatedAST = [
+    const generatedAST = [
       ast.Assign(
         [getBindingAST(outputBinding)],
         ast.BinOp(getBindingAST(inputModel), 'Add', extrude),

@@ -4,7 +4,7 @@ import {
   type ToolDefinition,
 } from './codegen/tools.svelte';
 
-export let currentFeature: { draft: DraftFeature | undefined } = $state({
+export const currentFeature: { draft: DraftFeature | undefined } = $state({
   draft: undefined,
 });
 
