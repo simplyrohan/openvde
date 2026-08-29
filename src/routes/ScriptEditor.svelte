@@ -1,31 +1,40 @@
 <script lang="ts">
   import 'svelte-highlight/themes/base.css';
   import 'svelte-highlight/themes/github-dark.css';
-  import { HighlightEditable } from 'svelte-highlight';
+  import { HighlightEditable, Highlight } from 'svelte-highlight';
   import python from 'svelte-highlight/languages/python';
   // import { runScript } from "$lib/exec-bd";
 
   import exampleCode from './example.py?raw';
+  import { studio } from '$lib/codegen/codegen.svelte';
 
-  let { scriptData = $bindable() } = $props();
+  let { scriptData = $bindable() }: { scriptData: string } = $props();
 
-  let code = $state(exampleCode);
+  // let code = $state(exampleCode);
 </script>
 
 <div class="script-editor">
-  <HighlightEditable
+  <!-- <HighlightEditable -->
+  <Highlight
     language={python}
-    bind:code
     style="--shl-bg: transparent;"
     class="code-editor"
+    code={scriptData}
   />
 
-  <button
+  <!-- <button
     class="primary"
     onclick={async () => {
       // meshData = await execBD(code);
       scriptData = code;
     }}>Evaluate</button
+  > -->
+
+  <button
+    class="primary"
+    onclick={() => {
+      console.log(studio.exportStudio());
+    }}>Export</button
   >
 </div>
 

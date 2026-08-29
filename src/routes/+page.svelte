@@ -39,43 +39,11 @@
     );
   });
 
-  // ---- Viewport
-  // let scene: THREE.Scene = new THREE.Scene();
-
-  // studio.model.binding = new Binding('_model');
-  // let script = $state(``);
-
-  // TODO: consolidate this into studio
-  // $effect(() => {
-  //   if (!studio.model) return;
-  //   if (!script) return;
-
-  //   console.info('running script');
-
-  //   let python: string;
-
-  //   runScript(script).then((p) => {
-  //     console.log('ran script');
-
-  //     // jank way to inject script binding
-  //     if (!studio.model.binding) {
-  //       studio.model.binding = new Binding('_model');
-  //       studio.symbol[studio.model.binding.id] =
-  //         studio.model.binding!.toJSON() as Binding;
-  //     }
-  //     studio.model.binding.replaceProxy(p);
-  //     studio.symbol[studio.model.binding.id] =
-  //       studio.model.binding!.toJSON() as Binding; // no harm in redundancy... right?
-
-  //     python = p;
-  //   });
-
-  //   return async () => {
-  //     console.log('destroying studio.model pyproxy');
-
-  //     destroyProxy(python);
-  //   };
-  // });
+  let script = $state(``);
+  $effect(() => {
+    studio.timeline; // TODO: deep reactivity with binding revisions/proxies
+    script = studio.exportStudio();
+  });
 
   let loader = new GLTFLoader();
   $effect(() => {
@@ -153,13 +121,14 @@
 
 <ToolBar toolGroups={toolbars.at(-1)!} />
 
-<!-- <ScriptEditor bind:scriptData={script} /> -->
+<ScriptEditor bind:scriptData={script} />
 
 <FeatureMenu />
 
 <Timeline />
 
 <LoadingSpinner />
+
 
 <div class="loading-banner" class:ready>
   <span>Loading OpenVDE...</span>

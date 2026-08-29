@@ -7,6 +7,13 @@
 
   // let state: Record<string, any> = $state({});
 
+  let disabled = $state(true);
+
+  $effect(() => {
+    currentFeature.draft?.fields;
+    disabled = currentFeature.draft?.validateDraftContext() == false;
+  });
+
   // ripple effect
   $effect(() => {
     //   if (!currentFeature) return;
@@ -84,11 +91,12 @@
 
     <button
       class="primary"
+      {disabled}
       onclick={() => {
         let validate = currentFeature.draft!.validateDraftContext();
 
         if (validate == false) {
-          alert('failed!');
+          alert('failed!'); // todo: actual error handling
           return;
         }
 

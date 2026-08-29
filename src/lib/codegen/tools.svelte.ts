@@ -153,7 +153,7 @@ export function facesField<const K extends string>(f: {
   default?: Face[];
   showIf?: (values: any) => boolean;
 }): FacesField<K> {
-  return { ...f, type: 'faces', schema: z.custom<Face[]>() };
+  return { ...f, type: 'faces', schema: z.custom<Face>().array().nonempty() };
 }
 
 export function scriptField<const K extends string>(f: {

@@ -121,23 +121,29 @@ export class Studio {
   constructor() {
     $effect.root(() => {
       $effect(() => {
-        for (const unit of this.timeline.items) {
-          console.log('timeline update; updating bindings');
-          for (const binding of unit.bindings) {
-            console.log(binding.id, binding.name);
-
+        for (let feature of this.timeline.items) {
+          // should probably go into the feature itself; also i dont think this is dependanct on the actual binding state it should be
+          for (const binding of feature.bindings) {
             this.symbol[binding.id] = binding.toJSON() as Binding;
           }
-        }
-      });
 
-      $effect(() => {
-        for (let feature of this.timeline.items) {
           // TODO: check if it needs changes based on deps
           this.regenFeature(feature);
         }
       });
     });
+  }
+
+  exportStudio(): string {
+    let script = `import build123d
+`
+    for (let feature of this.timeline.items) {
+      let s = this.exportFeature(feature)
+      
+      script += s + '\n\n';
+    }
+
+    return script;
   }
 
   private regenFeature(feature: Feature<any>) {
@@ -198,15 +204,14 @@ export class Studio {
 
     console.log('deps:', deps);
 
-    // TODO: check if it needs changes based on deps
-
     if (!feature.dirty) {
-      console.log(`skipping feature ${feature.tool.toolName} because it hasn't been marked dirty`);
+      console.log(
+        `skipping feature ${feature.tool.toolName} because it hasn't been marked dirty`,
+      );
       this.loadingStatus.state = 'idle';
       return;
     }
 
-    // only run this all after verifying the feature is dirty
     let unparsed = unparse(mod);
     console.log('unparsed feature code:', unparsed);
 
@@ -228,6 +233,33 @@ export class Studio {
       feature.dirty = false;
       this.loadingStatus.state = 'idle';
     });
+  }
+
+  private exportFeature(feature: Feature<any>) {
+    let featureAST = feature.toAst();
+    let mod = {
+      nodeType: 'Module',
+      body: featureAST,
+    } as Module;
+
+    for (let node of walk(mod)) {
+      if (node.nodeType == 'Name') {
+        let prefix = '_objects__';
+        if (!node.id.startsWith(prefix)) {
+          continue; // assuming to be be an internal name
+        }
+        let bindingID = node.id.slice(prefix.length);
+
+        let sym = this.symbol[bindingID];
+        if (sym) {
+          node.id = sym.name;
+        }
+      }
+    }
+
+    let unparsed = unparse(mod);
+
+    return unparsed;
   }
 }
 
