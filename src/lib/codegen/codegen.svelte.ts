@@ -6,6 +6,8 @@ import { runSnippet } from '$lib/pyodide';
 import { Model } from '$lib/primitives.svelte';
 import { destroyProxy } from '$lib/exec-bd';
 import { scriptTool } from './tools/script';
+import { de } from 'zod/locales';
+import { dir } from 'node:console';
 
 // CodeUnit is any python code snippet
 // This is for concrete already generated objects (eg. output of feature)
@@ -142,7 +144,7 @@ export class Studio {
     this.loadingStatus.state = 'regening';
     this.loadingStatus.currentFeature = feature;
 
-    console.log('regening ' + feature.tool.toolName);
+    console.log(`checking if ${feature.tool.toolName} needs regeneration`);
 
     let featureAST = feature.toAst();
     let mod = {
@@ -162,13 +164,29 @@ export class Studio {
 
         let sym = this.symbol[bindingID];
         if (sym) {
-          if (deps.includes(sym)) {
+          if (
+            deps.includes(sym) ||
+            feature.bindings.some((binding) => binding.id == sym.id)
+          ) {
+            console.log(
+              `binding ${sym.name} is an export or is already in deps`,
+            );
             continue;
           }
 
-          if (feature.bindings.includes(sym)) {
-            // export of the feature
-            continue;
+          if (
+            !feature.prevRevs[bindingID] ||
+            feature.prevRevs[bindingID] != sym.revision
+          ) {
+            console.log(
+              'making as dirty due to',
+              sym.name,
+              !feature.prevRevs[bindingID]
+                ? 'not being in previous revisions'
+                : 'being stale',
+            );
+            feature.dirty = true;
+            feature.prevRevs[bindingID] = sym.revision;
           }
 
           deps.push(sym);
@@ -182,9 +200,15 @@ export class Studio {
 
     // TODO: check if it needs changes based on deps
 
+    if (!feature.dirty) {
+      console.log(`skipping feature ${feature.tool.toolName} because it hasn't been marked dirty`);
+      this.loadingStatus.state = 'idle';
+      return;
+    }
+
     // only run this all after verifying the feature is dirty
     let unparsed = unparse(mod);
-    console.log('unparsed', unparsed);
+    console.log('unparsed feature code:', unparsed);
 
     let untracked = feature.bindings.map((b) => {
       return b.toJSON() as Binding;
@@ -201,6 +225,7 @@ export class Studio {
       console.log('replaced proxy');
       this.callback();
 
+      feature.dirty = false;
       this.loadingStatus.state = 'idle';
     });
   }

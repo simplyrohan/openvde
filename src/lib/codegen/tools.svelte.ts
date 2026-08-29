@@ -1,7 +1,7 @@
 import { type LucideProps } from '@lucide/svelte';
 import type { Component } from 'svelte';
 import { z } from 'zod';
-import type { StmtNode } from 'py-ast';
+import type { ASTNode, StmtNode } from 'py-ast';
 import { Binding, type CodeUnit } from './codegen.svelte';
 import type { Face, Model } from '$lib/primitives.svelte';
 
@@ -220,7 +220,12 @@ export class Feature<Fs extends readonly Field[]> implements CodeUnit {
 
   // ast = $derived.by(() => this.tool.toAst(this.fields, this.bindings));
 
-  readonly bindings: Binding<any>[] = [new Binding<Model>('model')]; // todos
+  bindings: Binding<any>[] = [new Binding<Model>('model')]; // todos
+
+  prevRevs: Record<string, number> = $state({}); // previous revision numbers of dependencies (binding id's)
+  private prevAST?: StmtNode[] = undefined;
+
+  dirty = true; // shouldn't need to be state i think
 
   constructor(tool: ToolDefinition<Fs>, fields: ValuesOf<Fs>) {
     this.tool = tool;
@@ -228,7 +233,11 @@ export class Feature<Fs extends readonly Field[]> implements CodeUnit {
   }
 
   toAst() {
-    return this.tool.toAst(this.fields, this.bindings);
+    let ast = this.tool.toAst(this.fields, this.bindings);
+    if (!this.dirty) {
+      this.dirty = this.prevAST == ast;
+    }
+    return ast;
   }
 
   destroy() {

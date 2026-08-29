@@ -101,7 +101,7 @@ async function runSnippet(
   deps: Binding<any>[],
   bindings: Binding<any>[],
 ) {
-  let build123d = pyodide.pyimport('build123d');
+  let build123d = pyodide.pyimport('build123d'); // maybe don't import everytime
   let globs: Record<string, PyProxy> = {
     extrude: build123d.extrude,
   };
@@ -138,6 +138,9 @@ async function runSnippet(
     binds[binding.id] = key;
   }
 
+  console.log("freeing globals")
+  globsPy.destroy();
+
   return binds;
 }
 
@@ -150,7 +153,6 @@ async function exportModel(modelKey: string) {
 
   // console.log('worker', model);
 
-  let build123d = pyodide.pyimport('build123d') as build123dModule;
   let trimesh = pyodide.pyimport('trimesh');
 
   // I could not tell you why I need this but pyodide passes JSProxies to Trimesh if I don't
