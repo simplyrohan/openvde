@@ -3,6 +3,8 @@
   import { type Field } from '$lib/codegen/tools.svelte';
   import FaceSelectorMenu from './FaceSelectorMenu.svelte';
   import { studio } from '$lib/codegen/codegen.svelte';
+  import EdgeSelectorMenu from './EdgeSelectorMenu.svelte';
+  import { X } from '@lucide/svelte';
   // let { feature }: { feature: Feature } = $props();
 
   // let state: Record<string, any> = $state({});
@@ -77,6 +79,12 @@
           <FaceSelectorMenu
             bind:value={currentFeature.draft.fields[field.key]}
           />
+        {:else if field.type == 'edges'}
+          <EdgeSelectorMenu
+            bind:value={currentFeature.draft.fields[field.key]}
+          />
+        {:else}
+          <b>Unsupported field type!</b>
         {/if}
       </label>
     {/if}
@@ -85,9 +93,17 @@
 
 {#if currentFeature.draft}
   <div class="feature-menu">
-    {#each currentFeature.draft.tool.fields as object}
-      {@render parameter(object)}
-    {/each}
+    <span class="title">
+      <span>{currentFeature.draft.tool.toolName} </span>
+      <button class="icon-button" onclick={() => {currentFeature.draft = undefined;}}>
+        <X />
+      </button>
+    </span>
+    <div class="fields">
+      {#each currentFeature.draft.tool.fields as object}
+        {@render parameter(object)}
+      {/each}
+    </div>
 
     <button
       class="primary"
@@ -121,7 +137,7 @@
 
     display: flex;
     flex-direction: column;
-    gap: 0.75rem;
+    gap: 0.5rem;
 
     padding: 1rem;
 
@@ -130,6 +146,18 @@
 
     border: $hairline 0.75px solid;
     border-radius: $radius-xl;
+  }
+
+  .title {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    span {
+      font-weight: 500;
+    }
+
+    transition: color 0.2s;
   }
 
   .field-group {

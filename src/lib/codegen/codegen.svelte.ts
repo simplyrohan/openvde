@@ -209,8 +209,11 @@ export class Studio {
         `skipping feature ${feature.tool.toolName} because it hasn't been marked dirty`,
       );
       this.loadingStatus.state = 'idle';
+
       return;
     }
+
+    feature.state = 'regening';
 
     const unparsed = unparse(mod);
     console.log('unparsed feature code:', unparsed);
@@ -220,7 +223,7 @@ export class Studio {
     });
 
     runSnippet(unparsed, deps, untracked).then((binds) => {
-      this.model.binding = new Binding('_model'); // idk
+      this.model.binding = new Binding('model'); // idk
 
       this.model.binding.replaceProxy(binds[feature.bindings[0].id]); // assume first binding is export model
 
@@ -232,6 +235,7 @@ export class Studio {
 
       feature.dirty = false;
       this.loadingStatus.state = 'idle';
+      feature.state = 'idle';
     });
   }
 

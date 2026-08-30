@@ -1,12 +1,16 @@
 <script lang="ts">
   import { studio } from '$lib/codegen/codegen.svelte';
+  import { LoaderCircle } from '@lucide/svelte';
 </script>
 
 <div class="timeline">
   <span>Timeline</span>
   {#each studio.timeline.items as feature}
     {let Icon = feature.tool.icon}
-    <span class="timeline-item"><Icon /> {feature.tool.toolName}</span>
+    <span class="timeline-item"
+      >{#if feature.state == 'regening'}<LoaderCircle />{:else}<Icon />{/if}
+      {feature.tool.toolName}</span
+    >
   {/each}
 </div>
 

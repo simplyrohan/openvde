@@ -48,6 +48,17 @@ button.primary {
   font-weight: 400;
 }
 
+button.icon-button {
+  padding: 0.25rem;
+  border-radius: $radius-full;
+
+  color: $secondary;
+
+  &:hover {
+    color: $white;
+  }
+}
+
 .lucide,
 svg[data-lucide] {
   width: 1.1em;
@@ -124,4 +135,18 @@ input[type='number'] {
 p.error {
   color: $red;
   font-weight: 500;
+}
+
+.lucide-loader-circle {
+  animation: spin 1s infinite;
+}
+
+@keyframes spin {
+  0% {
+    transform: rotate(0deg);
+  }
+
+  100% {
+    transform: rotate(360deg);
+  }
 }

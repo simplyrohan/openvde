@@ -34,3 +34,16 @@ export const selectedLines = new LineMaterial({
   color: colors.selected,
   linewidth: 5,
 });
+
+export const materials = {
+  edge: {
+    selected: selectedLines,
+    hovered: hoveredLines,
+    default: defaultLines,
+  },
+  face: {
+    selected: selectedMesh,
+    hovered: hoveredMesh,
+    default: defaultMesh,
+  },
+};

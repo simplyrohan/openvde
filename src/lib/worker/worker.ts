@@ -99,6 +99,7 @@ async function runSnippet(
   const build123d = pyodide.pyimport('build123d'); // maybe don't import everytime
   const globs: Record<string, PyProxy> = {
     extrude: build123d.extrude,
+    fillet: build123d.fillet,
   };
 
   for (const dep of deps) {

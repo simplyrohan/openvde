@@ -52,10 +52,11 @@
                     ></Command.Empty
                   >
 
-                  {#each toolGroup.tools as { icon: Icon, ...tool }}
+                  {#each toolGroup.tools as tool}
+                    {let Icon = tool.icon}
                     <Command.Item
                       onSelect={() => {
-                        createDraftContext(toolGroup.tools[0]);
+                        createDraftContext(tool);
                       }}
                     >
                       <Icon strokeWidth={1.2} absoluteStrokeWidth />

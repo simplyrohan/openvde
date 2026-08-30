@@ -26,7 +26,8 @@ export interface ShallowModel {
 export class Model extends Primitive {
   binding?: Binding<Model>;
 
-  three?: THREE.Group = $state<THREE.Group | undefined>();
+  // three?: THREE.Group = $state<THREE.Group | undefined>();
+  threeChildren: (Face | Edge)[] = $state([]);
 
   cleanup: () => any;
 
@@ -44,8 +45,8 @@ export class Model extends Primitive {
     this.cleanup();
 
     // i think this is necessary...?
-    if (this.three instanceof THREE.Mesh || this.three instanceof THREE.Line)
-      this.three.geometry.destroy();
+    // if (this.three instanceof THREE.Mesh || this.three instanceof THREE.Line)
+    //   this.three.geometry.destroy();
   }
 }
 
@@ -61,11 +62,13 @@ export interface ShallowFace {
 }
 
 export interface Face extends Primitive {
+  type: "face",
   id: string;
   model: Model;
   mesh: THREE.Mesh;
   index: number;
 
+  selected: boolean;
   hovered: boolean;
 }
 
@@ -77,11 +80,14 @@ export interface ShallowEdge {
 }
 
 export interface Edge extends Primitive {
+  type: "edge",
+
   id: string;
   model: Model;
   edge: LineSegments2;
   index: number;
 
+  selected: boolean;
   hovered: boolean;
 }
 

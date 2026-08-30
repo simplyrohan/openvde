@@ -78,46 +78,56 @@
         data,
         '',
         (gltf: GLTF) => {
-          for (let i = gltf.scene.children.length - 1; i >= 0; i--) {
-            const child = gltf.scene.children[i];
-            // console.log(child);
+          studio.model.threeChildren = []; // todo: destroy them somehow?
+
+          let faceCount = 0;
+          let edgeCount = 0;
+          for (let [i, child] of gltf.scene.children.entries()) {
             if (child instanceof THREE.Mesh) {
-              let face: Face = {
+              let face: Face = $state({
+                type: 'face',
                 id: child.name,
                 model: studio.model,
                 mesh: child,
-                index: i,
+                index: faceCount,
+                selected: false,
                 hovered: false,
-              };
+              });
 
               child.userData.face = face;
               child.geometry.computeVertexNormals();
               child.material = defaultMesh;
               child.renderOrder = 0;
-            } else if (child instanceof THREE.LineSegments) {
-              child.removeFromParent();
 
+              studio.model.threeChildren.push(face);
+
+              faceCount++;
+            } else if (child instanceof THREE.LineSegments) {
               const geometry = new LineSegmentsGeometry().fromLineSegments(
                 child,
               );
               const line = new LineSegments2(geometry, defaultLines);
 
-              let edge: Edge = {
+              let edge: Edge = $state({
+                type: 'edge',
                 id: child.name,
                 model: studio.model,
                 edge: line,
-                index: i,
+                index: edgeCount,
+                selected: false,
                 hovered: false,
-              };
+              });
               line.userData.edge = edge;
               line.renderOrder = 2;
-              gltf.scene.add(line);
+              studio.model.threeChildren.push(edge);
+
+              edgeCount++;
             } else {
               console.warn('unknown/uncaught three.js object type', child);
             }
           }
 
-          studio.model.three = gltf.scene;
+          // studio.model.three = gltf.scene;
           // scene.add(model.three)
           console.log('Model loaded successfully!');
         },
@@ -131,7 +141,7 @@
 
   // clear selected on model change
   $effect(() => {
-    studio.model.three; // should ideally be the pyproxy but wtv this works for now
+    studio.model.threeChildren;
 
     console.log('clearing selected faces');
     selected.faces = [];
@@ -143,7 +153,7 @@
 <!-- <Viewer {scene} /> -->
 <Viewer2>
   <Scene>
-    <ModelViewer model={studio.model.three!} />
+    <ModelViewer model={studio.model.threeChildren} />
   </Scene>
 </Viewer2>
 

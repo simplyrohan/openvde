@@ -3,7 +3,7 @@ import type { Component } from 'svelte';
 import { z } from 'zod';
 import type { ASTNode, StmtNode } from 'py-ast';
 import { Binding, type CodeUnit } from './codegen.svelte';
-import type { Face, Model } from '$lib/primitives.svelte';
+import type { Edge, Face, Model } from '$lib/primitives.svelte';
 
 type BaseField<
   K extends string = string,
@@ -63,6 +63,13 @@ export type FacesField<K extends string = string> = BaseField<
   type: 'faces';
 };
 
+export type EdgesField<K extends string = string> = BaseField<
+  K,
+  z.ZodType<Edge[]>
+> & {
+  type: 'edges';
+};
+
 export type ScriptField<K extends string = string> = BaseField<
   K,
   z.ZodString
@@ -78,6 +85,7 @@ export type Field =
   | SelectField
   | GroupField<string, readonly Field[]>
   | FacesField
+  | EdgesField
   | ScriptField;
 
 // value type comes straight from the field's own zod schema
@@ -156,6 +164,15 @@ export function facesField<const K extends string>(f: {
   return { ...f, type: 'faces', schema: z.custom<Face>().array().nonempty() };
 }
 
+export function edgesField<const K extends string>(f: {
+  key: K;
+  label: string;
+  default?: Face[];
+  showIf?: (values: any) => boolean;
+}): EdgesField<K> {
+  return { ...f, type: 'edges', schema: z.custom<Edge>().array().nonempty() };
+}
+
 export function scriptField<const K extends string>(f: {
   key: K;
   label: string;
@@ -213,12 +230,9 @@ export interface ToolDefinition<Fs extends readonly Field[]> {
 
 // Instance of a tool
 export class Feature<Fs extends readonly Field[]> implements CodeUnit {
-  //   readonly tool: T;
   fields: ValuesOf<Fs>;
 
   tool: ToolDefinition<Fs>;
-
-  // ast = $derived.by(() => this.tool.toAst(this.fields, this.bindings));
 
   bindings: Binding<any>[] = [new Binding<Model>('model')]; // todos
 
@@ -226,6 +240,8 @@ export class Feature<Fs extends readonly Field[]> implements CodeUnit {
   private prevAST?: StmtNode[] = undefined;
 
   dirty = true; // shouldn't need to be state i think
+
+  state: 'idle' | 'regening' = $state('idle');
 
   constructor(tool: ToolDefinition<Fs>, fields: ValuesOf<Fs>) {
     this.tool = tool;
