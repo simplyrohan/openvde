@@ -136,10 +136,10 @@ export class Studio {
 
   exportStudio(): string {
     let script = `import build123d
-`
+`;
     for (const feature of this.timeline.items) {
-      const s = this.exportFeature(feature)
-      
+      const s = this.exportFeature(feature);
+
       script += s + '\n\n';
     }
 

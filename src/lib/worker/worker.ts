@@ -6,6 +6,7 @@ import {
 } from 'pyodide';
 
 import bootstrap from './bootstrap.py?raw';
+import exportScript from './export.py?raw';
 import type { PyProxy } from 'pyodide/ffi';
 import type { PyFeatureResult, MeshData, PyModel } from '$lib/mesh.types';
 import type { build123dModule } from './build123d';
@@ -66,12 +67,6 @@ site.getsitepackages()[0]
   console.log('done!');
 }
 
-initPyodide().then(() => {
-  self.postMessage({
-    status: 'ready',
-  });
-});
-
 async function runScript(script: string): Promise<PyProxyKey<any>> {
   const partName = script
     .split('\n')
@@ -91,7 +86,7 @@ async function runScript(script: string): Promise<PyProxyKey<any>> {
 }
 
 /**
- *
+ * Runs a snippet of code with injected globals - used for dynamic feature execution
  * @param snippet Code snippet to execute
  * @param deps Bindings to inject into global namespace
  * @param bindings Exports from namespace to save to registry
@@ -138,7 +133,7 @@ async function runSnippet(
     binds[binding.id] = key;
   }
 
-  console.log("freeing globals")
+  console.log('freeing globals');
   globsPy.destroy();
 
   return binds;
@@ -156,40 +151,32 @@ async function exportModel(modelKey: string) {
   const trimesh = pyodide.pyimport('trimesh');
 
   // I could not tell you why I need this but pyodide passes JSProxies to Trimesh if I don't
-  const [trimeshWrapCallback, trimeshWrapGeom, trimeshWrapExport] =
-    await pyodide.runPythonAsync(`
-import trimesh
-
-def trimeshWrapCallback(vertices, faces):
-    return trimesh.Trimesh(
-    vertices=vertices,
-    faces=faces,
-    process=False,
-  );
-
-def trimeshWrapGeom(scene, mesh, node_name, geom_name):
-    scene.add_geometry(mesh, node_name=node_name, geom_name=geom_name)
-
-def trimeshWrapExport(scene, name):
-    scene.export(name)
-
-(trimeshWrapCallback,trimeshWrapGeom,trimeshWrapExport)
-`);
+  const [
+    trimeshWrapCallbackFaces,
+    trimeshWrapCallbackVerts,
+    trimeshWrapGeom,
+    trimeshWrapExport,
+  ] = await pyodide.runPythonAsync(exportScript);
 
   const scene = trimesh.Scene();
   const faces = model.faces();
+  const edges = model.edges();
 
   for (const [ind, face] of faces.entries()) {
-    const [verts, tris] = face.tessellate(1e-1, 0.5);
+    const [verts, tris] = face.tessellate(0.1, 0.1);
 
     if (!tris) continue;
 
-    const vertsJs = verts.map((v: { X: any; Y: any; Z: any }) => [v.X, v.Y, v.Z]);
+    const vertsJs = verts.map((v: { X: any; Y: any; Z: any }) => [
+      v.X,
+      v.Y,
+      v.Z,
+    ]);
     const vertsPy = pyodide.toPy(vertsJs);
 
     console.log(typeof vertsPy);
 
-    const mesh = trimeshWrapCallback.callKwargs({
+    const mesh = trimeshWrapCallbackFaces.callKwargs({
       vertices: vertsPy,
       faces: tris,
     });
@@ -202,6 +189,13 @@ def trimeshWrapExport(scene, name):
     verts.destroy();
     tris.destroy();
     face.destroy();
+  }
+
+  for (const [ind, edge] of edges.entries()) {
+    const path = trimeshWrapCallbackVerts(edge);
+    const name = `edge_${ind}`;
+
+    trimeshWrapGeom(scene, path, name, name);
   }
 
   trimeshWrapExport(scene, 'part.glb');
@@ -225,6 +219,12 @@ function destroyProxy(key: string) {
 
   proxy.destroy();
 }
+
+initPyodide().then(() => {
+  self.postMessage({
+    status: 'ready',
+  });
+});
 
 const api = { runScript, exportModel, destroyProxy, runSnippet };
 

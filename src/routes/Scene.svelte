@@ -1,10 +1,17 @@
 <script>
-  import { T } from '@threlte/core';
+  import { defaultLines } from '$lib/config.svelte';
+  import { T, useThrelte } from '@threlte/core';
   import { OrbitControls, interactivity } from '@threlte/extras';
 
   interactivity();
 
   let { children } = $props();
+
+  const { size } = useThrelte();
+
+  $effect(() => {
+    defaultLines.resolution.set(size.current.width, size.current.height);
+  });
 </script>
 
 <T.OrthographicCamera makeDefault position={[150, 150, 150]} zoom={1}>

@@ -12,7 +12,7 @@ export type MeshData = ArrayBuffer;
 export type PyModel = PyProxy;
 export type PySketch = PyProxy;
 
-export type PyFeatureResult = PyModel  ;
+export type PyFeatureResult = PyModel;
 
 // export interface Model {
 //   three?: THREE.Group;

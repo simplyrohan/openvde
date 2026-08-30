@@ -16,8 +16,8 @@
   import { toolGroups } from '$lib/codegen/tools';
   import ModelViewer from './ModelViewer.svelte';
   import { destroyProxy, exportModel, runScript } from '$lib/exec-bd';
-  import { colors } from '$lib/config';
-  import { Model, type Face } from '$lib/primitives.svelte';
+  import { colors, defaultLines, defaultMesh } from '$lib/config.svelte';
+  import { Model, type Edge, type Face } from '$lib/primitives.svelte';
   import { Binding, studio } from '$lib/codegen/codegen.svelte';
   import { mod } from 'three/tsl';
   import { selected } from './selected.svelte';
@@ -27,6 +27,13 @@
   import { Feature } from '$lib/codegen/tools.svelte';
   import { scriptTool } from '$lib/codegen/tools/script';
   import LoadingSpinner from './LoadingSpinner.svelte';
+  import { isInstanceOf } from '@threlte/core';
+  import {
+    LineSegments2,
+    LineGeometry,
+    LineSegmentsGeometry,
+    LineMaterial,
+  } from 'three/examples/jsm/Addons.js';
 
   let ready = $state(false);
   onMount(async () => {
@@ -71,7 +78,8 @@
         data,
         '',
         (gltf: GLTF) => {
-          for (let [i, child] of gltf.scene.children.entries()) {
+          for (let i = gltf.scene.children.length - 1; i >= 0; i--) {
+            const child = gltf.scene.children[i];
             // console.log(child);
             if (child instanceof THREE.Mesh) {
               let face: Face = {
@@ -79,13 +87,33 @@
                 model: studio.model,
                 mesh: child,
                 index: i,
+                hovered: false,
               };
 
               child.userData.face = face;
               child.geometry.computeVertexNormals();
-              child.material = new THREE.MeshPhysicalMaterial({
-                color: colors.default,
-              }); // Assigns new material to all meshes
+              child.material = defaultMesh;
+              child.renderOrder = 0;
+            } else if (child instanceof THREE.LineSegments) {
+              child.removeFromParent();
+
+              const geometry = new LineSegmentsGeometry().fromLineSegments(
+                child,
+              );
+              const line = new LineSegments2(geometry, defaultLines);
+
+              let edge: Edge = {
+                id: child.name,
+                model: studio.model,
+                edge: line,
+                index: i,
+                hovered: false,
+              };
+              line.userData.edge = edge;
+              line.renderOrder = 2;
+              gltf.scene.add(line);
+            } else {
+              console.warn('unknown/uncaught three.js object type', child);
             }
           }
 
@@ -128,7 +156,6 @@
 <Timeline />
 
 <LoadingSpinner />
-
 
 <div class="loading-banner" class:ready>
   <span>Loading OpenVDE...</span>

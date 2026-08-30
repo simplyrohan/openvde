@@ -1,6 +1,10 @@
 // Primitives are objects that exist in the Python runtime and are a result of some AST
 
-import { GLTFLoader, type GLTF } from 'three/examples/jsm/Addons.js';
+import {
+  GLTFLoader,
+  LineSegments2,
+  type GLTF,
+} from 'three/examples/jsm/Addons.js';
 import {
   getShallowBinding,
   type Binding,
@@ -9,7 +13,7 @@ import {
 import type { PyProxyKey } from './codegen/python.types';
 import * as THREE from 'three';
 import { exportModel } from './pyodide';
-import { colors } from './config';
+import { colors } from './config.svelte';
 
 export abstract class Primitive {
   // abstract destroy(): void;
@@ -61,8 +65,30 @@ export interface Face extends Primitive {
   model: Model;
   mesh: THREE.Mesh;
   index: number;
+
+  hovered: boolean;
+}
+
+// Shallow copy for AST gen
+export interface ShallowEdge {
+  id: string;
+  model: ShallowModel;
+  index: number;
+}
+
+export interface Edge extends Primitive {
+  id: string;
+  model: Model;
+  edge: LineSegments2;
+  index: number;
+
+  hovered: boolean;
 }
 
 export function getShallowFace(face: Face): ShallowFace {
   return { id: face.id, model: getShallowModel(face.model), index: face.index };
+}
+
+export function getShallowEdge(edge: Edge): ShallowEdge {
+  return { id: edge.id, model: getShallowModel(edge.model), index: edge.index };
 }

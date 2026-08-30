@@ -14,49 +14,46 @@ const gitignore = fileURLToPath(new URL('.gitignore', import.meta.url));
 const extraFileExtensions = ['.svelte'];
 
 const parserOptions = {
-	projectService: {
-		allowDefaultProject: ['eslint.config.js']
-	},
-	tsconfigRootDir: import.meta.dirname,
-	extraFileExtensions
+  projectService: {
+    allowDefaultProject: ['eslint.config.js'],
+  },
+  tsconfigRootDir: import.meta.dirname,
+  extraFileExtensions,
 };
 
 export default defineConfig(
-	includeIgnoreFile(gitignore),
-	globalIgnores(['src-tauri/']),
+  includeIgnoreFile(gitignore),
+  globalIgnores(['src-tauri/']),
 
-	// JS / TS / .svelte.ts
-	{
-		files: ['**/*.{js,mjs,cjs,ts,mts,cts}'],
+  // JS / TS / .svelte.ts
+  {
+    files: ['**/*.{js,mjs,cjs,ts,mts,cts}'],
 
-		extends: [
-			js.configs.recommended,
-			tseslint.configs.recommendedTypeChecked
-		],
+    extends: [js.configs.recommended, tseslint.configs.recommendedTypeChecked],
 
-		languageOptions: {
-			parserOptions
-		}
-	},
+    languageOptions: {
+      parserOptions,
+    },
+  },
 
-	// Actual .svelte components
-	{
-		files: ['**/*.svelte'],
+  // Actual .svelte components
+  {
+    files: ['**/*.svelte'],
 
-		extends: [
-			tseslint.configs.recommendedTypeChecked,
-			svelte.configs.recommended
-		],
+    extends: [
+      tseslint.configs.recommendedTypeChecked,
+      svelte.configs.recommended,
+    ],
 
-		languageOptions: {
-			parserOptions: {
-				...parserOptions,
+    languageOptions: {
+      parserOptions: {
+        ...parserOptions,
 
-				// Used by svelte-eslint-parser for <script lang="ts">
-				parser: tseslint.parser
-			}
-		}
-	},
+        // Used by svelte-eslint-parser for <script lang="ts">
+        parser: tseslint.parser,
+      },
+    },
+  },
 
-	prettier
+  prettier,
 );
