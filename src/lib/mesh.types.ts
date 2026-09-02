@@ -2,10 +2,7 @@
 //   vertices: ArrayLike<number>;
 //   indices: number[];
 // }
-import * as Comlink from 'comlink';
-import * as THREE from 'three';
 import { type PyProxy } from 'pyodide/ffi';
-import { runScript } from './pyodide';
 
 export type MeshData = ArrayBuffer;
 

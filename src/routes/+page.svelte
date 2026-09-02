@@ -15,7 +15,7 @@
   import FeatureMenu from './FeatureMenu.svelte';
   import { toolGroups } from '$lib/codegen/tools';
   import ModelViewer from './ModelViewer.svelte';
-  import { destroyProxy, exportModel, runScript } from '$lib/exec-bd';
+  import { destroyProxy, exportModel } from '$lib/exec-bd';
   import { colors, defaultLines, defaultMesh } from '$lib/config.svelte';
   import { Model, type Edge, type Face } from '$lib/primitives.svelte';
   import { Binding, studio } from '$lib/codegen/codegen.svelte';
