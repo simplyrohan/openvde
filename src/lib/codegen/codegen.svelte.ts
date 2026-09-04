@@ -1,13 +1,11 @@
-import { ast, unparse, walk } from 'py-ast';
+import { ast, parse, unparse, walk } from 'py-ast';
 import type { ExprNode, Module } from 'py-ast';
 import type { PyProxyKey } from './python.types';
 import { Feature } from './tools.svelte';
 import { runSnippet } from '$lib/pyodide';
 import { Model } from '$lib/primitives.svelte';
 import { destroyProxy } from '$lib/exec-bd';
-import { scriptTool } from './tools/script';
-import { de } from 'zod/locales';
-import { dir } from 'node:console';
+import { extrudeTool } from './tools/extrude';
 
 // CodeUnit is any python code snippet
 // This is for concrete already generated objects (eg. output of feature)
@@ -80,7 +78,7 @@ export function getShallowBinding(binding: Binding): ShallowBinding {
   };
 }
 
-export function getBindingAST(binding: Binding): ExprNode {
+export function getBindingAST(binding: Binding | ShallowBinding): ExprNode {
   // will get swapped out for actual name when exporting
   // this is for dynamic execution
   // return ast.Subscript(ast.Name('_objects'), ast.Constant(binding.id));
@@ -240,6 +238,10 @@ export class Studio {
   }
 
   private exportFeature(feature: Feature<any>) {
+    if (feature.tool.toolName == 'Script') {
+      return ''; // skip
+    }
+
     const featureAST = feature.toAst();
     const mod = {
       nodeType: 'Module',
@@ -264,6 +266,34 @@ export class Studio {
     const unparsed = unparse(mod);
 
     return unparsed;
+  }
+
+  static fromCode(script: string) {
+    const studio = new Studio();
+
+    // studio.timeline.items.
+    const ast = parse(script);
+
+    console.log('ast', ast)
+
+    for (const node of walk(ast)) {
+      // console.log(node);
+
+      if (node.nodeType == "Assign") {
+        if (
+          node.value.nodeType != 'Call' ||
+          node.value.func.nodeType != 'Name' ||
+          node.value.func.id != 'extrude'
+        ) {
+          const extrude = extrudeTool.fromAst([node]);
+          if (!extrude) {
+            throw new Error("failed to generate extrude")
+          }
+          studio.timeline.items.push(extrude);
+        }
+      }
+    }
+    return studio;
   }
 }
 

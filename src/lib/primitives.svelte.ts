@@ -1,19 +1,14 @@
 // Primitives are objects that exist in the Python runtime and are a result of some AST
 
 import {
-  GLTFLoader,
   LineSegments2,
-  type GLTF,
 } from 'three/examples/jsm/Addons.js';
 import {
   getShallowBinding,
   type Binding,
   type ShallowBinding,
 } from './codegen/codegen.svelte';
-import type { PyProxyKey } from './codegen/python.types';
 import * as THREE from 'three';
-import { exportModel } from './pyodide';
-import { colors } from './config.svelte';
 
 export abstract class Primitive {
   // abstract destroy(): void;

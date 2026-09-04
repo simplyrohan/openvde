@@ -1,7 +1,5 @@
 import * as Comlink from 'comlink';
-import type { MeshData } from './mesh.types';
 import type { WorkerAPI } from './worker/worker';
-import type { PyProxy } from 'pyodide/ffi';
 
 let worker: Worker;
 export let runScript: Comlink.Remote<WorkerAPI>['runScript'];

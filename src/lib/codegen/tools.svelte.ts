@@ -1,9 +1,10 @@
 import { type LucideProps } from '@lucide/svelte';
 import type { Component } from 'svelte';
 import { z } from 'zod';
-import type { ASTNode, StmtNode } from 'py-ast';
+import type { StmtNode } from 'py-ast';
 import { Binding, type CodeUnit } from './codegen.svelte';
-import type { Edge, Face, Model } from '$lib/primitives.svelte';
+import type { Edge, Model, ShallowFace } from '$lib/primitives.svelte';
+import type { Expression } from './expressions.svelte';
 
 type BaseField<
   K extends string = string,
@@ -58,7 +59,7 @@ export type GroupField<
 
 export type FacesField<K extends string = string> = BaseField<
   K,
-  z.ZodType<Face[]>
+  z.ZodType<Expression<ShallowFace[]>>
 > & {
   type: 'faces';
 };
@@ -158,10 +159,10 @@ export function groupField<
 export function facesField<const K extends string>(f: {
   key: K;
   label: string;
-  default?: Face[];
+  default?: Expression<ShallowFace[]>;
   showIf?: (values: any) => boolean;
 }): FacesField<K> {
-  return { ...f, type: 'faces', schema: z.custom<Face>().array().nonempty() };
+  return { ...f, type: 'faces', schema: z.custom<Expression<ShallowFace[]>>() };
 }
 
 export function edgesField<const K extends string>(f: {

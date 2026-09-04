@@ -1,8 +1,8 @@
-<script>
+<script lang="ts">
   import { Canvas } from '@threlte/core';
-  import Scene from '../routes/Scene.svelte';
+  import type { Snippet } from 'svelte';
 
-  let { children } = $props();
+  let { children }: { children?: Snippet } = $props();
 </script>
 
 <Canvas renderMode="always">

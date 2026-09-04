@@ -1,24 +1,28 @@
 <script lang="ts">
+  import { Expression } from '$lib/codegen/expressions.svelte';
+  import { selectorExpression } from '$lib/codegen/expressions/expressions';
   // todo: onmount if no values then inherit selected, otherwise overwrite selected.
   // todo: errors if invalid binding
+  // features and selectors hold shallow faces
+  // we will map them to the current full faces on mount (based on index)
+  // we'll need to implement a "context" to make sure to get the model at the current timeline position
   import {
     getShallowFace,
-    type Face,
     type ShallowFace,
   } from '$lib/primitives.svelte';
   import { selected } from './selected.svelte';
   import { Trash } from '@lucide/svelte';
 
-  let { value = $bindable() }: { value: ShallowFace[] } = $props();
+  let { value = $bindable() }: { value: Expression<ShallowFace[]> } = $props();
 
+  value = new Expression(selectorExpression, []);
   $effect(() => {
-    // console.log('update');
-    value = $state.snapshot(selected.faces.map(getShallowFace));
+    value.fields = $state.snapshot(selected.faces.map(getShallowFace));
   });
 </script>
 
 <div class="face-selector">
-  {#each selected.faces as selection}
+  {#each selected.faces as selection (selection.id)}
     <span class="face">
       <span>{selection.id}</span>
       <button

@@ -1,6 +1,5 @@
-import { Box, SquareRoundCorner } from '@lucide/svelte';
+import { SquareRoundCorner } from '@lucide/svelte';
 import {
-  facesField,
   numberField,
   defineTool,
   edgesField,

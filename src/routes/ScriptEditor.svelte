@@ -1,12 +1,11 @@
 <script lang="ts">
   import 'svelte-highlight/themes/base.css';
   import 'svelte-highlight/themes/github-dark.css';
-  import { HighlightEditable, Highlight } from 'svelte-highlight';
+  import { HighlightEditable } from 'svelte-highlight';
   import python from 'svelte-highlight/languages/python';
   // import { runScript } from "$lib/exec-bd";
 
-  import exampleCode from './example.py?raw';
-  import { studio } from '$lib/codegen/codegen.svelte';
+  import { Studio, studio } from '$lib/codegen/codegen.svelte';
 
   let { scriptData = $bindable() }: { scriptData: string } = $props();
 
@@ -14,12 +13,15 @@
 </script>
 
 <div class="script-editor">
-  <!-- <HighlightEditable -->
-  <Highlight
+  <HighlightEditable
+  // <Highlight
     language={python}
     style="--shl-bg: transparent;"
     class="code-editor"
-    code={scriptData}
+    bind:code={scriptData}
+    oninput={() => {
+      console.log('items', Studio.fromCode(scriptData).timeline.items);
+    }}
   />
 
   <!-- <button

@@ -8,11 +8,9 @@ import {
 import bootstrap from './bootstrap.py?raw';
 import exportScript from './export.py?raw';
 import type { PyProxy } from 'pyodide/ffi';
-import type { PyFeatureResult, MeshData, PyModel } from '$lib/mesh.types';
-import type { build123dModule } from './build123d';
+import type { PyFeatureResult, MeshData } from '$lib/mesh.types';
 import type { PyProxyKey } from '$lib/codegen/python.types';
 import type { Binding } from '$lib/codegen/codegen.svelte';
-import { build } from '$service-worker';
 
 let pyodide: PyodideAPI;
 
