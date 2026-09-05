@@ -95,7 +95,12 @@
   <div class="feature-menu">
     <span class="title">
       <span>{currentFeature.draft.tool.toolName} </span>
-      <button class="icon-button" onclick={() => {currentFeature.draft = undefined;}}>
+      <button
+        class="icon-button"
+        onclick={() => {
+          currentFeature.draft = undefined;
+        }}
+      >
         <X />
       </button>
     </span>
@@ -108,7 +113,7 @@
     <button
       class="primary"
       {disabled}
-      onclick={() => {
+      onclick={async () => {
         let validate = currentFeature.draft!.validateDraftContext();
 
         if (validate == false) {
@@ -119,8 +124,9 @@
         // validate
         console.log('pushing feature to timeline');
         studio.timeline.items.push(validate);
-
         currentFeature.draft = undefined;
+
+        await studio.regenFeatures();
       }}>Create Feature</button
     >
   </div>

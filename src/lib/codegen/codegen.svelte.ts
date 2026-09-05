@@ -8,6 +8,7 @@ import { destroyProxy } from '$lib/exec-bd';
 import { extrudeTool } from './tools/extrude';
 import { filletTool } from './tools/fillet';
 import { boxTool } from './tools/box';
+import { untrack } from 'svelte';
 
 // CodeUnit is any python code snippet
 // This is for concrete already generated objects (eg. output of feature)
@@ -97,18 +98,23 @@ export class Studio {
   timeline: Timeline = $state({ items: [], index: 0 });
   globals: Binding[] = [];
 
-  // symbol = $derived.by(() => {
-  //   let map = new SvelteMap<string, Binding<any>>();
+  symbol: Record<string, Binding<any>> = $derived.by(() => {
+    console.log('repopulating symbols');
 
-  //   for (const unit of this.timeline.items) {
-  //     for (const binding of unit.bindings) {
-  //       map.set(binding.name, binding);
-  //     }
-  //   }
-  //   return map;
-  // }); // symbol lookup for dependency tracking;
+    const syms: Record<string, Binding<any>> = {};
 
-  symbol: Record<string, Binding<any>> ={};
+    for (const feature of this.timeline.items) {
+      // should probably go into the feature itself; also i dont think this is dependanct on the actual binding state it should be
+      for (const binding of feature.bindings) {
+        console.log(
+          `binding ${binding.id} is being populated as ${binding.name}`,
+        );
+        syms[binding.id] = binding.toJSON() as Binding;
+      }
+    }
+
+    return syms;
+  });
 
   model: Model = new Model();
 
@@ -119,21 +125,17 @@ export class Studio {
   });
 
   constructor() {
-    $effect.root(() => {
-      $effect(() => {
-        console.log("repopulating symbols");
-        for (const feature of this.timeline.items) {
-          // should probably go into the feature itself; also i dont think this is dependanct on the actual binding state it should be
-          for (const binding of feature.bindings) {
-            console.log(`binding ${binding.id} is being populated as ${binding.name}`);
-            this.symbol[binding.id] = binding.toJSON() as Binding;
-          }
+    // $effect.root(() => {
 
-          // TODO: check if it needs changes based on deps
-          this.regenFeature(feature);
-        }
-      });
-    });
+    //   $effect(() => {
+    //     let x = this.timeline.items;
+    //     console.log(x);
+
+    //     untrack(this.regenFeatures.bind(this)).catch((e) => {
+    //       throw e;
+    //     });
+    //   });
+    // });
   }
 
   exportStudio(): string {
@@ -148,7 +150,13 @@ export class Studio {
     return script;
   }
 
-  private regenFeature<T extends readonly Field[]>(feature: Feature<T>) {
+  public async regenFeatures() {
+    for (const feature of this.timeline.items) {
+      await this.regenFeature(feature);
+    }
+  }
+
+  private async regenFeature<T extends readonly Field[]>(feature: Feature<T>) {
     this.loadingStatus.state = 'regening';
     this.loadingStatus.currentFeature = feature;
 
@@ -229,31 +237,20 @@ export class Studio {
       return b.toJSON() as Binding;
     });
 
-    runSnippet(unparsed, deps, untracked)
-      .then(async (binds) => {
-        // this.model.binding = new Binding('model'); // idk
-        // console.log('snipper just made new model binding', this.model.binding.id)
+    const binds = await runSnippet(unparsed, deps, untracked);
 
-        // await this.model.binding.replaceProxy(binds[feature.bindings[0].id]); // assume first binding is export model
+    console.log('replacing proxy');
+    // note to rohan: this code is triggering the above effects to regen features... but why?
+    // check diff of prev commits to see what i changed
+    await feature.bindings[0].replaceProxy(binds[feature.bindings[0].id]);
+    this.model.binding = feature.bindings[0];
 
-        // this.symbol[this.model.binding.id] =
-        //   this.model.binding.toJSON() as Binding; // note that we don't remove the old model symbol; this feature depends on it
+    console.log('replaced proxy');
+    if (this.callback) this.callback();
 
-        await feature.bindings[0].replaceProxy(binds[feature.bindings[0].id]);
-        this.model.binding = feature.bindings[0];
-
-        console.log('replaced proxy');
-        if (this.callback) this.callback();
-
-        feature.dirty = false;
-        this.loadingStatus.state = 'idle';
-        feature.state = 'idle';
-      })
-      .catch((e) => {
-        this.loadingStatus.state = 'idle';
-        feature.state = 'idle';
-        throw e;
-      });
+    feature.dirty = false;
+    this.loadingStatus.state = 'idle';
+    feature.state = 'idle';
   }
 
   private exportFeature(feature: Feature<any>) {
@@ -278,8 +275,7 @@ export class Studio {
         const sym = this.symbol[bindingID];
         if (sym) {
           node.id = sym.name;
-        }
-        else {
+        } else {
           console.warn('no symbol for binding', bindingID);
         }
       }
@@ -311,23 +307,20 @@ export class Studio {
               throw new Error('failed to generate extrude');
             }
             this.timeline.items.push(extrude);
-          }
-          else if (node.value.func.id == 'fillet') {
+          } else if (node.value.func.id == 'fillet') {
             const fillet = filletTool.fromAst([node]);
             if (!fillet) {
               throw new Error('failed to generate fillet');
             }
             this.timeline.items.push(fillet);
-          }
-          else if (node.value.func.id == 'Box') {
+          } else if (node.value.func.id == 'Box') {
             const box = boxTool.fromAst([node]);
             if (!box) {
               throw new Error('failed to generate box');
             }
             this.timeline.items.push(box);
-          }
-          else {
-            console.warn("unknown function", node.value.func.id)
+          } else {
+            console.warn('unknown function', node.value.func.id);
           }
         }
       }

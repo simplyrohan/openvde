@@ -13,9 +13,12 @@ export const selectorExpression: ExpressionDefinition<ShallowFace[]> = {
     if (!inputModel) {
       throw new Error('first selected face does not have a parent model');
     }
-    const modelFaces = ast.Call(
-      ast.Attribute(getBindingAST(inputModel), 'faces'),
-    );
+
+    // console.log("generating face selector ast", ast.Call(ast.Attribute(getBindingAST(inputModel), 'faces')))
+
+    const modelFaces = ast.Call(ast.Attribute(getBindingAST(inputModel), 'faces'));
+
+    // console.log("final face selector ast", modelFaces)
 
     return ast.List([
       ...values.map((face) =>
