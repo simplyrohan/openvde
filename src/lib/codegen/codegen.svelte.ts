@@ -6,6 +6,8 @@ import { runSnippet } from '$lib/pyodide';
 import { Model } from '$lib/primitives.svelte';
 import { destroyProxy } from '$lib/exec-bd';
 import { extrudeTool } from './tools/extrude';
+import { filletTool } from './tools/fillet';
+import { boxTool } from './tools/box';
 
 // CodeUnit is any python code snippet
 // This is for concrete already generated objects (eg. output of feature)
@@ -106,7 +108,7 @@ export class Studio {
   //   return map;
   // }); // symbol lookup for dependency tracking;
 
-  symbol: Record<string, Binding<any>> = {};
+  symbol: Record<string, Binding<any>> ={};
 
   model: Model = new Model();
 
@@ -119,9 +121,11 @@ export class Studio {
   constructor() {
     $effect.root(() => {
       $effect(() => {
+        console.log("repopulating symbols");
         for (const feature of this.timeline.items) {
           // should probably go into the feature itself; also i dont think this is dependanct on the actual binding state it should be
           for (const binding of feature.bindings) {
+            console.log(`binding ${binding.id} is being populated as ${binding.name}`);
             this.symbol[binding.id] = binding.toJSON() as Binding;
           }
 
@@ -202,6 +206,11 @@ export class Studio {
 
     console.log('deps:', deps);
 
+    if (!feature.bindings[0].proxyKey) {
+      console.log(`feature hasn't been generated yet`);
+      feature.dirty = true;
+    }
+
     if (!feature.dirty) {
       console.log(
         `skipping feature ${feature.tool.toolName} because it hasn't been marked dirty`,
@@ -222,12 +231,16 @@ export class Studio {
 
     runSnippet(unparsed, deps, untracked)
       .then(async (binds) => {
-        this.model.binding = new Binding('model'); // idk
+        // this.model.binding = new Binding('model'); // idk
+        // console.log('snipper just made new model binding', this.model.binding.id)
 
-        await this.model.binding.replaceProxy(binds[feature.bindings[0].id]); // assume first binding is export model
+        // await this.model.binding.replaceProxy(binds[feature.bindings[0].id]); // assume first binding is export model
 
-        this.symbol[this.model.binding.id] =
-          this.model.binding.toJSON() as Binding; // note that we don't remove the old model symbol; this feature depends on it
+        // this.symbol[this.model.binding.id] =
+        //   this.model.binding.toJSON() as Binding; // note that we don't remove the old model symbol; this feature depends on it
+
+        await feature.bindings[0].replaceProxy(binds[feature.bindings[0].id]);
+        this.model.binding = feature.bindings[0];
 
         console.log('replaced proxy');
         if (this.callback) this.callback();
@@ -236,7 +249,11 @@ export class Studio {
         this.loadingStatus.state = 'idle';
         feature.state = 'idle';
       })
-      .catch(() => {});
+      .catch((e) => {
+        this.loadingStatus.state = 'idle';
+        feature.state = 'idle';
+        throw e;
+      });
   }
 
   private exportFeature(feature: Feature<any>) {
@@ -262,6 +279,9 @@ export class Studio {
         if (sym) {
           node.id = sym.name;
         }
+        else {
+          console.warn('no symbol for binding', bindingID);
+        }
       }
     }
 
@@ -270,11 +290,10 @@ export class Studio {
     return unparsed;
   }
 
-  static fromCode(script: string) {
-    const studio = new Studio();
-
-    // studio.timeline.items.
+  fromCode(script: string) {
     const ast = parse(script);
+
+    this.timeline.items = [];
 
     console.log('ast', ast);
 
@@ -283,19 +302,37 @@ export class Studio {
 
       if (node.nodeType == 'Assign') {
         if (
-          node.value.nodeType != 'Call' ||
-          node.value.func.nodeType != 'Name' ||
-          node.value.func.id != 'extrude'
+          node.value.nodeType == 'Call' &&
+          node.value.func.nodeType == 'Name'
         ) {
-          const extrude = extrudeTool.fromAst([node]);
-          if (!extrude) {
-            throw new Error('failed to generate extrude');
+          if (node.value.func.id == 'extrude') {
+            const extrude = extrudeTool.fromAst([node]);
+            if (!extrude) {
+              throw new Error('failed to generate extrude');
+            }
+            this.timeline.items.push(extrude);
           }
-          studio.timeline.items.push(extrude);
+          else if (node.value.func.id == 'fillet') {
+            const fillet = filletTool.fromAst([node]);
+            if (!fillet) {
+              throw new Error('failed to generate fillet');
+            }
+            this.timeline.items.push(fillet);
+          }
+          else if (node.value.func.id == 'Box') {
+            const box = boxTool.fromAst([node]);
+            if (!box) {
+              throw new Error('failed to generate box');
+            }
+            this.timeline.items.push(box);
+          }
+          else {
+            console.warn("unknown function", node.value.func.id)
+          }
         }
       }
     }
-    return studio;
+    // return studio;
   }
 }
 

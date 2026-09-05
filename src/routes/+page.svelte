@@ -37,15 +37,16 @@
     await pyodideInit;
     ready = true;
 
-    studio.timeline.items.push(
-      new Feature(scriptTool, { script: exampleCode }),
-    );
+    // studio.timeline.items.push(
+    //   new Feature(scriptTool, { script: exampleCode }),
+    // );
   });
 
   let script = $state(``);
   $effect(() => {
     // TODO: deep reactivity with binding revisions/proxies
     studio.timeline; // eslint-disable-line @typescript-eslint/no-unused-expressions
+    studio.symbol; // eslint-disable-line @typescript-eslint/no-unused-expressions
     script = studio.exportStudio();
   });
 

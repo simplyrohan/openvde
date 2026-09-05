@@ -8,7 +8,7 @@ import {
 } from '../tools.svelte';
 import { ast, type Constant } from 'py-ast';
 import { getBindingAST } from '../codegen.svelte';
-import { selectorExpression } from '../expressions/expressions';
+import { selectorExpression } from '../expressions/faceSelector';
 
 const extrudeFields = [
   facesField({ key: 'faces', label: 'Faces' }),
@@ -24,13 +24,6 @@ export const extrudeTool: ToolDefinition<typeof extrudeFields> = defineTool({
   toAst(values, bindings) {
     console.log('gen ast', values);
     // console.log(bindings);
-
-    // if (!values.faces[0]) {
-    //   throw new Error('need at least one face!');
-    // }
-    // if (!values.faces[0].model.binding) {
-    //   throw new Error('model has no binding!');
-    // }
 
     const outputBinding = bindings[0];
     // todo: don't generalize all faces to index 0 and have proper merge scopes

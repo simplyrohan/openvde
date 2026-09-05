@@ -102,6 +102,7 @@ async function runSnippet(
   const globs: Record<string, PyProxy> = {
     extrude: build123d.extrude,
     fillet: build123d.fillet,
+    Box: build123d.Box,
   };
 
   for (const dep of deps) {

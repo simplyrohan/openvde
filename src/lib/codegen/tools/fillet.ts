@@ -3,16 +3,19 @@ import {
   numberField,
   defineTool,
   edgesField,
+  Feature,
+  type ToolDefinition,
 } from '../tools.svelte';
-import { ast } from 'py-ast';
+import { ast, type Constant } from 'py-ast';
 import { getBindingAST } from '../codegen.svelte';
+import { edgeSelectorExpression } from '../expressions/edgeSelector';
 
 const filletFields = [
   edgesField({ key: 'edges', label: 'Edges' }),
   numberField({ key: 'radius', label: 'Radius', default: 2 }),
 ] as const;
 
-export const filletTool = defineTool({
+export const filletTool: ToolDefinition<typeof filletFields> = defineTool({
   toolName: 'Fillet',
   icon: SquareRoundCorner,
 
@@ -21,27 +24,16 @@ export const filletTool = defineTool({
   toAst(values, bindings) {
     console.log('gen ast', values);
 
-    if (!values.edges[0]) {
-      throw new Error('need at least one face!');
-    }
-    if (!values.edges[0].model.binding) {
-      throw new Error('model has no binding!');
-    }
-
     const outputBinding = bindings[0];
     // todo: don't generalize all faces to index 0 and have proper merge scopes
-    const inputModel = values.edges[0].model.binding;
+    const inputModel = values.edges.fields[0].model.binding;
 
-    const modelEdges = ast.Call(
-      ast.Attribute(getBindingAST(inputModel), 'edges'),
-    );
+    if (!inputModel) {
+      throw new Error("first edge doesn't have a parent model");
+    }
 
     const fillet = ast.Call(ast.Name('fillet'), [
-      ast.List([
-        ...values.edges.map((face) =>
-          ast.Subscript(modelEdges, ast.Constant(face.index)),
-        ),
-      ]),
+      values.edges.ast,
       ast.Constant(values.radius),
     ]);
 
@@ -50,5 +42,41 @@ export const filletTool = defineTool({
     return generatedAST;
   },
 
-  fromAst(_ast) {},
+  fromAst(ast) {
+    if (ast.length > 1) {
+      throw new Error('fillet statement can only be one statement');
+    }
+
+    if (ast[0].nodeType != 'Assign') {
+      throw new Error('fillet statement must be an assignment');
+    }
+
+    const filletCall = ast[0].value;
+
+    if (
+      filletCall.nodeType != 'Call' ||
+      filletCall.func.nodeType != 'Name' ||
+      filletCall.func.id != 'fillet'
+    ) {
+      throw new Error("fillet statement doesn't assign an fillet call");
+    }
+
+    if (filletCall.args[0].nodeType != 'List') {
+      throw new Error('invalid');
+    }
+
+    const edges = edgeSelectorExpression.fromAst(filletCall.args[0]);
+
+    if (!edges) {
+      throw new Error('failed to generate selector for fillet');
+    }
+
+    const radius = (filletCall.args[1] as Constant).value as number;
+    const feature = new Feature<typeof filletFields>(filletTool, {
+      edges,
+      radius,
+    });
+
+    return feature;
+  },
 });

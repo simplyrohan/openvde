@@ -2,6 +2,7 @@ import type { ToolDefinition } from './tools.svelte';
 
 import { extrudeTool } from './tools/extrude';
 import { filletTool } from './tools/fillet';
+import { boxTool } from './tools/box';
 
 export interface ToolGroup {
   name: string;
@@ -16,5 +17,9 @@ export const toolGroups: ToolGroup[] = [
   {
     name: 'Features',
     tools: [extrudeTool, filletTool],
+  },
+  {
+    name: 'Shapes',
+    tools: [boxTool],
   },
 ];

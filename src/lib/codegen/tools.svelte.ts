@@ -3,7 +3,7 @@ import type { Component } from 'svelte';
 import { z } from 'zod';
 import type { StmtNode } from 'py-ast';
 import { Binding, type CodeUnit } from './codegen.svelte';
-import type { Edge, Model, ShallowFace } from '$lib/primitives.svelte';
+import type { Edge, Model, ShallowEdge, ShallowFace } from '$lib/primitives.svelte';
 import type { Expression } from './expressions.svelte';
 
 type BaseField<
@@ -66,7 +66,7 @@ export type FacesField<K extends string = string> = BaseField<
 
 export type EdgesField<K extends string = string> = BaseField<
   K,
-  z.ZodType<Edge[]>
+  z.ZodType<Expression<ShallowEdge[]>>
 > & {
   type: 'edges';
 };
@@ -168,10 +168,10 @@ export function facesField<const K extends string>(f: {
 export function edgesField<const K extends string>(f: {
   key: K;
   label: string;
-  default?: Face[];
+  default?: Expression<ShallowEdge[]>;
   showIf?: (__values: Record<string, any>) => boolean; // eslint-disable-line @typescript-eslint/no-explicit-any
 }): EdgesField<K> {
-  return { ...f, type: 'edges', schema: z.custom<Edge>().array().nonempty() };
+  return { ...f, type: 'edges', schema: z.custom<Expression<ShallowEdge[]>>() };
 }
 
 export function scriptField<const K extends string>(f: {
