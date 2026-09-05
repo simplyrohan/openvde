@@ -13,7 +13,7 @@ type BaseField<
   key: K;
   label: string;
   schema: S;
-  showIf?: (values: any) => boolean;
+  showIf?: (_values: Record<string, any>) => boolean; // eslint-disable-line @typescript-eslint/no-explicit-any
 };
 
 export type TextField<K extends string = string> = BaseField<K, z.ZodString> & {
@@ -102,7 +102,7 @@ export function textField<const K extends string>(f: {
   key: K;
   label: string;
   default?: string;
-  showIf?: (values: any) => boolean;
+  showIf?: (__values: Record<string, any>) => boolean; // eslint-disable-line @typescript-eslint/no-explicit-any
 }): TextField<K> {
   return { ...f, type: 'text', schema: z.string() };
 }
@@ -111,7 +111,7 @@ export function numberField<const K extends string>(f: {
   key: K;
   label: string;
   default?: number;
-  showIf?: (values: any) => boolean;
+  showIf?: (__values: Record<string, any>) => boolean; // eslint-disable-line @typescript-eslint/no-explicit-any
 }): NumberField<K> {
   return { ...f, type: 'number', schema: z.number() };
 }
@@ -120,7 +120,7 @@ export function checkboxField<const K extends string>(f: {
   key: K;
   label: string;
   default?: boolean;
-  showIf?: (values: any) => boolean;
+  showIf?: (__values: Record<string, any>) => boolean; // eslint-disable-line @typescript-eslint/no-explicit-any
 }): CheckboxField<K> {
   return { ...f, type: 'checkbox', schema: z.boolean() };
 }
@@ -133,7 +133,7 @@ export function selectField<
   label: string;
   options: Opt;
   default?: Opt[number]['value'];
-  showIf?: (values: any) => boolean;
+  showIf?: (__values: Record<string, any>) => boolean; // eslint-disable-line @typescript-eslint/no-explicit-any
 }): SelectField<K, Opt> {
   const values = f.options.map((o) => o.value) as [
     Opt[number]['value'],
@@ -149,7 +149,7 @@ export function groupField<
   key: K;
   label: string;
   fields: Fs;
-  showIf?: (values: any) => boolean;
+  showIf?: (__values: Record<string, any>) => boolean; // eslint-disable-line @typescript-eslint/no-explicit-any
 }): GroupField<K, Fs> {
   const shape: Record<string, z.ZodTypeAny> = {};
   for (const sub of f.fields) shape[sub.key] = sub.schema;
@@ -160,7 +160,7 @@ export function facesField<const K extends string>(f: {
   key: K;
   label: string;
   default?: Expression<ShallowFace[]>;
-  showIf?: (values: any) => boolean;
+  showIf?: (__values: Record<string, any>) => boolean; // eslint-disable-line @typescript-eslint/no-explicit-any
 }): FacesField<K> {
   return { ...f, type: 'faces', schema: z.custom<Expression<ShallowFace[]>>() };
 }
@@ -169,7 +169,7 @@ export function edgesField<const K extends string>(f: {
   key: K;
   label: string;
   default?: Face[];
-  showIf?: (values: any) => boolean;
+  showIf?: (__values: Record<string, any>) => boolean; // eslint-disable-line @typescript-eslint/no-explicit-any
 }): EdgesField<K> {
   return { ...f, type: 'edges', schema: z.custom<Edge>().array().nonempty() };
 }
@@ -178,7 +178,7 @@ export function scriptField<const K extends string>(f: {
   key: K;
   label: string;
   default?: string;
-  showIf?: (values: any) => boolean;
+  showIf?: (__values: Record<string, any>) => boolean; // eslint-disable-line @typescript-eslint/no-explicit-any
 }): ScriptField<K> {
   return { ...f, type: 'script', schema: z.string() };
 }
@@ -257,9 +257,9 @@ export class Feature<Fs extends readonly Field[]> implements CodeUnit {
     return ast;
   }
 
-  destroy() {
+  async destroy() {
     for (const binding of this.bindings) {
-      binding.clearProxy();
+      await binding.clearProxy();
     }
     // TODO: remove from studio and symbol table
   }

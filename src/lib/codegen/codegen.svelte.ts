@@ -1,7 +1,7 @@
 import { ast, parse, unparse, walk } from 'py-ast';
 import type { ExprNode, Module } from 'py-ast';
 import type { PyProxyKey } from './python.types';
-import { Feature } from './tools.svelte';
+import { Feature, type Field } from './tools.svelte';
 import { runSnippet } from '$lib/pyodide';
 import { Model } from '$lib/primitives.svelte';
 import { destroyProxy } from '$lib/exec-bd';
@@ -37,7 +37,7 @@ export class Binding<T = unknown> {
     this.name = name;
   }
 
-  replaceProxy(key: PyProxyKey<T>) {
+  async replaceProxy(key: PyProxyKey<T>) {
     const old = this.proxyKey;
 
     this.proxyKey = key;
@@ -45,18 +45,18 @@ export class Binding<T = unknown> {
 
     if (old && old !== key) {
       console.log('destroying old proxy', this.name);
-      destroyProxy(old);
+      await destroyProxy(old);
     }
   }
 
-  clearProxy() {
+  async clearProxy() {
     const old = this.proxyKey;
 
     this.proxyKey = undefined;
 
     if (old) {
       console.log('destroying old proxy', this.name);
-      destroyProxy(old);
+      await destroyProxy(old);
     }
   }
 
@@ -110,7 +110,7 @@ export class Studio {
 
   model: Model = new Model();
 
-  callback: any;
+  callback?: () => void;
 
   loadingStatus: StudioStatus = $state({
     state: 'idle',
@@ -144,7 +144,7 @@ export class Studio {
     return script;
   }
 
-  private regenFeature(feature: Feature<any>) {
+  private regenFeature<T extends readonly Field[]>(feature: Feature<T>) {
     this.loadingStatus.state = 'regening';
     this.loadingStatus.currentFeature = feature;
 
@@ -220,21 +220,23 @@ export class Studio {
       return b.toJSON() as Binding;
     });
 
-    runSnippet(unparsed, deps, untracked).then((binds) => {
-      this.model.binding = new Binding('model'); // idk
+    runSnippet(unparsed, deps, untracked)
+      .then(async (binds) => {
+        this.model.binding = new Binding('model'); // idk
 
-      this.model.binding.replaceProxy(binds[feature.bindings[0].id]); // assume first binding is export model
+        await this.model.binding.replaceProxy(binds[feature.bindings[0].id]); // assume first binding is export model
 
-      this.symbol[this.model.binding.id] =
-        this.model.binding.toJSON() as Binding; // note that we don't remove the old model symbol; this feature depends on it
+        this.symbol[this.model.binding.id] =
+          this.model.binding.toJSON() as Binding; // note that we don't remove the old model symbol; this feature depends on it
 
-      console.log('replaced proxy');
-      this.callback();
+        console.log('replaced proxy');
+        if (this.callback) this.callback();
 
-      feature.dirty = false;
-      this.loadingStatus.state = 'idle';
-      feature.state = 'idle';
-    });
+        feature.dirty = false;
+        this.loadingStatus.state = 'idle';
+        feature.state = 'idle';
+      })
+      .catch(() => {});
   }
 
   private exportFeature(feature: Feature<any>) {
@@ -274,12 +276,12 @@ export class Studio {
     // studio.timeline.items.
     const ast = parse(script);
 
-    console.log('ast', ast)
+    console.log('ast', ast);
 
     for (const node of walk(ast)) {
       // console.log(node);
 
-      if (node.nodeType == "Assign") {
+      if (node.nodeType == 'Assign') {
         if (
           node.value.nodeType != 'Call' ||
           node.value.func.nodeType != 'Name' ||
@@ -287,7 +289,7 @@ export class Studio {
         ) {
           const extrude = extrudeTool.fromAst([node]);
           if (!extrude) {
-            throw new Error("failed to generate extrude")
+            throw new Error('failed to generate extrude');
           }
           studio.timeline.items.push(extrude);
         }

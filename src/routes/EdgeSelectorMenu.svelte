@@ -14,7 +14,7 @@
 </script>
 
 <div class="edge-selector">
-  {#each selected.edges as selection}
+  {#each selected.edges as selection (selection.id)}
     <span class="edge">
       <span>{selection.id}</span>
       <button

@@ -50,5 +50,5 @@ export const filletTool = defineTool({
     return generatedAST;
   },
 
-  fromAst(ast) {},
+  fromAst(_ast) {},
 });

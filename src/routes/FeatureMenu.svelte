@@ -12,7 +12,7 @@
   let disabled = $state(true);
 
   $effect(() => {
-    currentFeature.draft?.fields;
+    currentFeature.draft?.fields; // eslint-disable-line @typescript-eslint/no-unused-expressions
     disabled = currentFeature.draft?.validateDraftContext() == false;
   });
 
@@ -38,7 +38,7 @@
   // });
 </script>
 
-{#snippet parameter<F extends Field>(field: Field)}
+{#snippet parameter(field: Field)}
   {#if currentFeature.draft}
     {#if field.showIf ? field.showIf(currentFeature.draft.fields) : true}
       <label for={field.key}>
@@ -50,7 +50,7 @@
 
         {#if field.type == 'group'}
           <div class="field-group">
-            {#each field.fields as child}
+            {#each field.fields as child (child.key)}
               {@render parameter(child)}
             {/each}
           </div>
@@ -71,7 +71,7 @@
           />
         {:else if field.type == 'select'}
           <select bind:value={currentFeature.draft.fields[field.key]}>
-            {#each field.options as option}
+            {#each field.options as option (option.value)}
               <option value={option.value}>{option.label}</option>
             {/each}
           </select>
@@ -100,7 +100,7 @@
       </button>
     </span>
     <div class="fields">
-      {#each currentFeature.draft.tool.fields as object}
+      {#each currentFeature.draft.tool.fields as object (object.key)}
         {@render parameter(object)}
       {/each}
     </div>

@@ -8,7 +8,7 @@ import tseslint from 'typescript-eslint';
 import svelte from 'eslint-plugin-svelte';
 import prettier from 'eslint-config-prettier';
 import { fileURLToPath } from 'node:url';
-import unusedImports from "eslint-plugin-unused-imports";
+import unusedImports from 'eslint-plugin-unused-imports';
 
 const gitignore = fileURLToPath(new URL('.gitignore', import.meta.url));
 
@@ -38,19 +38,30 @@ export default defineConfig(
   },
 
   {
-      plugins: {
-        "unused-imports": unusedImports,
-      },
-      rules: {
-        "no-unused-vars": "warn",
-        "unused-imports/no-unused-imports": "error",
-        "unused-imports/no-unused-vars": [
-          "warn",
-          { "vars": "all", "varsIgnorePattern": "^_", "args": "after-used", "argsIgnorePattern": "^_" }
-        ],
-      },
+    plugins: {
+      'unused-imports': unusedImports,
     },
-
+    rules: {
+      'no-unused-vars': 'off',
+      'unused-imports/no-unused-imports': 'error',
+      '@typescript-eslint/no-unused-vars': [
+        'warn',
+        { argsIgnorePattern: '^_' },
+      ],
+      '@typescript-eslint/no-explicit-any': [
+        'warn'
+      ],
+      'unused-imports/no-unused-vars': [
+        'warn',
+        {
+          vars: 'all',
+          varsIgnorePattern: '^_',
+          args: 'after-used',
+          argsIgnorePattern: '^_',
+        },
+      ],
+    },
+  },
 
   // Actual .svelte components
   {

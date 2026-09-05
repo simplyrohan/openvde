@@ -5,7 +5,7 @@
 
 <div class="timeline">
   <span>Timeline</span>
-  {#each studio.timeline.items as feature}
+  {#each studio.timeline.items as feature (feature.tool.toolName)}
     {let Icon = feature.tool.icon}
     <span class="timeline-item"
       >{#if feature.state == 'regening'}<LoaderCircle />{:else}<Icon />{/if}

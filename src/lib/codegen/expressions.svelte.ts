@@ -1,23 +1,20 @@
 import type { ExprNode } from 'py-ast';
 
-export interface ExpressionDefinition<Fs extends any> {
+export interface ExpressionDefinition<Fs> {
   readonly expressionName: string;
 
   toAst(
-    values: Fs,
+    _values: Fs,
     // ctx: AstContext,
   ): ExprNode;
 
   fromAst(
-    ast: ExprNode,
+    _ast: ExprNode,
     // ctx: ParseContext,
   ): Expression<Fs> | undefined;
-
-  // phantom type only
-  //   readonly __result?: T;
 }
 
-export class Expression<Fs extends any> {
+export class Expression<Fs> {
   //   expr: ExpressionDefinition<Fs>;
 
   fields: Fs;

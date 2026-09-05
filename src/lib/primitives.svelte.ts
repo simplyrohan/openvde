@@ -24,7 +24,7 @@ export class Model extends Primitive {
   // three?: THREE.Group = $state<THREE.Group | undefined>();
   threeChildren: (Face | Edge)[] = $state([]);
 
-  cleanup: () => any;
+  cleanup: () => void;
 
   constructor() {
     super();

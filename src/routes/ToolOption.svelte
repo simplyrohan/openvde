@@ -11,7 +11,6 @@
 
   let isOpen = $state(false);
 
-  // svelte-ignore non_reactive_update
   let input = $state<HTMLInputElement | null>(null);
 </script>
 
@@ -52,7 +51,7 @@
                     ></Command.Empty
                   >
 
-                  {#each toolGroup.tools as tool}
+                  {#each toolGroup.tools as tool (tool.toolName)}
                     {let Icon = tool.icon}
                     <Command.Item
                       onSelect={() => {
@@ -75,7 +74,7 @@
 </span>
 
 <svelte:window
-  onkeydown={(e) => {
+  onkeydown={(_e) => {
     if (isOpen) {
       input?.focus();
     }

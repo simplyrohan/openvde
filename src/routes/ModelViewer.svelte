@@ -3,26 +3,27 @@
   import { selected } from './selected.svelte';
   import type { Edge, Face } from '$lib/primitives.svelte';
   import { materials } from '$lib/config.svelte';
+  import { type IntersectionEvent } from '@threlte/extras';
 
   let { model }: { model: (Face | Edge)[] } = $props();
 </script>
 
 <T.Group>
-  {#each model as node}
+  {#each model as node (node.id)}
     <T
       is={node.type == 'edge' ? node.edge : node.mesh}
       material={materials[node.type][
         node.selected ? 'selected' : node.hovered ? 'hovered' : 'default'
       ]}
-      onpointerenter={(e) => {
+      onpointerenter={(e: IntersectionEvent<MouseEvent>) => {
         e.stopPropagation();
         node.hovered = true;
       }}
-      onpointerleave={(e) => {
+      onpointerleave={(e: IntersectionEvent<MouseEvent>) => {
         e.stopPropagation();
         node.hovered = false;
       }}
-      onclick={(e) => {
+      onclick={(e: IntersectionEvent<MouseEvent>) => {
         e.stopPropagation();
         if (node.selected) {
           node.selected = false;

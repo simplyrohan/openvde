@@ -44,7 +44,8 @@
 
   let script = $state(``);
   $effect(() => {
-    studio.timeline; // TODO: deep reactivity with binding revisions/proxies
+    // TODO: deep reactivity with binding revisions/proxies
+    studio.timeline; // eslint-disable-line @typescript-eslint/no-unused-expressions
     script = studio.exportStudio();
   });
 
@@ -58,7 +59,8 @@
     }
 
     console.info('exporting model');
-    studio.callback();
+
+    if (studio.callback) studio.callback();
   });
 
   // todo: holy jank, consolidate into studio/model. this should be an effect
@@ -78,7 +80,7 @@
 
           let faceCount = 0;
           let edgeCount = 0;
-          for (let [i, child] of gltf.scene.children.entries()) {
+          for (let [_i, child] of gltf.scene.children.entries()) {
             if (child instanceof THREE.Mesh) {
               let face: Face = $state({
                 type: 'face',
@@ -91,7 +93,7 @@
               });
 
               child.userData.face = face;
-              child.geometry.computeVertexNormals();
+              (child.geometry as THREE.BufferGeometry).computeVertexNormals();
               child.material = defaultMesh;
               child.renderOrder = 0;
 
@@ -127,17 +129,17 @@
           // scene.add(model.three)
           console.log('Model loaded successfully!');
         },
-        (error: any) => {
+        (error: ErrorEvent) => {
           console.error('error occurred while parsing:', error);
         },
       );
       console.timeEnd('parsed model in');
-    });
+    }).catch(() => {});
   };
 
   // clear selected on model change
   $effect(() => {
-    studio.model.threeChildren;
+    studio.model.threeChildren; // eslint-disable-line @typescript-eslint/no-unused-expressions
 
     console.log('clearing selected faces');
     selected.faces = [];

@@ -22,7 +22,7 @@ export function initPyodide() {
     ({ runScript, exportModel, destroyProxy, runSnippet } =
       Comlink.wrap<WorkerAPI>(worker));
 
-    worker.addEventListener('message', (event) => {
+    worker.addEventListener('message', (event: MessageEvent<{status: 'ready'}>) => {
       if (event.data.status == 'ready') {
         resolve();
       }

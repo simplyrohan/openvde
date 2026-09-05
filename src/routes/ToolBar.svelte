@@ -6,7 +6,7 @@
 </script>
 
 <div class="featurebar">
-  {#each toolGroups as toolGroup}
+  {#each toolGroups as toolGroup (toolGroup.name)}
     <ToolOption {toolGroup} />
   {/each}
 </div>

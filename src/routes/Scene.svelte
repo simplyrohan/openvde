@@ -1,11 +1,12 @@
-<script>
+<script lang="ts">
   import { defaultLines } from '$lib/config.svelte';
   import { T, useThrelte } from '@threlte/core';
   import { OrbitControls, interactivity } from '@threlte/extras';
+  import type { Snippet } from 'svelte';
 
   interactivity();
 
-  let { children } = $props();
+  let { children }: { children: Snippet } = $props();
 
   const { size } = useThrelte();
 

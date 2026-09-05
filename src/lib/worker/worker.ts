@@ -1,3 +1,5 @@
+/// <reference types="emscripten" />
+
 import * as Comlink from 'comlink';
 import {
   loadPyodide,
@@ -12,7 +14,7 @@ import type { PyFeatureResult, MeshData } from '$lib/mesh.types';
 import type { PyProxyKey } from '$lib/codegen/python.types';
 import type { Binding } from '$lib/codegen/codegen.svelte';
 
-let pyodide: PyodideAPI;
+let pyodide: EmscriptenModule & PyodideAPI;
 
 // PyProxy registry
 // There is no good way to share PyProxy objects across threads (Comlink needs a proxy which makes everything weird)
@@ -21,21 +23,21 @@ const proxyRegistry = new Map<string, PyProxy>();
 async function initPyodide() {
   console.log('loading pyodide...');
   console.time('loaded pyodide in');
-  pyodide = await loadPyodide({
+  pyodide = (await loadPyodide({
     indexURL: `https://cdn.jsdelivr.net/pyodide/v${pyodideVersion}/full/`,
-  });
+  })) as PyodideAPI & EmscriptenModule;
   console.log('loaded');
 
   console.log('checking indexeddb');
   const sitePackages = pyodide.runPython(`
 import site
 site.getsitepackages()[0]
-  `);
+  `) as string;
 
   pyodide.FS.mount(pyodide.FS.filesystems.IDBFS, {}, sitePackages);
 
   await new Promise<void>((resolve, reject) => {
-    pyodide.FS.syncfs(true, (err: any) => (err ? reject(err) : resolve()));
+    pyodide.FS.syncfs(true, (err: Error) => (err ? reject(err) : resolve()));
   });
 
   const marker = `${sitePackages}/.install_complete`;
@@ -43,7 +45,9 @@ site.getsitepackages()[0]
   try {
     pyodide.FS.stat(marker);
     alreadyInstalled = true;
-  } catch (e) {}
+  } catch (_e) {
+    console.log('already installed');
+  }
 
   if (!alreadyInstalled) {
     console.log('bootstrapping ocp.wasm...');
@@ -94,7 +98,7 @@ async function runSnippet(
   deps: Binding<any>[],
   bindings: Binding<any>[],
 ) {
-  const build123d = pyodide.pyimport('build123d'); // maybe don't import everytime
+  const build123d = pyodide.pyimport('build123d') as Record<string, PyProxy>; // maybe don't import everytime
   const globs: Record<string, PyProxy> = {
     extrude: build123d.extrude,
     fillet: build123d.fillet,
@@ -114,7 +118,9 @@ async function runSnippet(
     globs[`_objects__${dep.id}`] = pyprox;
   }
 
-  const globsPy = pyodide.toPy(globs);
+  const globsPy = pyodide.toPy(globs) as PyProxy & {
+    get: (key: string) => PyProxy;
+  };
 
   console.time('ran snippet in');
   await pyodide.runPythonAsync(snippet, { globals: globsPy });
@@ -143,7 +149,7 @@ async function exportModel(modelKey: string) {
 
   const model = proxyRegistry.get(modelKey);
 
-  if (!model) throw 'Invalid model key';
+  if (!model) throw new Error('Invalid model key');
 
   // console.log('worker', model);
 
@@ -212,18 +218,20 @@ async function exportModel(modelKey: string) {
 function destroyProxy(key: string) {
   const proxy = proxyRegistry.get(key);
 
-  if (!proxy) throw 'Invalid proxy key';
+  if (!proxy) throw new Error('Invalid proxy key');
 
   proxyRegistry.delete(key);
 
   proxy.destroy();
 }
 
-initPyodide().then(() => {
-  self.postMessage({
-    status: 'ready',
-  });
-});
+initPyodide()
+  .then(() => {
+    self.postMessage({
+      status: 'ready',
+    });
+  })
+  .catch(() => {});
 
 const api = { runScript, exportModel, destroyProxy, runSnippet };
 
