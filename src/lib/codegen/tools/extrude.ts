@@ -49,8 +49,6 @@ export const extrudeTool: ToolDefinition<typeof extrudeFields> = defineTool({
   },
 
   fromAst(ast, ctx) {
-    // todo: use context to get current inputModel
-
     if (ast.length > 1) {
       throw new Error('extrude statement can only be one statement');
     }

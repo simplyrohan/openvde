@@ -1,8 +1,6 @@
 // Primitives are objects that exist in the Python runtime and are a result of some AST
 
-import {
-  LineSegments2,
-} from 'three/examples/jsm/Addons.js';
+import { LineSegments2 } from 'three/examples/jsm/Addons.js';
 import {
   getShallowBinding,
   type Binding,
@@ -29,9 +27,7 @@ export class Model extends Primitive {
   constructor() {
     super();
 
-    this.cleanup = $effect.root(() => {
-      // $effect(() => {});
-    });
+    this.cleanup = () => {};
   }
 
   destroy() {
@@ -57,7 +53,7 @@ export interface ShallowFace {
 }
 
 export interface Face extends Primitive {
-  type: "face",
+  type: 'face';
   id: string;
   model: Model;
   mesh: THREE.Mesh;
@@ -75,7 +71,7 @@ export interface ShallowEdge {
 }
 
 export interface Edge extends Primitive {
-  type: "edge",
+  type: 'edge';
 
   id: string;
   model: Model;

@@ -44,13 +44,7 @@
     // );
   });
 
-  let script = $state(``);
-  $effect(() => {
-    // TODO: deep reactivity with binding revisions/proxies
-    studio.timeline; // eslint-disable-line @typescript-eslint/no-unused-expressions
-    studio.symbol; // eslint-disable-line @typescript-eslint/no-unused-expressions
-    script = studio.exportStudio();
-  });
+  let script = $derived(studio.exportStudio());
 
   let loader = new GLTFLoader();
   $effect(() => {

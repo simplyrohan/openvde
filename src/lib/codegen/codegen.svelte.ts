@@ -129,25 +129,12 @@ export class Studio {
     state: 'idle',
   });
 
-  constructor() {
-    // $effect.root(() => {
-    //   $effect(() => {
-    //     let x = this.timeline.items;
-    //     console.log(x);
-    //     untrack(this.regenFeatures.bind(this)).catch((e) => {
-    //       throw e;
-    //     });
-    //   });
-    // });
-  }
-
   exportStudio(): string {
-    let script = `import build123d
-`;
+    let script = `import build123d`;
     for (const feature of this.timeline.items) {
-      const s = this.exportFeature(feature);
+      script += '\n\n';
 
-      script += s + '\n\n';
+      script += this.exportFeature(feature);
     }
 
     return script;
@@ -351,7 +338,6 @@ export class Studio {
     }
 
     // todo: some sort of sanity check here to make sure parsed ast is the same as generated ast of this Studio
-
   }
 }
 

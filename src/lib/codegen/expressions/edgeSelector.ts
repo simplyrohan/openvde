@@ -53,7 +53,6 @@ export const edgeSelectorExpression: ExpressionDefinition<ShallowEdge[]> = {
         throw new Error(`unknown edge model: ${edgeModelName.id}`);
       }
 
-      // const edgeModel = edge.value as Model; // todo: implement symbol table lookup, this wont even work
       const edgeInd = edge.slice;
 
       if (edgeInd.nodeType != 'Constant') {

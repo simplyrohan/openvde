@@ -5,37 +5,10 @@
   import { studio } from '$lib/codegen/codegen.svelte';
   import EdgeSelectorMenu from './EdgeSelectorMenu.svelte';
   import { X } from '@lucide/svelte';
-  // let { feature }: { feature: Feature } = $props();
 
-  // let state: Record<string, any> = $state({});
-
-  let disabled = $state(true);
-
-  $effect(() => {
-    currentFeature.draft?.fields; // eslint-disable-line @typescript-eslint/no-unused-expressions
-    disabled = currentFeature.draft?.validateDraftContext() == false;
-  });
-
-  // ripple effect
-  $effect(() => {
-    //   if (!currentFeature) return;
-
-    console.log('making defaults for new tool context', currentFeature.draft);
-    // currentFeature.fields = defaultsFor(currentFeature.feature.fields);
-
-    // TODO: is a cleanup necessary here to discard old feature?
-  });
-
-  // $effect(() => {
-  //   if (currentFeature.feature?.fields) {
-  //     let fields = currentFeature.feature?.fields;
-  //     for (let field of fields) {
-  //       if (Object.hasOwn(field, "default")) {
-  //         state[field.key] = field["default"];
-  //       }
-  //     }
-  //   }
-  // });
+  let disabled = $derived(
+    currentFeature.draft?.validateDraftContext() == false,
+  );
 </script>
 
 {#snippet parameter(field: Field)}
