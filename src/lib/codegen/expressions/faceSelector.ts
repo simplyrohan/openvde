@@ -14,7 +14,9 @@ export const selectorExpression: ExpressionDefinition<ShallowFace[]> = {
       throw new Error('first selected face does not have a parent model');
     }
 
-    const modelFaces = ast.Call(ast.Attribute(getBindingAST(inputModel), 'faces'));
+    const modelFaces = ast.Call(
+      ast.Attribute(getBindingAST(inputModel), 'faces'),
+    );
 
     return ast.List([
       ...values.map((face) =>
@@ -23,18 +25,36 @@ export const selectorExpression: ExpressionDefinition<ShallowFace[]> = {
     ]);
   },
 
-  fromAst: (ast: ExprNode): Expression<ShallowFace[]> | undefined => {
+  fromAst: (ast, ctx): Expression<ShallowFace[]> | undefined => {
     if (ast.nodeType != 'List') {
       throw new Error('Faces selector expression must be a list');
     }
 
     const expr = new Expression(selectorExpression, []);
     for (const face of ast.elts) {
-      if (face.nodeType != 'Subscript') {
+      if (face.nodeType != 'Subscript' || face.value.nodeType != 'Call') {
         throw new Error('Faces must be subscripts of models');
       }
 
-      const faceModel = face.value as Model; // todo: implement symbol table lookup, this wont even work
+      if (
+        face.value.func.nodeType != 'Attribute' ||
+        face.value.func.attr != 'faces'
+      ) {
+        throw new Error('expected .faces call');
+      }
+
+      const faceModelName = face.value.func.value;
+
+      if (faceModelName.nodeType != 'Name') {
+        throw new Error('expected face model name');
+      }
+
+      const faceModel = ctx.symbols[faceModelName.id];
+
+      if (!faceModel) {
+        throw new Error(`unknown face model: ${faceModelName.id}`);
+      }
+
       const faceInd = face.slice;
 
       if (faceInd.nodeType != 'Constant') {

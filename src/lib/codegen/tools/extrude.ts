@@ -48,7 +48,7 @@ export const extrudeTool: ToolDefinition<typeof extrudeFields> = defineTool({
     return generatedAST;
   },
 
-  fromAst(ast) {
+  fromAst(ast, ctx) {
     // todo: use context to get current inputModel
 
     if (ast.length > 1) {
@@ -81,7 +81,7 @@ export const extrudeTool: ToolDefinition<typeof extrudeFields> = defineTool({
       throw new Error('invalid');
     }
 
-    const faces = selectorExpression.fromAst(extrudeCall.args[0]);
+    const faces = selectorExpression.fromAst(extrudeCall.args[0], ctx);
 
     if (!faces) {
       throw new Error("failed to generate selector for extrude");
@@ -92,6 +92,11 @@ export const extrudeTool: ToolDefinition<typeof extrudeFields> = defineTool({
       faces,
       length,
     });
+
+    // feature.bindings
+    ctx.symbols[feature.bindings[0].name] = {
+      binding: feature.bindings[0],
+    }
 
     return feature;
   },

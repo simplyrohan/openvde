@@ -1,7 +1,6 @@
-import type { ExprNode } from 'py-ast';
 import { ast } from 'py-ast';
 import { Expression, type ExpressionDefinition } from '../expressions.svelte';
-import type { Model, ShallowEdge, ShallowFace } from '../../primitives.svelte';
+import type { ShallowEdge } from '../../primitives.svelte';
 import { getBindingAST } from '../codegen.svelte';
 
 export const edgeSelectorExpression: ExpressionDefinition<ShallowEdge[]> = {
@@ -24,22 +23,41 @@ export const edgeSelectorExpression: ExpressionDefinition<ShallowEdge[]> = {
     ]);
   },
 
-  fromAst: (ast: ExprNode): Expression<ShallowFace[]> | undefined => {
+  fromAst: (ast, ctx): Expression<ShallowEdge[]> | undefined => {
     if (ast.nodeType != 'List') {
-      throw new Error('Faces selector expression must be a list');
+      throw new Error('edges selector expression must be a list');
     }
 
     const expr = new Expression(edgeSelectorExpression, []);
     for (const edge of ast.elts) {
-      if (edge.nodeType != 'Subscript') {
-        throw new Error('Faces must be subscripts of models');
+      if (edge.nodeType != 'Subscript' || edge.value.nodeType != 'Call') {
+        throw new Error('edges must be subscripts of models');
       }
 
-      const edgeModel = edge.value as Model; // todo: implement symbol table lookup, this wont even work
+      if (
+        edge.value.func.nodeType != 'Attribute' ||
+        edge.value.func.attr != 'edges'
+      ) {
+        throw new Error('expected .edges call');
+      }
+
+      const edgeModelName = edge.value.func.value;
+
+      if (edgeModelName.nodeType != 'Name') {
+        throw new Error('expected edge model name');
+      }
+
+      const edgeModel = ctx.symbols[edgeModelName.id];
+
+      if (!edgeModel) {
+        throw new Error(`unknown edge model: ${edgeModelName.id}`);
+      }
+
+      // const edgeModel = edge.value as Model; // todo: implement symbol table lookup, this wont even work
       const edgeInd = edge.slice;
 
       if (edgeInd.nodeType != 'Constant') {
-        throw new Error('Face index must be constant'); // todo: we'll allow expressions at some point ig
+        throw new Error('edge index must be constant'); // todo: we'll allow expressions at some point ig
       }
 
       expr.fields.push({

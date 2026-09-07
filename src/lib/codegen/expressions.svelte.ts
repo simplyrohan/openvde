@@ -1,4 +1,5 @@
 import type { ExprNode } from 'py-ast';
+import type { LoadContext } from './codegen.svelte';
 
 export interface ExpressionDefinition<Fs> {
   readonly expressionName: string;
@@ -10,7 +11,7 @@ export interface ExpressionDefinition<Fs> {
 
   fromAst(
     _ast: ExprNode,
-    // ctx: ParseContext,
+    ctx: LoadContext,
   ): Expression<Fs> | undefined;
 }
 

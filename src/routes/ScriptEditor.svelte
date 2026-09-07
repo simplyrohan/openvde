@@ -10,23 +10,37 @@
   let { scriptData = $bindable() }: { scriptData: string } = $props();
 
   // let code = $state(exampleCode);
+  //
+  let errorState = $state(false);
 </script>
 
 <div class="script-editor">
   <HighlightEditable
-  // <Highlight
     language={python}
-    style="--shl-bg: transparent;"
-    class="code-editor"
+    style="--shl-bg: transparent; --border-radius: 0.75rem"
+    class="code-editor {errorState ? 'error' : ''}"
     bind:code={scriptData}
     oninput={async () => {
-      // let tempStudio = Studio.fromCode(scriptData);
-      // // todo: clear old symbols
-      // studio.symbol = tempStudio.symbol;
+      // is creating studios expensive?
+      // if so we should make this a more direct update
+      let tempStudio = new Studio();
 
-      // studio.timeline.items = tempStudio.timeline.items;
-      // studio.timeline.index = tempStudio.timeline.index;
-      await studio.fromCode(scriptData);
+      try {
+        await tempStudio.fromCode(scriptData);
+      } catch (e) {
+        errorState = true;
+        console.error(e);
+        return;
+      }
+
+      errorState = false;
+
+      // only if it loaded successfully
+      studio.symbol = tempStudio.symbol;
+      studio.timeline.items = tempStudio.timeline.items;
+      studio.timeline.index = tempStudio.timeline.index;
+
+      await studio.regenFeatures();
     }}
   />
 
@@ -69,5 +83,25 @@
     justify-content: space-between;
 
     width: 22rem;
+
+    :global {
+      code:focus {
+        outline: none;
+      }
+
+      .code-editor {
+        outline-offset: 2px;
+        border-radius: $radius-lg;
+
+        transition: outline-color 0.2s ease-in-out
+      }
+      .code-editor:has(code:focus) {
+        outline: 1px solid $blue-soft;
+      }
+
+      .code-editor.error {
+        outline: 1px solid $red !important; // im sorry
+      }
+    }
   }
 </style>

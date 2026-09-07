@@ -2,8 +2,13 @@ import { type LucideProps } from '@lucide/svelte';
 import type { Component } from 'svelte';
 import { z } from 'zod';
 import type { StmtNode } from 'py-ast';
-import { Binding, type CodeUnit } from './codegen.svelte';
-import type { Edge, Model, ShallowEdge, ShallowFace } from '$lib/primitives.svelte';
+import { Binding, type CodeUnit, type LoadContext } from './codegen.svelte';
+import type {
+  Edge,
+  Model,
+  ShallowEdge,
+  ShallowFace,
+} from '$lib/primitives.svelte';
 import type { Expression } from './expressions.svelte';
 
 type BaseField<
@@ -223,10 +228,7 @@ export interface ToolDefinition<Fs extends readonly Field[]> {
   ): readonly StmtNode[];
 
   // unserialize
-  fromAst(
-    ast: readonly StmtNode[],
-    // ctx: ParseContext,
-  ): Feature<Fs> | undefined;
+  fromAst(ast: readonly StmtNode[], ctx: LoadContext): Feature<Fs> | undefined;
 }
 
 // Instance of a tool

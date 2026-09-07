@@ -42,7 +42,7 @@ export const filletTool: ToolDefinition<typeof filletFields> = defineTool({
     return generatedAST;
   },
 
-  fromAst(ast) {
+  fromAst(ast, ctx) {
     if (ast.length > 1) {
       throw new Error('fillet statement can only be one statement');
     }
@@ -65,7 +65,7 @@ export const filletTool: ToolDefinition<typeof filletFields> = defineTool({
       throw new Error('invalid');
     }
 
-    const edges = edgeSelectorExpression.fromAst(filletCall.args[0]);
+    const edges = edgeSelectorExpression.fromAst(filletCall.args[0], ctx);
 
     if (!edges) {
       throw new Error('failed to generate selector for fillet');
@@ -76,6 +76,10 @@ export const filletTool: ToolDefinition<typeof filletFields> = defineTool({
       edges,
       radius,
     });
+
+    ctx.symbols[feature.bindings[0].name] = {
+      binding: feature.bindings[0],
+    }
 
     return feature;
   },

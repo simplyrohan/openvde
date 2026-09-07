@@ -3,7 +3,7 @@ import type { ExprNode, Module } from 'py-ast';
 import type { PyProxyKey } from './python.types';
 import { Feature, type Field } from './tools.svelte';
 import { runSnippet } from '$lib/pyodide';
-import { Model } from '$lib/primitives.svelte';
+import { Model, type ShallowModel } from '$lib/primitives.svelte';
 import { destroyProxy } from '$lib/exec-bd';
 import { extrudeTool } from './tools/extrude';
 import { filletTool } from './tools/fillet';
@@ -86,6 +86,11 @@ export function getBindingAST(binding: Binding | ShallowBinding): ExprNode {
   // this is for dynamic execution
   // return ast.Subscript(ast.Name('_objects'), ast.Constant(binding.id));
   return ast.Name(`_objects__${binding.id}`);
+}
+
+// when reserializing a studio, this context is used to get existing UI models from variable names
+export interface LoadContext {
+  symbols: Record<string, ShallowModel>;
 }
 
 export interface StudioStatus {
@@ -288,16 +293,23 @@ export class Studio {
     return unparsed;
   }
 
+  /**
+   * Overwrites this studio's timeline with the parsed code.
+   * @param script
+   */
   async fromCode(script: string) {
+    console.log(script);
     const ast = parse(script);
 
     this.timeline.items = [];
 
     console.log('ast', ast);
 
-    for (const node of walk(ast)) {
-      console.log(node);
+    const ctx: LoadContext = {
+      symbols: {},
+    };
 
+    for (const node of walk(ast)) {
       if (node.nodeType == 'Assign') {
         if (node.value.nodeType == 'BinOp') {
           if (
@@ -306,7 +318,7 @@ export class Studio {
           ) {
             if (node.value.right.func.id == 'extrude') {
               //
-              const extrude = extrudeTool.fromAst([node]);
+              const extrude = extrudeTool.fromAst([node], ctx);
               if (!extrude) {
                 throw new Error('failed to generate extrude');
               }
@@ -320,13 +332,13 @@ export class Studio {
           node.value.func.nodeType == 'Name'
         ) {
           if (node.value.func.id == 'fillet') {
-            const fillet = filletTool.fromAst([node]);
+            const fillet = filletTool.fromAst([node], ctx);
             if (!fillet) {
               throw new Error('failed to generate fillet');
             }
             this.timeline.items.push(fillet);
           } else if (node.value.func.id == 'Box') {
-            const box = boxTool.fromAst([node]);
+            const box = boxTool.fromAst([node], ctx);
             if (!box) {
               throw new Error('failed to generate box');
             }
@@ -337,8 +349,9 @@ export class Studio {
         }
       }
     }
-    // return studio;
-    await this.regenFeatures();
+
+    // todo: some sort of sanity check here to make sure parsed ast is the same as generated ast of this Studio
+
   }
 }
 

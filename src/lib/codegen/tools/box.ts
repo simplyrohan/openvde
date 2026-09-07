@@ -28,7 +28,7 @@ export const boxTool = defineTool({
     ];
   },
 
-  fromAst(ast): Feature<typeof boxFields> {
+  fromAst(ast, ctx): Feature<typeof boxFields> {
     if (ast.length > 1) {
       throw new Error('box statement can only be one statement');
     }
@@ -64,6 +64,11 @@ export const boxTool = defineTool({
       length: (length as Constant).value as number,
       thickness: (thickness as Constant).value as number,
     });
+
+    console.log("assigning ", feature.bindings[0].id, "to context")
+    ctx.symbols[feature.bindings[0].name] = {
+      binding: feature.bindings[0],
+    }
 
     return feature;
   },
