@@ -30,123 +30,125 @@
   font-weight: 400;
 }
 
-button {
-  transition: background-color 0.2s ease-in-out;
-  &:hover {
-    background-color: rgba($bg-3, 0.4);
-    cursor: pointer;
-  }
-}
-
-button.primary {
-  // background-color: $red;
-  padding: 0.75rem;
-  border: 0.75px solid $hairline;
-  // background-color: $blue-soft;
-  border-radius: $radius-lg;
-
-  font-weight: 400;
-}
-
-button.icon-button {
-  padding: 0.25rem;
-  border-radius: $radius-full;
-
-  color: $secondary;
-
-  &:hover {
-    color: $white;
-  }
-}
-
-.lucide,
-svg[data-lucide] {
-  width: 1.1em;
-  height: 1.1em;
-}
-
-[data-dropdown-menu-trigger] {
-  padding: 0.1rem;
-  border-radius: $radius-md;
-
-  font-size: 1rem;
-  color: $secondary;
-}
-
-[data-dropdown-menu-content],
-[data-command-content] {
-  background-color: rgba($bg-2, 0.9);
-
-  border: $hairline 0.75px solid;
-  border-radius: $radius-xl;
-  padding: 0.75rem;
-  min-width: 10rem;
-
-  backdrop-filter: blur(2rem);
-}
-
-[data-dropdown-menu-content],
-[data-dropdown-menu-group],
-[data-command-content],
-[data-command-group] {
-  display: flex;
-  flex-direction: column;
-  gap: 0.2rem;
-}
-
-[data-dropdown-menu-group-heading],
-[data-command-group-heading] {
-  @include mono-header();
-}
-
-[data-command-item],
-[data-dropdown-menu-item] {
-  display: flex;
-  gap: 0.5rem;
-  align-items: center;
-
-  font-size: 1.1rem;
-
-  width: 100%;
-  border-radius: $radius-sm;
-  padding: 0.5rem;
-
-  transition: background-color 0.2s ease-in-out;
-  &:hover {
-    background-color: rgba($bg-3, 0.4);
-    cursor: pointer;
-  }
-}
-
-[data-command-input] {
-  background-color: rgba($bg-2, 0);
-  border-radius: $radius-sm;
-  padding: 0.5rem;
-
-  margin-bottom: 0.5rem;
-}
-
-input[type='text'],
-input[type='number'] {
-  @include input-like();
-  appearance: textfield;
-}
-
-p.error {
-  color: $red;
-  font-weight: 500;
-}
-
-.lucide-loader-circle {
-  animation: spin 1s infinite;
-}
-
-@keyframes spin {
-  0% {
-    transform: rotate(0deg);
+:global {
+  button {
+    transition: background-color 0.2s ease-in-out;
+    &:hover {
+      background-color: rgba($bg-3, 0.4);
+      cursor: pointer;
+    }
   }
 
-  100% {
-    transform: rotate(360deg);
+  button.primary {
+    // background-color: $red;
+    padding: 0.75rem;
+    border: 0.75px solid $hairline;
+    // background-color: $blue-soft;
+    border-radius: $radius-lg;
+
+    font-weight: 400;
+  }
+
+  button.icon-button {
+    padding: 0.25rem;
+    border-radius: $radius-full;
+
+    color: $secondary;
+
+    &:hover {
+      color: $white;
+    }
+  }
+
+  .lucide,
+  svg[data-lucide] {
+    width: 1.1em;
+    height: 1.1em;
+  }
+
+  [data-dropdown-menu-trigger] {
+    padding: 0.1rem;
+    border-radius: $radius-md;
+
+    font-size: 1rem;
+    color: $secondary;
+  }
+
+  [data-dropdown-menu-content],
+  [data-command-content] {
+    background-color: rgba($bg-2, 0.9);
+
+    border: $hairline 0.75px solid;
+    border-radius: $radius-xl;
+    padding: 0.75rem;
+    min-width: 10rem;
+
+    backdrop-filter: blur(2rem);
+  }
+
+  [data-dropdown-menu-content],
+  [data-dropdown-menu-group],
+  [data-command-content],
+  [data-command-group] {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+
+  [data-dropdown-menu-group-heading],
+  [data-command-group-heading] {
+    @include mono-header();
+  }
+
+  [data-command-item],
+  [data-dropdown-menu-item] {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+
+    font-size: 1.1rem;
+
+    width: 100%;
+    border-radius: $radius-sm;
+    padding: 0.5rem;
+
+    transition: background-color 0.2s ease-in-out;
+    &:hover {
+      background-color: rgba($bg-3, 0.4);
+      cursor: pointer;
+    }
+  }
+
+  [data-command-input] {
+    background-color: rgba($bg-2, 0);
+    border-radius: $radius-sm;
+    padding: 0.5rem;
+
+    margin-bottom: 0.5rem;
+  }
+
+  input[type='text'],
+  input[type='number'] {
+    @include input-like();
+    appearance: textfield;
+  }
+
+  p.error {
+    color: $red;
+    font-weight: 500;
+  }
+
+  .lucide-loader-circle {
+    animation: spin 1s infinite;
+  }
+
+  @keyframes spin {
+    0% {
+      transform: rotate(0deg);
+    }
+
+    100% {
+      transform: rotate(360deg);
+    }
   }
 }

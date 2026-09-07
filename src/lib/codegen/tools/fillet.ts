@@ -33,7 +33,7 @@ export const filletTool: ToolDefinition<typeof filletFields> = defineTool({
     }
 
     const fillet = ast.Call(ast.Name('fillet'), [
-      values.edges.ast,
+      values.edges.toAst(),
       ast.Constant(values.radius),
     ]);
 

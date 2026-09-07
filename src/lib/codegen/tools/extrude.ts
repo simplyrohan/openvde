@@ -33,9 +33,8 @@ export const extrudeTool: ToolDefinition<typeof extrudeFields> = defineTool({
       throw new Error("First face doesn't have a parent model");
     }
 
-    // console.log('selector ast', values.faces.ast)
     const extrude = ast.Call(ast.Name('extrude'), [
-      values.faces.ast,
+      values.faces.toAst(),
       ast.Constant(values.length),
     ]);
 

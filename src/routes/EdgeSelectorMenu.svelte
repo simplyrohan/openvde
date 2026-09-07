@@ -4,12 +4,17 @@
   // todo: onmount if no values then inherit selected, otherwise overwrite selected.
   // todo: errors if invalid binding
   import { getShallowEdge, type ShallowEdge } from '$lib/primitives.svelte';
+  import { onMount } from 'svelte';
   import { selected } from './selected.svelte';
   import { Trash } from '@lucide/svelte';
 
   let { value = $bindable() }: { value: Expression<ShallowEdge[]> } = $props();
 
-  value = new Expression(edgeSelectorExpression, []);
+  // value = new Expression(edgeSelectorExpression, []);
+  onMount(() => {
+    value = new Expression(edgeSelectorExpression, []);
+  });
+
   $effect(() => {
     // console.log('update');
     value.fields = $state.snapshot(selected.edges.map(getShallowEdge));

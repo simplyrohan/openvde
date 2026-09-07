@@ -19,12 +19,16 @@ export class Expression<Fs> {
 
   fields: Fs;
 
-  ast = $derived.by(() => this.expr.toAst(this.fields));
+  // ast = $derived.by(() => this.expr.toAst(this.fields));
 
   constructor(
     public expr: ExpressionDefinition<Fs>,
     fields: Fs,
   ) {
     this.fields = $state(fields);
+  }
+
+  toAst() {
+    return this.expr.toAst(this.fields);
   }
 }

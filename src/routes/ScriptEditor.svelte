@@ -19,14 +19,14 @@
     style="--shl-bg: transparent;"
     class="code-editor"
     bind:code={scriptData}
-    oninput={() => {
+    oninput={async () => {
       // let tempStudio = Studio.fromCode(scriptData);
       // // todo: clear old symbols
       // studio.symbol = tempStudio.symbol;
 
       // studio.timeline.items = tempStudio.timeline.items;
       // studio.timeline.index = tempStudio.timeline.index;
-      studio.fromCode(scriptData);
+      await studio.fromCode(scriptData);
     }}
   />
 

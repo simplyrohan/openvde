@@ -126,11 +126,9 @@ export class Studio {
 
   constructor() {
     // $effect.root(() => {
-
     //   $effect(() => {
     //     let x = this.timeline.items;
     //     console.log(x);
-
     //     untrack(this.regenFeatures.bind(this)).catch((e) => {
     //       throw e;
     //     });
@@ -170,6 +168,8 @@ export class Studio {
 
     const deps: Binding[] = [];
     // this whole dep walking could be cached into the feature itself
+    console.log('walking node', mod);
+    //
     for (const node of walk(mod)) {
       if (node.nodeType == 'Name') {
         const prefix = '_objects__';
@@ -254,6 +254,7 @@ export class Studio {
   }
 
   private exportFeature(feature: Feature<any>) {
+    console.log('exporting feature', feature.tool.toolName);
     if (feature.tool.toolName == 'Script') {
       return ''; // skip
     }
@@ -281,12 +282,13 @@ export class Studio {
       }
     }
 
+    console.log('unparsing node', mod);
     const unparsed = unparse(mod);
 
     return unparsed;
   }
 
-  fromCode(script: string) {
+  async fromCode(script: string) {
     const ast = parse(script);
 
     this.timeline.items = [];
@@ -294,20 +296,30 @@ export class Studio {
     console.log('ast', ast);
 
     for (const node of walk(ast)) {
-      // console.log(node);
+      console.log(node);
 
       if (node.nodeType == 'Assign') {
-        if (
+        if (node.value.nodeType == 'BinOp') {
+          if (
+            node.value.right.nodeType == 'Call' &&
+            node.value.right.func.nodeType == 'Name'
+          ) {
+            if (node.value.right.func.id == 'extrude') {
+              //
+              const extrude = extrudeTool.fromAst([node]);
+              if (!extrude) {
+                throw new Error('failed to generate extrude');
+              }
+              this.timeline.items.push(extrude);
+            } else {
+              throw new Error('unknown function (binop)');
+            }
+          }
+        } else if (
           node.value.nodeType == 'Call' &&
           node.value.func.nodeType == 'Name'
         ) {
-          if (node.value.func.id == 'extrude') {
-            const extrude = extrudeTool.fromAst([node]);
-            if (!extrude) {
-              throw new Error('failed to generate extrude');
-            }
-            this.timeline.items.push(extrude);
-          } else if (node.value.func.id == 'fillet') {
+          if (node.value.func.id == 'fillet') {
             const fillet = filletTool.fromAst([node]);
             if (!fillet) {
               throw new Error('failed to generate fillet');
@@ -326,6 +338,7 @@ export class Studio {
       }
     }
     // return studio;
+    await this.regenFeatures();
   }
 }
 
