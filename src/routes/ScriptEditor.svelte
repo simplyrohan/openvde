@@ -3,7 +3,6 @@
   import 'svelte-highlight/themes/github-dark.css';
   import { HighlightEditable } from 'svelte-highlight';
   import python from 'svelte-highlight/languages/python';
-  // import { runScript } from "$lib/exec-bd";
 
   import { Studio, studio } from '$lib/codegen/codegen.svelte';
 

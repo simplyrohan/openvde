@@ -13,12 +13,16 @@ import type { PyProxy } from 'pyodide/ffi';
 import type { PyFeatureResult, MeshData } from '$lib/mesh.types';
 import type { PyProxyKey } from '$lib/codegen/python.types';
 import type { Binding } from '$lib/codegen/codegen.svelte';
+import { build } from '$service-worker';
+import { c } from 'svelte-highlight/languages';
 
 let pyodide: EmscriptenModule & PyodideAPI;
 
 // PyProxy registry
 // There is no good way to share PyProxy objects across threads (Comlink needs a proxy which makes everything weird)
 const proxyRegistry = new Map<string, PyProxy>();
+
+let exportModelPy: any = undefined;
 
 async function initPyodide() {
   console.log('loading pyodide...');
@@ -65,26 +69,11 @@ site.getsitepackages()[0]
     console.log('using site_packages from indexeddb');
   }
 
+  console.log('loading runtime helpers');
+  exportModelPy = await pyodide.runPythonAsync(exportScript);
+
   console.timeEnd('loaded pyodide in');
   console.log('done!');
-}
-
-async function runScript(script: string): Promise<PyProxyKey<any>> {
-  const partName = script
-    .split('\n')
-    .filter((value) => value)
-    .at(-1);
-  console.log(`extracting ${partName}`);
-
-  console.time('ran script in');
-  // TODO: destroy this
-  const part = (await pyodide.runPythonAsync(script)) as PyFeatureResult;
-  console.timeEnd('ran script in');
-
-  const key = crypto.randomUUID(); // shouldn't need to by python safe i think...
-  proxyRegistry.set(key, part);
-
-  return key;
 }
 
 /**
@@ -152,62 +141,9 @@ async function exportModel(modelKey: string) {
 
   if (!model) throw new Error('Invalid model key');
 
-  // console.log('worker', model);
+  if (!exportModelPy) throw new Error('exporting before loading');
 
-  const trimesh = pyodide.pyimport('trimesh');
-
-  // I could not tell you why I need this but pyodide passes JSProxies to Trimesh if I don't
-  const [
-    trimeshWrapCallbackFaces,
-    trimeshWrapCallbackVerts,
-    trimeshWrapGeom,
-    trimeshWrapExport,
-  ] = await pyodide.runPythonAsync(exportScript);
-
-  const scene = trimesh.Scene();
-  const faces = model.faces();
-  const edges = model.edges();
-
-  for (const [ind, face] of faces.entries()) {
-    const [verts, tris] = face.tessellate(0.1, 0.1);
-
-    if (!tris) continue;
-
-    const vertsJs = verts.map((v: { X: any; Y: any; Z: any }) => [
-      v.X,
-      v.Y,
-      v.Z,
-    ]);
-    const vertsPy = pyodide.toPy(vertsJs);
-
-    console.log(typeof vertsPy);
-
-    const mesh = trimeshWrapCallbackFaces.callKwargs({
-      vertices: vertsPy,
-      faces: tris,
-    });
-
-    const name = `face_${ind}`;
-    // scene.add_geometry(mesh, { node_name: name, geom_name: name });
-    trimeshWrapGeom(scene, mesh, name, name);
-    vertsPy.destroy();
-    mesh.destroy();
-    verts.destroy();
-    tris.destroy();
-    face.destroy();
-  }
-
-  for (const [ind, edge] of edges.entries()) {
-    const path = trimeshWrapCallbackVerts(edge);
-    const name = `edge_${ind}`;
-
-    trimeshWrapGeom(scene, path, name, name);
-  }
-
-  trimeshWrapExport(scene, 'part.glb');
-
-  faces.destroy();
-  scene.destroy();
+  exportModelPy(model, 'part.glb');
 
   console.timeEnd('exported model in');
 
@@ -221,6 +157,7 @@ function destroyProxy(key: string) {
 
   if (!proxy) throw new Error('Invalid proxy key');
 
+  console.log('destroying pyproxy');
   proxyRegistry.delete(key);
 
   proxy.destroy();
@@ -234,7 +171,7 @@ initPyodide()
   })
   .catch(() => {});
 
-const api = { runScript, exportModel, destroyProxy, runSnippet };
+const api = { exportModel, destroyProxy, runSnippet };
 
 export type WorkerAPI = typeof api;
 

@@ -2,7 +2,6 @@ import * as Comlink from 'comlink';
 import type { WorkerAPI } from './worker/worker';
 
 let worker: Worker;
-export let runScript: Comlink.Remote<WorkerAPI>['runScript'];
 export let exportModel: Comlink.Remote<WorkerAPI>['exportModel'];
 export let destroyProxy: Comlink.Remote<WorkerAPI>['destroyProxy'];
 export let runSnippet: Comlink.Remote<WorkerAPI>['runSnippet'];
@@ -19,7 +18,7 @@ export function initPyodide() {
       worker.terminate();
     });
 
-    ({ runScript, exportModel, destroyProxy, runSnippet } =
+    ({ exportModel, destroyProxy, runSnippet } =
       Comlink.wrap<WorkerAPI>(worker));
 
     worker.addEventListener('message', (event: MessageEvent<{status: 'ready'}>) => {
@@ -29,19 +28,3 @@ export function initPyodide() {
     });
   });
 }
-
-// export function runScript(script: string) {
-//   worker.postMessage({
-//     script,
-//   });
-
-//   return new Promise<any>((resolve) => {
-//     worker.addEventListener(
-//       "message",
-//       (event) => {
-//         resolve(event.data.response as MeshData);
-//       },
-//       { once: true },
-//     );
-//   });
-// }

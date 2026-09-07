@@ -15,10 +15,11 @@
   import FeatureMenu from './FeatureMenu.svelte';
   import { toolGroups } from '$lib/codegen/tools';
   import ModelViewer from './ModelViewer.svelte';
-  import { exportModel } from '$lib/exec-bd';
-  import { defaultLines, defaultMesh } from '$lib/config.svelte';
-  import { type Edge, type Face } from '$lib/primitives.svelte';
-  import { studio } from '$lib/codegen/codegen.svelte';
+  import { destroyProxy, exportModel } from '$lib/exec-bd';
+  import { colors, defaultLines, defaultMesh } from '$lib/config.svelte';
+  import { Model, type Edge, type Face } from '$lib/primitives.svelte';
+  import { Binding, studio } from '$lib/codegen/codegen.svelte';
+  import { mod } from 'three/tsl';
   import { selected } from './selected.svelte';
   import Timeline from './Timeline.svelte';
 
