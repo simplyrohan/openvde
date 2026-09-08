@@ -232,7 +232,7 @@ export interface ToolDefinition<Fs extends readonly Field[]> {
 }
 
 // Instance of a tool
-export class Feature<Fs extends readonly Field[]> implements CodeUnit {
+export class Feature<Fs extends readonly Field[] = readonly Field[]> implements CodeUnit {
   fields: ValuesOf<Fs>;
 
   tool: ToolDefinition<Fs>;
@@ -254,8 +254,10 @@ export class Feature<Fs extends readonly Field[]> implements CodeUnit {
   toAst() {
     const ast = this.tool.toAst(this.fields, this.bindings);
     if (!this.dirty) {
-      this.dirty = this.prevAST == ast;
+      console.log('marking dirty due to ast change');
+      this.dirty = this.prevAST != ast;
     }
+    this.prevAST = ast;
     return ast;
   }
 

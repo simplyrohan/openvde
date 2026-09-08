@@ -1,5 +1,6 @@
 <script lang="ts">
   import { studio } from '$lib/codegen/codegen.svelte';
+  import { createDraftContext } from '$lib/featureMenu.svelte';
   import { LoaderCircle } from '@lucide/svelte';
 </script>
 
@@ -7,9 +8,13 @@
   <span>Timeline</span>
   {#each studio.timeline.items as feature (feature.tool.toolName)}
     {let Icon = feature.tool.icon}
-    <span class="timeline-item"
+    <button
+      class="timeline-item"
+      on:click={() => {
+        createDraftContext(feature.tool, feature);
+      }}
       >{#if feature.state == 'regening'}<LoaderCircle />{:else}<Icon />{/if}
-      {feature.tool.toolName}</span
+      {feature.tool.toolName}</button
     >
   {/each}
 </div>

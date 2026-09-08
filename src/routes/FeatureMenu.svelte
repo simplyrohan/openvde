@@ -94,10 +94,15 @@
           return;
         }
 
-        // validate
-        console.log('pushing feature to timeline');
-        studio.timeline.items.push(validate);
+        if (currentFeature.boundTo) {
+          console.log('updating bound feature', validate.tool.toolName);
+          currentFeature.boundTo.fields = validate.fields;
+        } else {
+          console.log('pushing feature to timeline');
+          studio.timeline.items.push(validate);
+        }
         currentFeature.draft = undefined;
+        currentFeature.boundTo = undefined;
 
         await studio.regenFeatures();
       }}>Create Feature</button

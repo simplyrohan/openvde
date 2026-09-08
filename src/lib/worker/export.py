@@ -29,7 +29,7 @@ def export_model(model, file_path: str):
         scene.add_geometry(mesh, node_name=name, geom_name=name)
 
     for ind, edge in enumerate(edges):
-        points = np.asarray(tesselate_edge(edge, deflection=0.005))
+        points = np.asarray(tesselate_edge(edge, deflection=0.01))
 
         path = trimesh.load_path(
             points,
