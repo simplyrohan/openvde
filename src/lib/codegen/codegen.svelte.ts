@@ -10,7 +10,8 @@ import type { Binding, ShallowBinding } from '../primitives.svelte';
 
 // CodeUnit is any python code snippet
 // This is for concrete already generated objects (eg. output of feature)
-export interface CodeUnit { // eslint-disable-line @typescript-eslint/no-empty-object-type
+export interface CodeUnit {
+  // eslint-disable-line @typescript-eslint/no-empty-object-type
   // readonly id: string;
   // readonly ast: readonly ast.StmtNode[];
   // readonly bindings: readonly Binding<any>[]; // basically just public/exported properties
@@ -51,7 +52,7 @@ export class Studio {
 
   model: Model = new Model();
 
-  callback?: () => void;
+  callback?: () => Promise<void>;
 
   loadingStatus: StudioStatus = $state({
     state: 'idle',
@@ -160,13 +161,12 @@ export class Studio {
     const binds = await runSnippet(unparsed, deps, untracked);
 
     console.log('replacing proxy');
-    // note to rohan: this code is triggering the above effects to regen features... but why?
-    // check diff of prev commits to see what i changed
+
     await feature.bindings[0].replaceProxy(binds[feature.bindings[0].id]);
     this.model.binding = feature.bindings[0];
 
     console.log('replaced proxy');
-    if (this.callback) this.callback();
+    if (this.callback) await this.callback();
 
     feature.dirty = false;
     this.loadingStatus.state = 'idle';

@@ -57,13 +57,13 @@
   });
 
   // todo: holy jank, consolidate into studio/model. this should be an effect
-  studio.callback = () => {
+  studio.callback = async () => {
     if (!studio.model.binding || !studio.model.binding.proxyKey) {
       throw new Error(
         'Studio model needs to be generated before export callback is called',
       );
     }
-    let data = exportModel(studio.model.binding!.proxyKey);
+    let data = await exportModel(studio.model.binding!.proxyKey);
     // .then((data) => {
     console.log('exported model');
     // model.three = data;

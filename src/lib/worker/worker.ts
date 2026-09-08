@@ -61,7 +61,9 @@ site.getsitepackages()[0]
 
     // Push changes back out to IndexedDB
     await new Promise<void>((resolve, reject) => {
-      pyodide.FS.syncfs(false, (err: any) => (err ? reject(new Error(err)) : resolve()));
+      pyodide.FS.syncfs(false, (err: any) =>
+        err ? reject(new Error(err)) : resolve(),
+      );
     });
   } else {
     console.log('using site_packages from indexeddb');
