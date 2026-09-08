@@ -63,7 +63,7 @@
         'Studio model needs to be generated before export callback is called',
       );
     }
-    let data = await exportModel(studio.model.binding!.proxyKey);
+    let data = await exportModel(studio.model.binding.proxyKey);
     // .then((data) => {
     console.log('exported model');
     // model.three = data;
