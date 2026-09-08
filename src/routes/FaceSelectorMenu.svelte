@@ -7,7 +7,6 @@
   // we will map them to the current full faces on mount (based on index)
   // we'll need to implement a "context" to make sure to get the model at the current timeline position
   import {
-    getShallowFace,
     type ShallowFace,
   } from '$lib/primitives.svelte';
   import { selected } from './selected.svelte';
@@ -17,7 +16,7 @@
 
   value = new Expression(selectorExpression, []);
   $effect(() => {
-    value.fields = $state.snapshot(selected.faces.map(getShallowFace));
+    value.fields = $state.snapshot(selected.faces.map((f) => {console.log(f); return f.getShallow()}));
   });
 </script>
 

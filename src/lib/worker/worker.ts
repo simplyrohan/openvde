@@ -10,11 +10,9 @@ import {
 import bootstrap from './bootstrap.py?raw';
 import exportScript from './export.py?raw';
 import type { PyProxy } from 'pyodide/ffi';
-import type { PyFeatureResult, MeshData } from '$lib/mesh.types';
+import type { MeshData } from '$lib/mesh.types';
 import type { PyProxyKey } from '$lib/codegen/python.types';
-import type { Binding } from '$lib/codegen/codegen.svelte';
-import { build } from '$service-worker';
-import { c } from 'svelte-highlight/languages';
+import type { ShallowBinding } from '$lib/primitives.svelte';
 
 let pyodide: EmscriptenModule & PyodideAPI;
 
@@ -49,7 +47,7 @@ site.getsitepackages()[0]
   try {
     pyodide.FS.stat(marker);
     alreadyInstalled = true;
-  } catch (_e) {
+  } catch {
     console.log('already installed');
   }
 
@@ -63,7 +61,7 @@ site.getsitepackages()[0]
 
     // Push changes back out to IndexedDB
     await new Promise<void>((resolve, reject) => {
-      pyodide.FS.syncfs(false, (err: any) => (err ? reject(err) : resolve()));
+      pyodide.FS.syncfs(false, (err: any) => (err ? reject(new Error(err)) : resolve()));
     });
   } else {
     console.log('using site_packages from indexeddb');
@@ -84,8 +82,8 @@ site.getsitepackages()[0]
  */
 async function runSnippet(
   snippet: string,
-  deps: Binding<any>[],
-  bindings: Binding<any>[],
+  deps: ShallowBinding<any>[],
+  bindings: ShallowBinding<any>[],
 ) {
   const build123d = pyodide.pyimport('build123d') as Record<string, PyProxy>; // maybe don't import everytime
   const globs: Record<string, PyProxy> = {
@@ -98,7 +96,12 @@ async function runSnippet(
     // console.log(dep);
     console.log('injecting dep', dep.name);
 
-    const pyprox = proxyRegistry.get(dep.proxyKey!);
+    if (!dep.proxyKey) {
+      console.warn('could not find proxy in registry (no proxykey), skipping');
+      continue;
+    }
+
+    const pyprox = proxyRegistry.get(dep.proxyKey);
 
     if (!pyprox) {
       console.warn('could not find proxy in registry, skipping');
@@ -134,7 +137,7 @@ async function runSnippet(
   return binds;
 }
 
-async function exportModel(modelKey: string) {
+function exportModel(modelKey: string) {
   console.time('exported model in');
 
   const model = proxyRegistry.get(modelKey);

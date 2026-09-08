@@ -2,9 +2,9 @@ import { type LucideProps } from '@lucide/svelte';
 import type { Component } from 'svelte';
 import { z } from 'zod';
 import type { StmtNode } from 'py-ast';
-import { Binding, type CodeUnit, type LoadContext } from './codegen.svelte';
+import { type CodeUnit, type LoadContext } from './codegen.svelte';
+import { Binding } from '$lib/primitives.svelte';
 import type {
-  Edge,
   Model,
   ShallowEdge,
   ShallowFace,

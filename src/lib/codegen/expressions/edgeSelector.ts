@@ -1,7 +1,7 @@
 import { ast } from 'py-ast';
 import { Expression, type ExpressionDefinition } from '../expressions.svelte';
 import type { ShallowEdge } from '../../primitives.svelte';
-import { getBindingAST } from '../codegen.svelte';
+import { getBindingAST } from '../../primitives.svelte';
 
 export const edgeSelectorExpression: ExpressionDefinition<ShallowEdge[]> = {
   expressionName: 'Edge Selector',

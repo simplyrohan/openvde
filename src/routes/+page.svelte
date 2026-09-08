@@ -15,17 +15,13 @@
   import FeatureMenu from './FeatureMenu.svelte';
   import { toolGroups } from '$lib/codegen/tools';
   import ModelViewer from './ModelViewer.svelte';
-  import { destroyProxy, exportModel } from '$lib/exec-bd';
-  import { colors, defaultLines, defaultMesh } from '$lib/config.svelte';
-  import { Model, type Edge, type Face } from '$lib/primitives.svelte';
-  import { Binding, studio } from '$lib/codegen/codegen.svelte';
-  import { mod } from 'three/tsl';
+  import { exportModel } from '$lib/exec-bd';
+  import { defaultLines, defaultMesh } from '$lib/config.svelte';
+  import { Edge, Face } from '$lib/primitives.svelte';
+  import { studio } from '$lib/codegen/codegen.svelte';
   import { selected } from './selected.svelte';
   import Timeline from './Timeline.svelte';
 
-  import exampleCode from '$lib/codegen/tools/example.py?raw';
-  import { Feature } from '$lib/codegen/tools.svelte';
-  import { scriptTool } from '$lib/codegen/tools/script';
   import LoadingSpinner from './LoadingSpinner.svelte';
   import {
     LineSegments2,
@@ -62,78 +58,65 @@
 
   // todo: holy jank, consolidate into studio/model. this should be an effect
   studio.callback = () => {
-    exportModel(studio.model.binding!.proxyKey!)
-      .then((data) => {
-        console.log('exported model');
-        // model.three = data;
+    if (!studio.model.binding || !studio.model.binding.proxyKey) {
+      throw new Error(
+        'Studio model needs to be generated before export callback is called',
+      );
+    }
+    let data = exportModel(studio.model.binding!.proxyKey);
+    // .then((data) => {
+    console.log('exported model');
+    // model.three = data;
 
-        console.info('parsing model');
+    console.info('parsing model');
 
-        console.time('parsed model in');
-        loader.parse(
-          data,
-          '',
-          (gltf: GLTF) => {
-            studio.model.threeChildren = []; // todo: destroy them somehow?
+    console.time('parsed model in');
+    loader.parse(
+      data,
+      '',
+      (gltf: GLTF) => {
+        studio.model.threeChildren = []; // todo: destroy them somehow?
 
-            let faceCount = 0;
-            let edgeCount = 0;
-            for (let [_i, child] of gltf.scene.children.entries()) {
-              if (child instanceof THREE.Mesh) {
-                let face: Face = $state({
-                  type: 'face',
-                  id: child.name,
-                  model: studio.model,
-                  mesh: child,
-                  index: faceCount,
-                  selected: false,
-                  hovered: false,
-                });
+        let faceCount = 0;
+        let edgeCount = 0;
+        for (let child of gltf.scene.children) {
+          if (child instanceof THREE.Mesh) {
+            let face = new Face(child.name, studio.model, child, faceCount);
 
-                child.userData.face = face;
-                (child.geometry as THREE.BufferGeometry).computeVertexNormals();
-                child.material = defaultMesh;
-                child.renderOrder = 0;
+            child.userData.face = face;
+            (child.geometry as THREE.BufferGeometry).computeVertexNormals();
+            child.material = defaultMesh;
+            child.renderOrder = 0;
 
-                studio.model.threeChildren.push(face);
+            studio.model.threeChildren.push(face);
 
-                faceCount++;
-              } else if (child instanceof THREE.LineSegments) {
-                const geometry = new LineSegmentsGeometry().fromLineSegments(
-                  child,
-                );
-                const line = new LineSegments2(geometry, defaultLines);
+            faceCount++;
+          } else if (child instanceof THREE.LineSegments) {
+            const geometry = new LineSegmentsGeometry().fromLineSegments(child);
+            const line = new LineSegments2(geometry, defaultLines);
 
-                let edge: Edge = $state({
-                  type: 'edge',
-                  id: child.name,
-                  model: studio.model,
-                  edge: line,
-                  index: edgeCount,
-                  selected: false,
-                  hovered: false,
-                });
-                line.userData.edge = edge;
-                line.renderOrder = 2;
-                studio.model.threeChildren.push(edge);
+            let edge = new Edge(child.name, studio.model, line, edgeCount);
+            line.userData.edge = edge;
+            line.renderOrder = 2;
+            studio.model.threeChildren.push(edge);
 
-                edgeCount++;
-              } else {
-                console.warn('unknown/uncaught three.js object type', child);
-              }
-            }
+            edgeCount++;
+          } else {
+            console.warn('unknown/uncaught three.js object type', child);
+          }
+        }
 
-            // studio.model.three = gltf.scene;
-            // scene.add(model.three)
-            console.log('Model loaded successfully!');
-          },
-          (error: ErrorEvent) => {
-            console.error('error occurred while parsing:', error);
-          },
-        );
-        console.timeEnd('parsed model in');
-      })
-      .catch(() => {});
+        // studio.model.three = gltf.scene;
+        // scene.add(model.three)
+        console.log('Model loaded successfully!');
+      },
+      (error: ErrorEvent) => {
+        console.error('error occurred while parsing:', error);
+      },
+    );
+    console.timeEnd('parsed model in');
+    // })
+    // .catch(() => {});
   };
 
   // clear selected on model change

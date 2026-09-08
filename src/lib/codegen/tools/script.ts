@@ -3,7 +3,7 @@ import { defineTool, Feature, scriptField } from '../tools.svelte';
 import { parse, unparse, type Module } from 'py-ast';
 import exampleCode from './example.py?raw';
 import { ast } from 'py-ast';
-import { getBindingAST } from '../codegen.svelte';
+import { getBindingAST } from '../../primitives.svelte';
 
 const scriptFields = [
   scriptField({ key: 'script', label: 'Script', default: exampleCode }),

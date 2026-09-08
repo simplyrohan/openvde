@@ -7,7 +7,7 @@ import {
   type ToolDefinition,
 } from '../tools.svelte';
 import { ast, type Constant } from 'py-ast';
-import { getBindingAST } from '../codegen.svelte';
+import { getBindingAST } from '../../primitives.svelte';
 import { selectorExpression } from '../expressions/faceSelector';
 
 const extrudeFields = [

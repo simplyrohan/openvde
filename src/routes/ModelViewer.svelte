@@ -11,7 +11,7 @@
 <T.Group>
   {#each model as node (node.id)}
     <T
-      is={node.type == 'edge' ? node.edge : node.mesh}
+      is={node.three}
       material={materials[node.type][
         node.selected ? 'selected' : node.hovered ? 'hovered' : 'default'
       ]}

@@ -25,7 +25,7 @@
       let tempStudio = new Studio();
 
       try {
-        await tempStudio.fromCode(scriptData);
+        tempStudio.fromCode(scriptData);
       } catch (e) {
         errorState = true;
         console.error(e);

@@ -1,8 +1,7 @@
-import type { ExprNode } from 'py-ast';
 import { ast } from 'py-ast';
 import { Expression, type ExpressionDefinition } from '../expressions.svelte';
-import type { Model, ShallowFace } from '../../primitives.svelte';
-import { getBindingAST } from '../codegen.svelte';
+import type { ShallowFace } from '../../primitives.svelte';
+import { getBindingAST } from '../../primitives.svelte';
 
 export const selectorExpression: ExpressionDefinition<ShallowFace[]> = {
   expressionName: 'Selector',

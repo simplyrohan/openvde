@@ -1,91 +1,19 @@
-import { ast, parse, unparse, walk } from 'py-ast';
-import type { ExprNode, Module } from 'py-ast';
-import type { PyProxyKey } from './python.types';
+import { parse, unparse, walk } from 'py-ast';
+import type { Module } from 'py-ast';
 import { Feature, type Field } from './tools.svelte';
 import { runSnippet } from '$lib/pyodide';
 import { Model, type ShallowModel } from '$lib/primitives.svelte';
-import { destroyProxy } from '$lib/exec-bd';
 import { extrudeTool } from './tools/extrude';
 import { filletTool } from './tools/fillet';
 import { boxTool } from './tools/box';
-import { untrack } from 'svelte';
+import type { Binding, ShallowBinding } from '../primitives.svelte';
 
 // CodeUnit is any python code snippet
 // This is for concrete already generated objects (eg. output of feature)
-export interface CodeUnit {
+export interface CodeUnit { // eslint-disable-line @typescript-eslint/no-empty-object-type
   // readonly id: string;
   // readonly ast: readonly ast.StmtNode[];
   // readonly bindings: readonly Binding<any>[]; // basically just public/exported properties
-}
-
-// Static binding for AST generation
-export interface ShallowBinding<T = unknown> {
-  id: string;
-  name: string;
-  proxyKey?: PyProxyKey<T>;
-  revision: number;
-}
-
-// wrapper for Python runtime object
-export class Binding<T = unknown> {
-  readonly id = crypto.randomUUID().replace(/-/g, ''); // python-safe uuid
-  name = $state('');
-
-  proxyKey = $state<PyProxyKey<T> | undefined>();
-  value?: T; // optional rich representation (eg. primitive)
-
-  revision = $state(0);
-
-  constructor(name: string) {
-    this.name = name;
-  }
-
-  async replaceProxy(key: PyProxyKey<T>) {
-    const old = this.proxyKey;
-
-    this.proxyKey = key;
-    this.revision++;
-
-    if (old && old !== key) {
-      console.log('destroying old proxy', this.name);
-      await destroyProxy(old);
-    }
-  }
-
-  async clearProxy() {
-    const old = this.proxyKey;
-
-    this.proxyKey = undefined;
-
-    if (old) {
-      console.log('destroying old proxy', this.name);
-      await destroyProxy(old);
-    }
-  }
-
-  toJSON() {
-    return {
-      id: this.id,
-      proxyKey: this.proxyKey,
-      name: this.name,
-    };
-  }
-}
-
-export function getShallowBinding(binding: Binding): ShallowBinding {
-  return {
-    id: binding.id,
-    name: binding.name,
-    proxyKey: binding.proxyKey,
-    revision: binding.revision,
-  };
-}
-
-export function getBindingAST(binding: Binding | ShallowBinding): ExprNode {
-  // will get swapped out for actual name when exporting
-  // this is for dynamic execution
-  // return ast.Subscript(ast.Name('_objects'), ast.Constant(binding.id));
-  return ast.Name(`_objects__${binding.id}`);
 }
 
 // when reserializing a studio, this context is used to get existing UI models from variable names
@@ -103,10 +31,10 @@ export class Studio {
   timeline: Timeline = $state({ items: [], index: 0 });
   globals: Binding[] = [];
 
-  symbol: Record<string, Binding<any>> = $derived.by(() => {
+  symbol: Record<string, ShallowBinding<any>> = $derived.by(() => {
     console.log('repopulating symbols');
 
-    const syms: Record<string, Binding<any>> = {};
+    const syms: Record<string, ShallowBinding<any>> = {};
 
     for (const feature of this.timeline.items) {
       // should probably go into the feature itself; also i dont think this is dependanct on the actual binding state it should be
@@ -114,7 +42,7 @@ export class Studio {
         console.log(
           `binding ${binding.id} is being populated as ${binding.name}`,
         );
-        syms[binding.id] = binding.toJSON() as Binding;
+        syms[binding.id] = binding.getShallow();
       }
     }
 
@@ -158,7 +86,7 @@ export class Studio {
       body: featureAST,
     } as Module;
 
-    const deps: Binding[] = [];
+    const deps: ShallowBinding[] = [];
     // this whole dep walking could be cached into the feature itself
     console.log('walking node', mod);
     //
@@ -226,7 +154,7 @@ export class Studio {
     console.log('unparsed feature code:', unparsed);
 
     const untracked = feature.bindings.map((b) => {
-      return b.toJSON() as Binding;
+      return b.getShallow() as Binding;
     });
 
     const binds = await runSnippet(unparsed, deps, untracked);
@@ -284,7 +212,7 @@ export class Studio {
    * Overwrites this studio's timeline with the parsed code.
    * @param script
    */
-  async fromCode(script: string) {
+  fromCode(script: string) {
     console.log(script);
     const ast = parse(script);
 

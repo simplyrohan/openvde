@@ -1,8 +1,8 @@
 import * as py from './pyodide';
 
-export async function exportModel(model: string) {
+export function exportModel(model: string) {
   if (import.meta.env.VITE_WEB) {
-    return await py.exportModel(model);
+    return py.exportModel(model);
   } else {
     throw new Error('Unsupported env');
   }

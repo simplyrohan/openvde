@@ -1,5 +1,5 @@
 // eslint.config.js
-// @ts-check
+/* global URL */
 
 import js from '@eslint/js';
 import { defineConfig, globalIgnores } from 'eslint/config';
@@ -48,9 +48,7 @@ export default defineConfig(
         'warn',
         { argsIgnorePattern: '^_' },
       ],
-      '@typescript-eslint/no-explicit-any': [
-        'warn'
-      ],
+      '@typescript-eslint/no-explicit-any': ['warn'],
       'unused-imports/no-unused-vars': [
         'warn',
         {
@@ -81,6 +79,9 @@ export default defineConfig(
       },
     },
   },
-
   prettier,
+  {
+    files: ['*.config.js', '*.config.ts'],
+    ...tseslint.configs.disableTypeChecked,
+  },
 );

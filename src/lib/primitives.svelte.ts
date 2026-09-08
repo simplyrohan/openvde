@@ -1,22 +1,89 @@
 // Primitives are objects that exist in the Python runtime and are a result of some AST
 
 import { LineSegments2 } from 'three/examples/jsm/Addons.js';
-import {
-  getShallowBinding,
-  type Binding,
-  type ShallowBinding,
-} from './codegen/codegen.svelte';
 import * as THREE from 'three';
 
-export abstract class Primitive {
+import { ast } from 'py-ast';
+import { destroyProxy } from '$lib/pyodide';
+import type { PyProxyKey } from './codegen/python.types';
+
+export abstract class Primitive<TShallow> {
   // abstract destroy(): void;
+  abstract getShallow(): TShallow;
+}
+
+// Static binding for AST generation
+export interface ShallowBinding<T = unknown> {
+  id: string;
+  name: string;
+  proxyKey?: PyProxyKey<T>;
+  revision: number;
+}
+
+export function getBindingAST(binding: ShallowBinding) {
+  return ast.Name(`_objects__${binding.id}`);
+}
+
+// wrapper for Python runtime object
+export class Binding<T = unknown> extends Primitive<ShallowBinding> {
+  readonly id = crypto.randomUUID().replace(/-/g, ''); // python-safe uuid
+  name = $state('');
+
+  proxyKey = $state<PyProxyKey<T> | undefined>();
+
+  revision = $state(0);
+
+  constructor(name: string) {
+    super();
+    this.name = name;
+  }
+
+  async replaceProxy(key: PyProxyKey<T>) {
+    const old = this.proxyKey;
+
+    this.proxyKey = key;
+    this.revision++;
+
+    if (old && old !== key) {
+      console.log('destroying old proxy', this.name);
+      await destroyProxy(old);
+    }
+  }
+
+  async clearProxy() {
+    const old = this.proxyKey;
+
+    this.proxyKey = undefined;
+
+    if (old) {
+      console.log('destroying old proxy', this.name);
+      await destroyProxy(old);
+    }
+  }
+
+  // toJSON() {
+  //   return {
+  //     id: this.id,
+  //     proxyKey: this.proxyKey,
+  //     name: this.name,
+  //   };
+  // }
+
+  getShallow() {
+    return {
+      id: this.id,
+      name: this.name,
+      proxyKey: this.proxyKey,
+      revision: this.revision,
+    };
+  }
 }
 
 export interface ShallowModel {
   binding?: ShallowBinding<Model>;
 }
 
-export class Model extends Primitive {
+export class Model extends Primitive<ShallowModel> {
   binding?: Binding<Model>;
 
   // three?: THREE.Group = $state<THREE.Group | undefined>();
@@ -34,15 +101,14 @@ export class Model extends Primitive {
     // super.destroy();
 
     this.cleanup();
-
-    // i think this is necessary...?
-    // if (this.three instanceof THREE.Mesh || this.three instanceof THREE.Line)
-    //   this.three.geometry.destroy();
   }
-}
 
-export function getShallowModel(model: Model): ShallowModel {
-  return { binding: getShallowBinding(model.binding!) };
+  getShallow() {
+    if (!this.binding) {
+      throw new Error('cannot get shallow model without binding');
+    }
+    return { binding: this.binding.getShallow() };
+  }
 }
 
 // Shallow copy for AST gen
@@ -52,15 +118,35 @@ export interface ShallowFace {
   index: number;
 }
 
-export interface Face extends Primitive {
-  type: 'face';
+interface IndexedPrimitive {
+  type: 'face' | 'edge';
   id: string;
   model: Model;
-  mesh: THREE.Mesh;
+  three: THREE.Mesh;
   index: number;
 
   selected: boolean;
   hovered: boolean;
+}
+
+export class Face extends Primitive<ShallowFace> implements IndexedPrimitive {
+  type: 'face' = 'face' as const;
+
+  selected = $state(false);
+  hovered = $state(false);
+
+  constructor(
+    public id: string,
+    public model: Model,
+    public three: THREE.Mesh,
+    public index: number,
+  ) {
+    super();
+  }
+
+  getShallow() {
+    return { id: this.id, model: this.model.getShallow(), index: this.index };
+  }
 }
 
 // Shallow copy for AST gen
@@ -70,22 +156,22 @@ export interface ShallowEdge {
   index: number;
 }
 
-export interface Edge extends Primitive {
-  type: 'edge';
+export class Edge extends Primitive<ShallowEdge> implements IndexedPrimitive {
+  type = 'edge' as const;
 
-  id: string;
-  model: Model;
-  edge: LineSegments2;
-  index: number;
+  selected = $state(false);
+  hovered = $state(false);
 
-  selected: boolean;
-  hovered: boolean;
-}
+  constructor(
+    public id: string,
+    public model: Model,
+    public three: LineSegments2,
+    public index: number,
+  ) {
+    super();
+  }
 
-export function getShallowFace(face: Face): ShallowFace {
-  return { id: face.id, model: getShallowModel(face.model), index: face.index };
-}
-
-export function getShallowEdge(edge: Edge): ShallowEdge {
-  return { id: edge.id, model: getShallowModel(edge.model), index: edge.index };
+  getShallow() {
+    return { id: this.id, model: this.model.getShallow(), index: this.index };
+  }
 }
