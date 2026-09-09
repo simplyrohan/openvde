@@ -3,7 +3,7 @@
   import { createDraftContext } from '$lib/featureMenu.svelte';
   import { LoaderCircle } from '@lucide/svelte';
   import { flip } from 'svelte/animate';
-  import { backOut } from 'svelte/easing';
+  import { cubicOut } from 'svelte/easing';
 </script>
 
 <div class="timeline">
@@ -12,7 +12,7 @@
     {let Icon = feature.tool.icon}
     <button
       class="timeline-item"
-      animate:flip={{ duration: 250, easing: backOut }}
+      animate:flip={{ duration: 250, easing: cubicOut }}
       on:click={() => {
         createDraftContext(feature.tool, feature);
       }}

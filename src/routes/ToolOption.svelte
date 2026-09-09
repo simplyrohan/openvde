@@ -20,8 +20,7 @@
 <span class="featurebar-option">
   <Tooltip.Provider>
     <Tooltip.Root delayDuration={200}>
-      <Tooltip.Trigger>
-        <button data-feature>
+      <Tooltip.Trigger data-feature>
           <DefaultIcon
             onclick={() => {
               createDraftContext(toolGroup.tools[0]);
@@ -29,7 +28,6 @@
             strokeWidth={1.2}
             absoluteStrokeWidth
           />
-        </button>
       </Tooltip.Trigger>
       <Tooltip.Content sideOffset={24}>
         <span>{toolGroup.tools[0].toolName}</span>
@@ -113,6 +111,7 @@
 <style lang="scss">
   @use '../styles/abstracts' as *;
 
+  :global {
   .featurebar-option {
     display: flex;
     flex-direction: row;
@@ -129,5 +128,6 @@
         background-color: rgba($bg-3, 0.6);
       }
     }
+  }
   }
 </style>

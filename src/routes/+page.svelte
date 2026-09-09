@@ -134,6 +134,7 @@
 
     console.log('clearing selected faces');
     selected.faces = [];
+    selected.edges = [];
   });
 
   let toolbars: ToolGroup[][] = [toolGroups];
