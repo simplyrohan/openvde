@@ -11,7 +11,6 @@ import type { Binding, ShallowBinding } from '../primitives.svelte';
 // CodeUnit is any python code snippet
 // This is for concrete already generated objects (eg. output of feature)
 export interface CodeUnit {
-   
   // readonly id: string;
   // readonly ast: readonly ast.StmtNode[];
   // readonly bindings: readonly Binding<any>[]; // basically just public/exported properties

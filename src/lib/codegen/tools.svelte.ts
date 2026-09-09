@@ -4,11 +4,7 @@ import { z } from 'zod';
 import type { StmtNode } from 'py-ast';
 import { type CodeUnit, type LoadContext } from './codegen.svelte';
 import { Binding } from '$lib/primitives.svelte';
-import type {
-  Model,
-  ShallowEdge,
-  ShallowFace,
-} from '$lib/primitives.svelte';
+import type { Model, ShallowEdge, ShallowFace } from '$lib/primitives.svelte';
 import type { Expression } from './expressions.svelte';
 
 type BaseField<
@@ -232,7 +228,10 @@ export interface ToolDefinition<Fs extends readonly Field[]> {
 }
 
 // Instance of a tool
-export class Feature<Fs extends readonly Field[] = readonly Field[]> implements CodeUnit {
+export class Feature<
+  Fs extends readonly Field[] = readonly Field[],
+> implements CodeUnit {
+  id: string = crypto.randomUUID().replace(/-/g, '');
   fields: ValuesOf<Fs>;
 
   tool: ToolDefinition<Fs>;

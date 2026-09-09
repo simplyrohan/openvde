@@ -5,6 +5,8 @@
   import { studio } from '$lib/codegen/codegen.svelte';
   import EdgeSelectorMenu from './EdgeSelectorMenu.svelte';
   import { X } from '@lucide/svelte';
+  import { fly } from 'svelte/transition';
+  import { backOut } from 'svelte/easing';
 
   let disabled = $derived(
     currentFeature.draft?.validateDraftContext() == false,
@@ -65,7 +67,10 @@
 {/snippet}
 
 {#if currentFeature.draft}
-  <div class="feature-menu">
+  <div
+    class="feature-menu"
+    transition:fly={{ duration: 350, x: -200, opacity: 0, easing: backOut }}
+  >
     <span class="title">
       <span>{currentFeature.draft.tool.toolName} </span>
       <button

@@ -65,10 +65,10 @@ export const boxTool = defineTool({
       thickness: (thickness as Constant).value as number,
     });
 
-    console.log("assigning ", feature.bindings[0].id, "to context")
+    console.log('assigning ', feature.bindings[0].id, 'to context');
     ctx.symbols[feature.bindings[0].name] = {
       binding: feature.bindings[0],
-    }
+    };
 
     return feature;
   },

@@ -21,10 +21,13 @@ export function initPyodide() {
     ({ exportModel, destroyProxy, runSnippet } =
       Comlink.wrap<WorkerAPI>(worker));
 
-    worker.addEventListener('message', (event: MessageEvent<{status: 'ready'}>) => {
-      if (event.data.status == 'ready') {
-        resolve();
-      }
-    });
+    worker.addEventListener(
+      'message',
+      (event: MessageEvent<{ status: 'ready' }>) => {
+        if (event.data.status == 'ready') {
+          resolve();
+        }
+      },
+    );
   });
 }

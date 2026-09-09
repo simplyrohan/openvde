@@ -9,10 +9,7 @@ export interface ExpressionDefinition<Fs> {
     // ctx: AstContext,
   ): ExprNode;
 
-  fromAst(
-    _ast: ExprNode,
-    ctx: LoadContext,
-  ): Expression<Fs> | undefined;
+  fromAst(_ast: ExprNode, ctx: LoadContext): Expression<Fs> | undefined;
 }
 
 export class Expression<Fs> {

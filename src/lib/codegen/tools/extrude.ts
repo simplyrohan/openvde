@@ -57,11 +57,11 @@ export const extrudeTool: ToolDefinition<typeof extrudeFields> = defineTool({
       throw new Error('extrude statement must be an assignment');
     }
 
-    if (ast[0].value.nodeType != "BinOp") {
-      throw new Error("extrude statement does not operate on model");
+    if (ast[0].value.nodeType != 'BinOp') {
+      throw new Error('extrude statement does not operate on model');
     }
 
-    if (ast[0].value.op.nodeType != "Add") {
+    if (ast[0].value.op.nodeType != 'Add') {
       // let operation = "add"; // extrude doesn't support this yet but wtv
     }
 
@@ -82,7 +82,7 @@ export const extrudeTool: ToolDefinition<typeof extrudeFields> = defineTool({
     const faces = selectorExpression.fromAst(extrudeCall.args[0], ctx);
 
     if (!faces) {
-      throw new Error("failed to generate selector for extrude");
+      throw new Error('failed to generate selector for extrude');
     }
 
     const length = (extrudeCall.args[1] as Constant).value as number;
@@ -94,7 +94,7 @@ export const extrudeTool: ToolDefinition<typeof extrudeFields> = defineTool({
     // feature.bindings
     ctx.symbols[feature.bindings[0].name] = {
       binding: feature.bindings[0],
-    }
+    };
 
     return feature;
   },

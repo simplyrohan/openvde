@@ -151,4 +151,17 @@
       transform: rotate(360deg);
     }
   }
+
+  [data-tooltip-content] {
+    span {
+    background-color: rgba($bg-3, 0.4);
+
+    padding: 0.5rem;
+      border: 0.75px solid $hairline;
+      border-radius: $radius-full;
+
+      font-weight: 500;
+      font-size: 0.8rem;
+    }
+  }
 }

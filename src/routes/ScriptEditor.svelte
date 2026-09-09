@@ -92,7 +92,7 @@
         outline-offset: 2px;
         border-radius: $radius-lg;
 
-        transition: outline-color 0.2s ease-in-out
+        transition: outline-color 0.2s ease-in-out;
       }
       .code-editor:has(code:focus) {
         outline: 1px solid $blue-soft;

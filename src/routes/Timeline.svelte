@@ -2,14 +2,17 @@
   import { studio } from '$lib/codegen/codegen.svelte';
   import { createDraftContext } from '$lib/featureMenu.svelte';
   import { LoaderCircle } from '@lucide/svelte';
+  import { flip } from 'svelte/animate';
+  import { backOut } from 'svelte/easing';
 </script>
 
 <div class="timeline">
   <span>Timeline</span>
-  {#each studio.timeline.items as feature (feature.tool.toolName)}
+  {#each studio.timeline.items as feature (feature.id)}
     {let Icon = feature.tool.icon}
     <button
       class="timeline-item"
+      animate:flip={{ duration: 250, easing: backOut }}
       on:click={() => {
         createDraftContext(feature.tool, feature);
       }}

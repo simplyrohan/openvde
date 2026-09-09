@@ -1,9 +1,14 @@
 <script>
   import { studio } from '$lib/codegen/codegen.svelte';
+  import { backOut } from 'svelte/easing';
+  import { fly } from 'svelte/transition';
 </script>
 
 {#if studio.loadingStatus.state == 'regening'}
-  <div class="loading-spinner">
+  <div
+    class="loading-spinner"
+    transition:fly={{ duration: 350, y: -100, opacity: 0, easing: backOut }}
+  >
     <span
       >Regenerating {studio.loadingStatus.currentFeature?.tool
         .toolName}...</span

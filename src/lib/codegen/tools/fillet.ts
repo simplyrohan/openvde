@@ -79,7 +79,7 @@ export const filletTool: ToolDefinition<typeof filletFields> = defineTool({
 
     ctx.symbols[feature.bindings[0].name] = {
       binding: feature.bindings[0],
-    }
+    };
 
     return feature;
   },
