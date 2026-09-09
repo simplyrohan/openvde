@@ -9,14 +9,6 @@ import { boxTool } from './tools/box';
 import type { Binding, ShallowBinding } from '../primitives.svelte';
 import type { Field } from './fields';
 
-// CodeUnit is any python code snippet
-// This is for concrete already generated objects (eg. output of feature)
-export interface CodeUnit {
-  // readonly id: string;
-  // readonly ast: readonly ast.StmtNode[];
-  // readonly bindings: readonly Binding<any>[]; // basically just public/exported properties
-}
-
 // when reserializing a studio, this context is used to get existing UI models from variable names
 export interface LoadContext {
   symbols: Record<string, ShallowModel>;

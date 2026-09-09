@@ -1,9 +1,5 @@
 import { Box } from '@lucide/svelte';
-import {
-  defineTool,
-  Feature,
-  type ToolDefinition,
-} from '../tools.svelte';
+import { defineTool, Feature, type ToolDefinition } from '../tools.svelte';
 import { ast, type Constant } from 'py-ast';
 import { getBindingAST } from '../../primitives.svelte';
 import { faceSelector } from '../expressions/faceSelector';

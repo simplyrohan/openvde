@@ -48,7 +48,7 @@ export default defineConfig(
         'warn',
         { argsIgnorePattern: '^_' },
       ],
-      '@typescript-eslint/no-explicit-any': ['warn'],
+      '@typescript-eslint/no-explicit-any': ['off'], // it pmo
       'unused-imports/no-unused-vars': [
         'warn',
         {

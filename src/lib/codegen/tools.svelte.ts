@@ -1,7 +1,7 @@
 import { type LucideProps } from '@lucide/svelte';
 import type { Component } from 'svelte';
 import type { StmtNode } from 'py-ast';
-import { type CodeUnit, type LoadContext } from './codegen.svelte';
+import { type LoadContext } from './codegen.svelte';
 import { Binding } from '$lib/primitives.svelte';
 import type { Model } from '$lib/primitives.svelte';
 import { valuesSchema, type Field, type ValuesOf } from './fields';
@@ -25,9 +25,7 @@ export interface ToolDefinition<Fs extends readonly Field[]> {
 }
 
 // Instance of a tool
-export class Feature<
-  Fs extends readonly Field[] = readonly Field[],
-> implements CodeUnit {
+export class Feature<Fs extends readonly Field[] = readonly Field[]> {
   id: string = crypto.randomUUID().replace(/-/g, '');
   fields: ValuesOf<Fs>;
 
@@ -36,7 +34,7 @@ export class Feature<
   bindings: Binding<any>[] = [new Binding<Model>('model')]; // todos
 
   prevRevs: Record<string, number> = $state({}); // previous revision numbers of dependencies (binding id's)
-  private prevAST?: StmtNode[] = undefined;
+  prevAST?: StmtNode[] = undefined;
 
   dirty = true; // shouldn't need to be state i think
 
@@ -53,7 +51,7 @@ export class Feature<
       console.log('marking dirty due to ast change');
       this.dirty = this.prevAST != ast;
     }
-    this.prevAST = ast;
+    this.prevAST = [...ast];
     return ast;
   }
 

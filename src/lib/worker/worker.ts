@@ -1,11 +1,7 @@
 /// <reference types="emscripten" />
 
 import * as Comlink from 'comlink';
-import {
-  loadPyodide,
-  version as pyodideVersion,
-  type PyodideAPI,
-} from 'pyodide';
+import { loadPyodide, version as pyodideVersion } from 'pyodide';
 
 import bootstrap from './bootstrap.py?raw';
 import exportScript from './export.py?raw';
@@ -13,21 +9,23 @@ import type { PyProxy } from 'pyodide/ffi';
 import type { MeshData } from '$lib/mesh.types';
 import type { PyProxyKey } from '$lib/codegen/python.types';
 import type { ShallowBinding } from '$lib/primitives.svelte';
+import type { Pyodide } from './pyodideModule';
 
-let pyodide: EmscriptenModule & PyodideAPI;
+let pyodide: Pyodide;
 
 // PyProxy registry
 // There is no good way to share PyProxy objects across threads (Comlink needs a proxy which makes everything weird)
 const proxyRegistry = new Map<string, PyProxy>();
 
-let exportModelPy: any = undefined;
+let exportModelPy: ((model: PyProxy, file: string) => void) | undefined =
+  undefined;
 
 async function initPyodide() {
   console.log('loading pyodide...');
   console.time('loaded pyodide in');
   pyodide = (await loadPyodide({
     indexURL: `https://cdn.jsdelivr.net/pyodide/v${pyodideVersion}/full/`,
-  })) as PyodideAPI & EmscriptenModule;
+  })) as Pyodide;
   console.log('loaded');
 
   console.log('checking indexeddb');
@@ -61,7 +59,7 @@ site.getsitepackages()[0]
 
     // Push changes back out to IndexedDB
     await new Promise<void>((resolve, reject) => {
-      pyodide.FS.syncfs(false, (err: any) =>
+      pyodide.FS.syncfs(false, (err: string) =>
         err ? reject(new Error(err)) : resolve(),
       );
     });
@@ -70,7 +68,9 @@ site.getsitepackages()[0]
   }
 
   console.log('loading runtime helpers');
-  exportModelPy = await pyodide.runPythonAsync(exportScript);
+  exportModelPy = (await pyodide.runPythonAsync(
+    exportScript,
+  )) as typeof exportModelPy;
 
   console.timeEnd('loaded pyodide in');
   console.log('done!');

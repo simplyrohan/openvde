@@ -138,7 +138,7 @@ export class Face extends Primitive<ShallowFace> implements IndexedPrimitive {
   constructor(
     public id: string,
     public model: Model,
-    public three: THREE.Mesh,
+    public three: THREE.Mesh<any, any, any>,
     public index: number,
   ) {
     super();

@@ -7,6 +7,8 @@
   import { X } from '@lucide/svelte';
   import { fly } from 'svelte/transition';
   import { backOut } from 'svelte/easing';
+  import type { ShallowFace, ShallowEdge } from '$lib/primitives.svelte';
+  import { Expression } from '$lib/codegen/expressions.svelte';
 
   let disabled = $derived(
     currentFeature.draft?.validateDraftContext() == false,
@@ -32,7 +34,7 @@
         {:else if field.type == 'checkbox'}
           <input
             type="checkbox"
-            bind:checked={currentFeature.draft.fields[field.key]}
+            bind:checked={currentFeature.draft.fields[field.key] as boolean}
           />
         {:else if field.type == 'number'}
           <input
@@ -52,11 +54,19 @@
           </select>
         {:else if field.type == 'faces'}
           <FaceSelectorMenu
-            bind:value={currentFeature.draft.fields[field.key]}
+            bind:value={
+              currentFeature.draft.fields[field.key] as Expression<
+                ShallowFace[]
+              >
+            }
           />
         {:else if field.type == 'edges'}
           <EdgeSelectorMenu
-            bind:value={currentFeature.draft.fields[field.key]}
+            bind:value={
+              currentFeature.draft.fields[field.key] as Expression<
+                ShallowEdge[]
+              >
+            }
           />
         {:else}
           <b>Unsupported field type!</b>

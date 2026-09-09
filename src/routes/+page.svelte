@@ -53,7 +53,10 @@
 
     console.info('exporting model');
 
-    if (studio.callback) studio.callback();
+    if (studio.callback)
+      studio.callback().catch((e) => {
+        throw new Error(e as string);
+      });
   });
 
   // todo: holy jank, consolidate into studio/model. this should be an effect
@@ -92,7 +95,13 @@
 
             faceCount++;
           } else if (child instanceof THREE.LineSegments) {
-            const geometry = new LineSegmentsGeometry().fromLineSegments(child);
+            // typescript tomfoolery, ignore
+            const ls = child as THREE.LineSegments<
+              THREE.BufferGeometry,
+              THREE.Material | THREE.Material[],
+              THREE.Object3DEventMap
+            >;
+            const geometry = new LineSegmentsGeometry().fromLineSegments(ls);
             const line = new LineSegments2(geometry, defaultLines);
 
             let edge = new Edge(child.name, studio.model, line, edgeCount);

@@ -6,7 +6,7 @@ import { boxTool } from './tools/box';
 
 export interface ToolGroup {
   name: string;
-  tools: ToolDefinition<any>[]; // eslint-disable-line @typescript-eslint/no-explicit-any
+  tools: ToolDefinition<any>[];
 }
 
 export const toolGroups: ToolGroup[] = [
