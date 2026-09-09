@@ -1,12 +1,13 @@
 import { parse, unparse, walk } from 'py-ast';
 import type { Module } from 'py-ast';
-import { Feature, type Field } from './tools.svelte';
+import { Feature } from './tools.svelte';
 import { runSnippet } from '$lib/pyodide';
 import { Model, type ShallowModel } from '$lib/primitives.svelte';
 import { extrudeTool } from './tools/extrude';
 import { filletTool } from './tools/fillet';
 import { boxTool } from './tools/box';
 import type { Binding, ShallowBinding } from '../primitives.svelte';
+import type { Field } from './fields';
 
 // CodeUnit is any python code snippet
 // This is for concrete already generated objects (eg. output of feature)

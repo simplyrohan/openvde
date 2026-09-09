@@ -1,6 +1,6 @@
 <script lang="ts">
   import { Expression } from '$lib/codegen/expressions.svelte';
-  import { selectorExpression } from '$lib/codegen/expressions/faceSelector';
+  import { faceSelector } from '$lib/codegen/expressions/faceSelector';
   // todo: onmount if no values then inherit selected, otherwise overwrite selected.
   // todo: errors if invalid binding
   // features and selectors hold shallow faces
@@ -12,7 +12,7 @@
 
   let { value = $bindable() }: { value: Expression<ShallowFace[]> } = $props();
 
-  value = new Expression(selectorExpression, []);
+  value = new Expression(faceSelector, []);
   $effect(() => {
     value.fields = $state.snapshot(
       selected.faces.map((f) => {

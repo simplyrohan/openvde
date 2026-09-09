@@ -1,7 +1,8 @@
 import { Cuboid } from '@lucide/svelte';
-import { defineTool, Feature, numberField } from '../tools.svelte';
+import { defineTool, Feature } from '../tools.svelte';
 import { ast, type Constant } from 'py-ast';
 import { getBindingAST } from '../../primitives.svelte';
+import { numberField } from '../fields';
 
 const boxFields = [
   numberField({ key: 'width', label: 'Width', default: 10 }),

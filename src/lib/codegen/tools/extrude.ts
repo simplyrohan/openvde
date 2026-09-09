@@ -1,14 +1,13 @@
 import { Box } from '@lucide/svelte';
 import {
-  facesField,
-  numberField,
   defineTool,
   Feature,
   type ToolDefinition,
 } from '../tools.svelte';
 import { ast, type Constant } from 'py-ast';
 import { getBindingAST } from '../../primitives.svelte';
-import { selectorExpression } from '../expressions/faceSelector';
+import { faceSelector } from '../expressions/faceSelector';
+import { facesField, numberField } from '../fields';
 
 const extrudeFields = [
   facesField({ key: 'faces', label: 'Faces' }),
@@ -79,7 +78,7 @@ export const extrudeTool: ToolDefinition<typeof extrudeFields> = defineTool({
       throw new Error('invalid');
     }
 
-    const faces = selectorExpression.fromAst(extrudeCall.args[0], ctx);
+    const faces = faceSelector.fromAst(extrudeCall.args[0], ctx);
 
     if (!faces) {
       throw new Error('failed to generate selector for extrude');

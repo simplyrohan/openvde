@@ -1,6 +1,6 @@
 <script lang="ts">
   import { currentFeature } from '$lib/featureMenu.svelte';
-  import { type Field } from '$lib/codegen/tools.svelte';
+  import { type Field } from '$lib/codegen/fields';
   import FaceSelectorMenu from './FaceSelectorMenu.svelte';
   import { studio } from '$lib/codegen/codegen.svelte';
   import EdgeSelectorMenu from './EdgeSelectorMenu.svelte';

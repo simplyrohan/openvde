@@ -1,14 +1,13 @@
 import { SquareRoundCorner } from '@lucide/svelte';
 import {
-  numberField,
   defineTool,
-  edgesField,
   Feature,
   type ToolDefinition,
 } from '../tools.svelte';
 import { ast, type Constant } from 'py-ast';
 import { getBindingAST } from '../../primitives.svelte';
 import { edgeSelectorExpression } from '../expressions/edgeSelector';
+import { edgesField, numberField } from '../fields';
 
 const filletFields = [
   edgesField({ key: 'edges', label: 'Edges' }),

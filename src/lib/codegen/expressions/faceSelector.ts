@@ -3,7 +3,7 @@ import { Expression, type ExpressionDefinition } from '../expressions.svelte';
 import type { ShallowFace } from '../../primitives.svelte';
 import { getBindingAST } from '../../primitives.svelte';
 
-export const selectorExpression: ExpressionDefinition<ShallowFace[]> = {
+export const faceSelector: ExpressionDefinition<ShallowFace[]> = {
   expressionName: 'Selector',
 
   toAst: (values: ShallowFace[]) => {
@@ -29,7 +29,7 @@ export const selectorExpression: ExpressionDefinition<ShallowFace[]> = {
       throw new Error('Faces selector expression must be a list');
     }
 
-    const expr = new Expression(selectorExpression, []);
+    const expr = new Expression(faceSelector, []);
     for (const face of ast.elts) {
       if (face.nodeType != 'Subscript' || face.value.nodeType != 'Call') {
         throw new Error('Faces must be subscripts of models');

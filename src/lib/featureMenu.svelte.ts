@@ -1,8 +1,7 @@
+import { defaultsFor, type Field } from './codegen/fields';
 import {
-  defaultsFor,
   DraftFeature,
   type Feature,
-  type Field,
   type ToolDefinition,
 } from './codegen/tools.svelte';
 

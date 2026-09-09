@@ -80,6 +80,7 @@
                             <Command.Item
                               onSelect={() => {
                                 createDraftContext(tool);
+                                isOpen = false;
                               }}
                             >
                               <Icon strokeWidth={1.2} absoluteStrokeWidth />

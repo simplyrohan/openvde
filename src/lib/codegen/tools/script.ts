@@ -1,9 +1,10 @@
 import { FileCode } from '@lucide/svelte';
-import { defineTool, Feature, scriptField } from '../tools.svelte';
+import { defineTool, Feature } from '../tools.svelte';
 import { parse, unparse, type Module } from 'py-ast';
 import exampleCode from './example.py?raw';
 import { ast } from 'py-ast';
 import { getBindingAST } from '../../primitives.svelte';
+import { scriptField } from '../fields';
 
 const scriptFields = [
   scriptField({ key: 'script', label: 'Script', default: exampleCode }),
