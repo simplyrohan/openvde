@@ -1,23 +1,36 @@
 <script lang="ts">
-  import { currentFeature } from '$lib/featureMenu.svelte';
+  // import { currentFeature } from '$lib/featureMenu.svelte';
   import { type Field } from '$lib/codegen/fields';
   import FaceSelectorMenu from './FaceSelectorMenu.svelte';
-  import { studio } from '$lib/codegen/codegen.svelte';
   import EdgeSelectorMenu from './EdgeSelectorMenu.svelte';
   import { X } from '@lucide/svelte';
   import { fly } from 'svelte/transition';
   import { backOut } from 'svelte/easing';
   import type { ShallowFace, ShallowEdge } from '$lib/primitives.svelte';
   import { Expression } from '$lib/codegen/expressions.svelte';
+  import type { DraftFeature, Feature } from '$lib/codegen/tools.svelte';
+  import type { Studio } from '$lib/codegen/codegen.svelte';
 
-  let disabled = $derived(
-    currentFeature.draft?.validateDraftContext() == false,
-  );
+  let {
+    draft,
+    studio,
+    boundTo,
+    onBeforeClose,
+    onAfterClose,
+  }: {
+    draft: DraftFeature | undefined;
+    studio: Studio;
+    boundTo?: Feature;
+    onBeforeClose?: () => void;
+    onAfterClose?: () => void;
+  } = $props();
+
+  let disabled = $derived(draft?.validateDraftContext() == false);
 </script>
 
 {#snippet parameter(field: Field)}
-  {#if currentFeature.draft}
-    {#if field.showIf ? field.showIf(currentFeature.draft.fields) : true}
+  {#if draft}
+    {#if field.showIf ? field.showIf(draft.fields) : true}
       <label for={field.key}>
         <b
           ><hr />
@@ -34,39 +47,25 @@
         {:else if field.type == 'checkbox'}
           <input
             type="checkbox"
-            bind:checked={currentFeature.draft.fields[field.key] as boolean}
+            bind:checked={draft.fields[field.key] as boolean}
           />
         {:else if field.type == 'number'}
-          <input
-            type="number"
-            bind:value={currentFeature.draft.fields[field.key]}
-          />
+          <input type="number" bind:value={draft.fields[field.key]} />
         {:else if field.type == 'text'}
-          <input
-            type="text"
-            bind:value={currentFeature.draft.fields[field.key]}
-          />
+          <input type="text" bind:value={draft.fields[field.key]} />
         {:else if field.type == 'select'}
-          <select bind:value={currentFeature.draft.fields[field.key]}>
+          <select bind:value={draft.fields[field.key]}>
             {#each field.options as option (option.value)}
               <option value={option.value}>{option.label}</option>
             {/each}
           </select>
         {:else if field.type == 'faces'}
           <FaceSelectorMenu
-            bind:value={
-              currentFeature.draft.fields[field.key] as Expression<
-                ShallowFace[]
-              >
-            }
+            bind:value={draft.fields[field.key] as Expression<ShallowFace[]>}
           />
         {:else if field.type == 'edges'}
           <EdgeSelectorMenu
-            bind:value={
-              currentFeature.draft.fields[field.key] as Expression<
-                ShallowEdge[]
-              >
-            }
+            bind:value={draft.fields[field.key] as Expression<ShallowEdge[]>}
           />
         {:else}
           <b>Unsupported field type!</b>
@@ -76,24 +75,24 @@
   {/if}
 {/snippet}
 
-{#if currentFeature.draft}
+{#if draft}
   <div
     class="feature-menu"
     transition:fly={{ duration: 350, x: -200, opacity: 0, easing: backOut }}
   >
     <span class="title">
-      <span>{currentFeature.draft.tool.toolName} </span>
+      <span>{draft.tool.toolName} </span>
       <button
         class="icon-button"
         onclick={() => {
-          currentFeature.draft = undefined;
+          draft = undefined;
         }}
       >
         <X />
       </button>
     </span>
     <div class="fields">
-      {#each currentFeature.draft.tool.fields as object (object.key)}
+      {#each draft.tool.fields as object (object.key)}
         {@render parameter(object)}
       {/each}
     </div>
@@ -102,32 +101,37 @@
       class="primary"
       {disabled}
       onclick={async () => {
-        let validate = currentFeature.draft!.validateDraftContext();
+        if (!draft) return;
+
+        let validate = draft.validateDraftContext();
 
         if (validate == false) {
           alert('failed!'); // todo: actual error handling
           return;
         }
 
-        if (currentFeature.boundTo) {
+        if (boundTo) {
           console.log('updating bound feature', validate.tool.toolName);
-          currentFeature.boundTo.fields = validate.fields;
+          boundTo.fields = validate.fields;
         } else {
           console.log('pushing feature to timeline');
           studio.timeline.items.push(validate);
         }
-        currentFeature.draft = undefined;
-        currentFeature.boundTo = undefined;
+        // draft = undefined;
+        // currentFeature.boundTo = undefined;
+        if (onBeforeClose) onBeforeClose();
 
         await studio.regenFeatures();
+
+        if (onAfterClose) onAfterClose();
       }}>Create Feature</button
     >
   </div>
 {/if}
 
 <style lang="scss">
-  @use '../styles/abstracts' as *;
-  @use '../styles/widgets' as widgets;
+  @use '../../styles/abstracts' as *;
+  @use '../../styles/widgets' as widgets;
 
   .feature-menu {
     position: absolute;

@@ -8,6 +8,7 @@ import { filletTool } from './tools/fillet';
 import { boxTool } from './tools/box';
 import type { Binding, ShallowBinding } from '../primitives.svelte';
 import type { Field } from './fields';
+import { currentProject } from '$lib/project.svelte';
 
 // when reserializing a studio, this context is used to get existing UI models from variable names
 export interface LoadContext {
@@ -21,6 +22,7 @@ export interface StudioStatus {
 
 // represents a single script-output; fully (un)serializable to/from python
 export class Studio {
+  id: string = crypto.randomUUID().replace(/-/g, '');
   timeline: Timeline = $state({ items: [], index: 0 });
   globals: Binding[] = [];
 
@@ -65,7 +67,11 @@ export class Studio {
     for (const feature of this.timeline.items) {
       await this.regenFeature(feature);
     }
+
+    await currentProject.project!.writeFile(this.filename, this.exportStudio());
   }
+
+  constructor(public filename: string) {}
 
   private async regenFeature<T extends readonly Field[]>(feature: Feature<T>) {
     this.loadingStatus.state = 'regening';
@@ -204,11 +210,12 @@ export class Studio {
    * Overwrites this studio's timeline with the parsed code.
    * @param script
    */
-  fromCode(script: string) {
+  static fromCode(script: string, filename: string): Studio {
     console.log(script);
     const ast = parse(script);
 
-    this.timeline.items = [];
+    const studio = new Studio(filename);
+    studio.timeline.items = [];
 
     console.log('ast', ast);
 
@@ -229,7 +236,7 @@ export class Studio {
               if (!extrude) {
                 throw new Error('failed to generate extrude');
               }
-              this.timeline.items.push(extrude);
+              studio.timeline.items.push(extrude);
             } else {
               throw new Error('unknown function (binop)');
             }
@@ -243,13 +250,13 @@ export class Studio {
             if (!fillet) {
               throw new Error('failed to generate fillet');
             }
-            this.timeline.items.push(fillet);
+            studio.timeline.items.push(fillet);
           } else if (node.value.func.id == 'Box') {
             const box = boxTool.fromAst([node], ctx);
             if (!box) {
               throw new Error('failed to generate box');
             }
-            this.timeline.items.push(box);
+            studio.timeline.items.push(box);
           } else {
             console.warn('unknown function', node.value.func.id);
           }
@@ -258,6 +265,7 @@ export class Studio {
     }
 
     // todo: some sort of sanity check here to make sure parsed ast is the same as generated ast of this Studio
+    return studio;
   }
 }
 
@@ -265,5 +273,3 @@ interface Timeline {
   items: Feature<any>[];
   index: number;
 }
-
-export const studio = new Studio();

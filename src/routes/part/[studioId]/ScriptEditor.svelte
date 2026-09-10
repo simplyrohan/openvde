@@ -4,9 +4,12 @@
   import { HighlightEditable } from 'svelte-highlight';
   import python from 'svelte-highlight/languages/python';
 
-  import { Studio, studio } from '$lib/codegen/codegen.svelte';
+  import { Studio } from '$lib/codegen/codegen.svelte';
 
-  let { scriptData = $bindable() }: { scriptData: string } = $props();
+  let {
+    scriptData = $bindable(),
+    studio,
+  }: { scriptData: string; studio: Studio } = $props();
 
   // let code = $state(exampleCode);
   //
@@ -22,10 +25,9 @@
     oninput={async () => {
       // is creating studios expensive?
       // if so we should make this a more direct update
-      let tempStudio = new Studio();
-
+      let tempStudio;
       try {
-        tempStudio.fromCode(scriptData);
+        tempStudio = Studio.fromCode(scriptData, studio.filename);
       } catch (e) {
         errorState = true;
         console.error(e);
@@ -60,7 +62,7 @@
 </div>
 
 <style lang="scss">
-  @use '../styles/abstracts' as *;
+  @use '../../../styles/abstracts' as *;
 
   .script-editor {
     position: fixed;

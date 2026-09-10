@@ -1,9 +1,19 @@
 <script lang="ts">
-  import { studio } from '$lib/codegen/codegen.svelte';
-  import { createDraftContext } from '$lib/featureMenu.svelte';
+  import type { Studio } from '$lib/codegen/codegen.svelte';
+  import { DraftFeature, Feature } from '$lib/codegen/tools.svelte';
   import { LoaderCircle } from '@lucide/svelte';
   import { flip } from 'svelte/animate';
   import { cubicOut } from 'svelte/easing';
+
+  let {
+    studio,
+    draft = $bindable(),
+    boundTo = $bindable(),
+  }: {
+    studio: Studio;
+    draft: DraftFeature | undefined;
+    boundTo: Feature | undefined;
+  } = $props();
 </script>
 
 <div class="timeline">
@@ -13,8 +23,9 @@
     <button
       class="timeline-item"
       animate:flip={{ duration: 250, easing: cubicOut }}
-      on:click={() => {
-        createDraftContext(feature.tool, feature);
+      onclick={() => {
+        draft = new DraftFeature(feature.tool);
+        boundTo = feature;
       }}
       >{#if feature.state == 'regening'}<LoaderCircle />{:else}<Icon />{/if}
       {feature.tool.toolName}</button
@@ -23,7 +34,7 @@
 </div>
 
 <style lang="scss">
-  @use '../styles/abstracts' as *;
+  @use '../../../styles/abstracts' as *;
 
   .timeline {
     position: absolute;

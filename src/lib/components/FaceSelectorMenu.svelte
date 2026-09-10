@@ -7,7 +7,7 @@
   // we will map them to the current full faces on mount (based on index)
   // we'll need to implement a "context" to make sure to get the model at the current timeline position
   import { type ShallowFace } from '$lib/primitives.svelte';
-  import { selected } from './selected.svelte';
+  import { selected } from '../selected.svelte';
   import { Trash } from '@lucide/svelte';
 
   let { value = $bindable() }: { value: Expression<ShallowFace[]> } = $props();
@@ -42,7 +42,7 @@
 </div>
 
 <style lang="scss">
-  @use '../styles/abstracts' as *;
+  @use '../../styles/abstracts' as *;
 
   .face-selector {
     display: flex;

@@ -1,18 +1,22 @@
 <script lang="ts">
   import ToolOption from './ToolOption.svelte';
-  import type { ToolGroup } from '../lib/codegen/tools';
+  import type { ToolGroup } from '$lib/codegen/tools';
+  import type { DraftFeature } from '$lib/codegen/tools.svelte';
 
-  let { toolGroups }: { toolGroups: ToolGroup[] } = $props();
+  let {
+    toolGroups,
+    draft = $bindable(),
+  }: { toolGroups: ToolGroup[]; draft: DraftFeature | undefined } = $props();
 </script>
 
 <div class="featurebar">
   {#each toolGroups as toolGroup (toolGroup.name)}
-    <ToolOption {toolGroup} />
+    <ToolOption {toolGroup} bind:draft />
   {/each}
 </div>
 
 <style lang="scss">
-  @use '../styles/abstracts' as *;
+  @use '../../../styles/abstracts' as *;
   .featurebar {
     position: fixed;
     left: 50%;

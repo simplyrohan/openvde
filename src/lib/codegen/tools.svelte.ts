@@ -4,7 +4,7 @@ import type { StmtNode } from 'py-ast';
 import { type LoadContext } from './codegen.svelte';
 import { Binding } from '$lib/primitives.svelte';
 import type { Model } from '$lib/primitives.svelte';
-import { valuesSchema, type Field, type ValuesOf } from './fields';
+import { defaultsFor, valuesSchema, type Field, type ValuesOf } from './fields';
 
 // Implementations for tools
 export interface ToolDefinition<Fs extends readonly Field[]> {
@@ -67,11 +67,8 @@ export class DraftFeature<Fs extends readonly Field[] = readonly Field[]> {
   // tool: ToolDefinition<Fs>;
   fields: Partial<ValuesOf<Fs>>;
 
-  constructor(
-    public tool: ToolDefinition<Fs>,
-    fields: Partial<ValuesOf<Fs>>,
-  ) {
-    this.fields = $state(fields);
+  constructor(public tool: ToolDefinition<Fs>) {
+    this.fields = $state(defaultsFor(tool.fields));
   }
 
   // Safe way to turn partial into full field set

@@ -1,6 +1,6 @@
 <script lang="ts">
   import { T } from '@threlte/core';
-  import { selected } from './selected.svelte';
+  import { selected } from '$lib/selected.svelte';
   import type { Edge, Face } from '$lib/primitives.svelte';
   import { materials } from '$lib/config.svelte';
   import { type IntersectionEvent } from '@threlte/extras';

@@ -5,7 +5,7 @@
   // todo: errors if invalid binding
   import { type ShallowEdge } from '$lib/primitives.svelte';
   import { onMount } from 'svelte';
-  import { selected } from './selected.svelte';
+  import { selected } from '../selected.svelte';
   import { Trash } from '@lucide/svelte';
 
   let { value = $bindable() }: { value: Expression<ShallowEdge[]> } = $props();
@@ -40,7 +40,7 @@
 </div>
 
 <style lang="scss">
-  @use '../styles/abstracts' as *;
+  @use '../../styles/abstracts' as *;
 
   .edge-selector {
     display: flex;

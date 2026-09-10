@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { createDraftContext } from '$lib/featureMenu.svelte';
   import { type ToolGroup } from '$lib/codegen/tools';
   // import type { ToolDefinition } from "$lib/codegen/tools.svelte";
   import { ChevronUp } from '@lucide/svelte';
@@ -7,8 +6,12 @@
   import { backOut } from 'svelte/easing';
   import { fly } from 'svelte/transition';
   import { Tooltip } from 'bits-ui';
+  import { DraftFeature } from '$lib/codegen/tools.svelte';
 
-  let { toolGroup }: { toolGroup: ToolGroup } = $props();
+  let {
+    toolGroup,
+    draft = $bindable(),
+  }: { toolGroup: ToolGroup; draft: DraftFeature | undefined } = $props();
 
   let DefaultIcon = $derived(toolGroup.tools[0].icon); // svelte needs a better way to have dynamic components or I'm being stupid, idk
 
@@ -21,13 +24,15 @@
   <Tooltip.Provider>
     <Tooltip.Root delayDuration={200}>
       <Tooltip.Trigger data-feature>
-          <DefaultIcon
-            onclick={() => {
-              createDraftContext(toolGroup.tools[0]);
-            }}
-            strokeWidth={1.2}
-            absoluteStrokeWidth
-          />
+        <DefaultIcon
+          onclick={() => {
+            console.log(draft);
+            draft = new DraftFeature(toolGroup.tools[0]);
+            console.log(draft);
+          }}
+          strokeWidth={1.2}
+          absoluteStrokeWidth
+        />
       </Tooltip.Trigger>
       <Tooltip.Content sideOffset={24}>
         <span>{toolGroup.tools[0].toolName}</span>
@@ -77,7 +82,7 @@
                             {let Icon = tool.icon}
                             <Command.Item
                               onSelect={() => {
-                                createDraftContext(tool);
+                                draft = new DraftFeature(tool);
                                 isOpen = false;
                               }}
                             >
@@ -109,25 +114,25 @@
 />
 
 <style lang="scss">
-  @use '../styles/abstracts' as *;
+  @use '../../../styles/abstracts' as *;
 
   :global {
-  .featurebar-option {
-    display: flex;
-    flex-direction: row;
-    gap: 0;
-    padding: 0;
+    .featurebar-option {
+      display: flex;
+      flex-direction: row;
+      gap: 0;
+      padding: 0;
 
-    [data-feature] {
-      padding: 0.5rem;
-      border-radius: $radius-md;
+      [data-feature] {
+        padding: 0.5rem;
+        border-radius: $radius-md;
 
-      font-size: 2rem;
+        font-size: 2rem;
 
-      &:hover {
-        background-color: rgba($bg-3, 0.6);
+        &:hover {
+          background-color: rgba($bg-3, 0.6);
+        }
       }
     }
-  }
   }
 </style>

@@ -1,7 +1,9 @@
-<script>
-  import { studio } from '$lib/codegen/codegen.svelte';
+<script lang="ts">
+  import type { Studio } from '$lib/codegen/codegen.svelte';
   import { backOut } from 'svelte/easing';
   import { fly } from 'svelte/transition';
+
+  let { studio }: { studio: Studio } = $props();
 </script>
 
 {#if studio.loadingStatus.state == 'regening'}
@@ -17,7 +19,7 @@
 {/if}
 
 <style lang="scss">
-  @use '../styles/abstracts' as *;
+  @use '../../../styles/abstracts' as *;
 
   .loading-spinner {
     position: absolute;
