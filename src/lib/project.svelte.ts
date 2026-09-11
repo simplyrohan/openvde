@@ -1,7 +1,7 @@
 import { Studio } from './codegen/codegen.svelte';
 
 export class Project {
-  studios: Studio[] = [];
+  studios: Studio[] = $state([]);
 
   dirHandle?: FileSystemDirectoryHandle;
 

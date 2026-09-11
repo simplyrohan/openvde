@@ -2,7 +2,9 @@
   import { goto } from '$app/navigation';
   import { resolve } from '$app/paths';
   import { page } from '$app/state';
+  import { Studio } from '$lib/codegen/codegen.svelte';
   import { currentProject } from '$lib/project.svelte';
+  import { Plus } from '@lucide/svelte';
 
   let activeIndex = $derived(
     currentProject.project?.studios.findIndex(
@@ -12,16 +14,40 @@
 </script>
 
 <div class="tabs" style="--active: {activeIndex};">
-  {#each currentProject.project?.studios as studio (studio.id)}
-    <button
-      class="tab"
-      class:active={studio.id === page.params.studioId}
-      onclick={async () => {
-        await goto(resolve(`/part/${studio.id}`));
-      }}
-      >{studio.projectName}
-    </button>
-  {/each}
+  <span class="tab-container">
+    {#each currentProject.project?.studios as studio (studio.id)}
+      <button
+        class="tab"
+        class:active={studio.id === page.params.studioId}
+        onclick={async () => {
+          await goto(resolve(`/part/${studio.id}`));
+        }}
+        >{studio.projectName}
+      </button>
+    {/each}
+  </span>
+
+  <span class="vr"></span>
+  <button
+    class="icon-button"
+    onclick={async () => {
+      let name = prompt('Enter file name:');
+      if (!name) return;
+      let handle = await currentProject.project?.dirHandle?.getFileHandle(
+        `${name}.py`,
+        { create: true },
+      );
+
+      if (!handle) {
+        console.warn('no handle');
+        return;
+      }
+
+      currentProject.project?.studios.push(Studio.fromCode('', handle));
+    }}
+  >
+    <Plus />
+  </button>
 </div>
 
 <style lang="scss">
@@ -32,10 +58,6 @@
 
   .tabs {
     @include widgets.overlay();
-
-    display: flex;
-    gap: 0.5rem;
-
     padding: 0.25rem;
 
     top: 2rem;
@@ -44,6 +66,17 @@
     border-radius: $radius-lg;
 
     font-weight: 400;
+  }
+  .tabs,
+  .tab-container {
+    display: flex;
+    flex-direction: row;
+    gap: 0.25rem;
+    align-items: center;
+  }
+
+  .tab-container {
+    padding: 0;
 
     &:before {
       content: '';
@@ -63,7 +96,7 @@
       bottom: 50%;
       transition-duration: 0.3s;
       transition-timing-function: $bounce-transition;
-      transform: translateX(calc(var(--active) * ($button-size + 0.5rem)))
+      transform: translateX(calc(var(--active) * ($button-size + 0.25rem)))
         translateY(-50%);
     }
   }

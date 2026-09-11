@@ -1,40 +1,43 @@
 <script lang="ts">
-  import { initPyodide } from '$lib/pyodide';
   import { onMount } from 'svelte';
+  import { goto } from '$app/navigation';
+  import { page } from '$app/state';
+  import { resolve } from '$app/paths';
+
+  import { initPyodide } from '$lib/pyodide';
 
   import * as THREE from 'three';
-  import ToolBar from './ToolBar.svelte';
-  import ScriptEditor from './ScriptEditor.svelte';
   import {
     GLTFLoader,
     type GLTF,
   } from 'three/examples/jsm/loaders/GLTFLoader.js';
-  import { type ToolGroup } from '$lib/codegen/tools';
-  import Viewer2 from '$lib/Viewer2.svelte';
-  import Scene from './Scene.svelte';
-  import FeatureMenu from '$lib/components/FeatureMenu.svelte';
-  import { toolGroups } from '$lib/codegen/tools';
-  import ModelViewer from './ModelViewer.svelte';
-  import { exportModel } from '$lib/exec-bd';
-  import { defaultLines, defaultMesh } from '$lib/config.svelte';
-  import { Edge, Face } from '$lib/primitives.svelte';
-  import { Studio } from '$lib/codegen/codegen.svelte';
-  import { selected } from '$lib/selected.svelte';
-  import Timeline from './Timeline.svelte';
-
-  import LoadingSpinner from './LoadingSpinner.svelte';
   import {
     LineSegments2,
     LineSegmentsGeometry,
   } from 'three/examples/jsm/Addons.js';
 
-  import { LoaderCircle } from '@lucide/svelte';
-  import { currentProject } from '$lib/project.svelte';
-  import type { DraftFeature, Feature } from '$lib/codegen/tools.svelte';
+  import { type ToolGroup } from '$lib/codegen/tools';
+  import { toolGroups } from '$lib/codegen/tools';
+
+  import Viewer2 from '$lib/Viewer2.svelte';
+  import Scene from './Scene.svelte';
+  import FeatureMenu from '$lib/components/FeatureMenu.svelte';
+  import ModelViewer from './ModelViewer.svelte';
+  import ToolBar from './ToolBar.svelte';
+  import ScriptEditor from './ScriptEditor.svelte';
+  import Timeline from './Timeline.svelte';
   import Tabs from '../../Tabs.svelte';
-  import { goto } from '$app/navigation';
-  import { page } from '$app/state';
-  import { resolve } from '$app/paths';
+  import LoadingSpinner from './LoadingSpinner.svelte';
+
+  import { exportModel } from '$lib/exec-bd';
+  import { defaultLines, defaultMesh } from '$lib/config.svelte';
+  import { Edge, Face } from '$lib/primitives.svelte';
+  import { Studio } from '$lib/codegen/codegen.svelte';
+  import { selected } from '$lib/selected.svelte';
+  import type { DraftFeature, Feature } from '$lib/codegen/tools.svelte';
+  import { currentProject } from '$lib/project.svelte';
+
+  import { LoaderCircle } from '@lucide/svelte';
 
   let currentStudio: Studio | undefined = $derived.by(() => {
     let studio = currentProject.project?.studios.find(
@@ -120,9 +123,17 @@
 
   let draftFeature: { draft?: DraftFeature; boundTo?: Feature } = $state({});
 
-  $effect(() => {
-    console.log(draftFeature);
-  });
+  // lazy load studio on tab switch
+  // $effect(() => {
+  //   if (!currentStudio) return;
+
+  //   if (!currentStudio.model.binding) {
+  //     currentStudio.regenFeatures().catch((e) => {
+  //       throw new Error(e as string);
+  //     });
+  //   }
+  // });
+
   let ready = $state(false);
   onMount(async () => {
     let pyodideInit = initPyodide();

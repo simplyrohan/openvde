@@ -178,4 +178,11 @@
       font-size: 0.8rem;
     }
   }
+
+  .vr {
+    display: inline-block;
+    width: 1px;
+    height: 1.25em;
+    background-color: $hairline;
+  }
 }
