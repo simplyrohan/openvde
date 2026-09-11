@@ -17,17 +17,16 @@
 
 <style lang="scss">
   @use '../../../styles/abstracts' as *;
+  @use '../../../styles/widgets' as widgets;
+
   .featurebar {
-    position: fixed;
+    @include widgets.overlay();
+
     left: 50%;
     transform: translateX(-50%);
     bottom: 2rem;
     padding: 0.5rem;
 
-    background-color: rgba($bg-2, 0.6);
-    backdrop-filter: blur(2rem);
-
-    border: $hairline 0.75px solid;
     border-radius: $radius-xl;
 
     display: flex;

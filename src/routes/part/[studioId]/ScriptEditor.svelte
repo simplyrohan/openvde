@@ -27,7 +27,7 @@
       // if so we should make this a more direct update
       let tempStudio;
       try {
-        tempStudio = Studio.fromCode(scriptData, studio.filename);
+        tempStudio = Studio.fromCode(scriptData, studio.fileHandle);
       } catch (e) {
         errorState = true;
         console.error(e);
@@ -52,29 +52,20 @@
       scriptData = code;
     }}>Evaluate</button
   > -->
-
-  <button
-    class="primary"
-    onclick={() => {
-      console.log(studio.exportStudio());
-    }}>Export</button
-  >
 </div>
 
 <style lang="scss">
   @use '../../../styles/abstracts' as *;
+  @use '../../../styles/widgets' as widgets;
 
   .script-editor {
-    position: fixed;
+    @include widgets.overlay();
+
     top: 50%;
     transform: translateY(-50%);
     right: 2rem;
     padding: 0.5rem;
 
-    background-color: rgba($bg-2, 0.6);
-    backdrop-filter: blur(2rem);
-
-    border: $hairline 0.75px solid;
     border-radius: $radius-xl;
 
     height: calc(100vh - 4rem);

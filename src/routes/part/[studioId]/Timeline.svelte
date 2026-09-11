@@ -35,9 +35,11 @@
 
 <style lang="scss">
   @use '../../../styles/abstracts' as *;
+  @use '../../../styles/widgets' as widgets;
 
   .timeline {
-    position: absolute;
+    @include widgets.overlay();
+
     left: 2rem;
     bottom: 2rem;
 
@@ -47,10 +49,6 @@
 
     padding: 1rem;
 
-    background-color: rgba($bg-2, 0.6);
-    backdrop-filter: blur(2rem);
-
-    border: $hairline 0.75px solid;
     border-radius: $radius-xl;
 
     .timeline-item {

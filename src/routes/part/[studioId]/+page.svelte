@@ -27,20 +27,24 @@
     LineSegments2,
     LineSegmentsGeometry,
   } from 'three/examples/jsm/Addons.js';
-  import type { PageProps } from './$types';
-
-  let { params }: PageProps = $props();
 
   import { LoaderCircle } from '@lucide/svelte';
   import { currentProject } from '$lib/project.svelte';
   import type { DraftFeature, Feature } from '$lib/codegen/tools.svelte';
+  import Tabs from '../../Tabs.svelte';
+  import { goto } from '$app/navigation';
+  import { page } from '$app/state';
+  import { resolve } from '$app/paths';
 
   let currentStudio: Studio | undefined = $derived.by(() => {
     let studio = currentProject.project?.studios.find(
-      (s) => s.id === params.studioId,
+      (s) => s.id === page.params.studioId,
     );
 
-    if (!studio) return undefined;
+    if (!studio) {
+      goto(resolve('/')).catch(() => {});
+      return undefined;
+    }
 
     // todo: holy jank, consolidate into studio/model. this should be an effect
     studio.callback = async () => {
@@ -161,7 +165,6 @@
   let toolbars: ToolGroup[][] = [toolGroups];
 </script>
 
-<!-- <Viewer {scene} /> -->
 {#if !currentStudio}
   <b>Couldn't find studio with that ID</b>
 {:else}
@@ -194,6 +197,8 @@
   />
 
   <LoadingSpinner studio={currentStudio} />
+
+  <Tabs />
 
   <div class="loading-banner" class:ready>
     <LoaderCircle /> <span>Loading OpenVDE...</span>

@@ -1,0 +1,83 @@
+<script lang="ts">
+  import { goto } from '$app/navigation';
+  import { resolve } from '$app/paths';
+  import { page } from '$app/state';
+  import { currentProject } from '$lib/project.svelte';
+
+  let activeIndex = $derived(
+    currentProject.project?.studios.findIndex(
+      (studio) => studio.id == page.params.studioId,
+    ),
+  );
+</script>
+
+<div class="tabs" style="--active: {activeIndex};">
+  {#each currentProject.project?.studios as studio (studio.id)}
+    <button
+      class="tab"
+      class:active={studio.id === page.params.studioId}
+      onclick={async () => {
+        await goto(resolve(`/part/${studio.id}`));
+      }}
+      >{studio.projectName}
+    </button>
+  {/each}
+</div>
+
+<style lang="scss">
+  @use '../styles/abstracts' as *;
+  @use '../styles/widgets' as widgets;
+
+  $button-size: 5rem;
+
+  .tabs {
+    @include widgets.overlay();
+
+    display: flex;
+    gap: 0.5rem;
+
+    padding: 0.25rem;
+
+    top: 2rem;
+    left: 2rem;
+
+    border-radius: $radius-lg;
+
+    font-weight: 400;
+
+    &:before {
+      content: '';
+
+      z-index: -1;
+
+      background-color: $blue-soft;
+
+      height: calc(100% - 0.5rem);
+      width: $button-size;
+
+      @include widgets.hairline-border();
+      border-radius: 0.75rem;
+
+      position: absolute;
+      top: 50%;
+      bottom: 50%;
+      transition-duration: 0.3s;
+      transition-timing-function: $bounce-transition;
+      transform: translateX(calc(var(--active) * ($button-size + 0.5rem)))
+        translateY(-50%);
+    }
+  }
+
+  .tab {
+    padding: 0.75rem;
+    border-radius: $radius-md;
+
+    padding: 0.5rem;
+
+    width: $button-size;
+
+    // &.active {
+    //   font-weight: 500;
+    // }
+  }
+</style>

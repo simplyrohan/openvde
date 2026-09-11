@@ -8,7 +8,6 @@ import { filletTool } from './tools/fillet';
 import { boxTool } from './tools/box';
 import type { Binding, ShallowBinding } from '../primitives.svelte';
 import type { Field } from './fields';
-import { currentProject } from '$lib/project.svelte';
 
 // when reserializing a studio, this context is used to get existing UI models from variable names
 export interface LoadContext {
@@ -52,6 +51,14 @@ export class Studio {
     state: 'idle',
   });
 
+  fileHandle: FileSystemFileHandle;
+  projectName: string;
+
+  constructor(file: FileSystemFileHandle) {
+    this.fileHandle = $state(file);
+    this.projectName = $derived(this.fileHandle.name.replace(/\.py$/, ''));
+  }
+
   exportStudio(): string {
     let script = `import build123d`;
     for (const feature of this.timeline.items) {
@@ -68,10 +75,10 @@ export class Studio {
       await this.regenFeature(feature);
     }
 
-    await currentProject.project!.writeFile(this.filename, this.exportStudio());
+    const writable = await this.fileHandle.createWritable();
+    await writable.write(this.exportStudio());
+    await writable.close();
   }
-
-  constructor(public filename: string) {}
 
   private async regenFeature<T extends readonly Field[]>(feature: Feature<T>) {
     this.loadingStatus.state = 'regening';
@@ -210,11 +217,13 @@ export class Studio {
    * Overwrites this studio's timeline with the parsed code.
    * @param script
    */
-  static fromCode(script: string, filename: string): Studio {
+  static fromCode(script: string, file: FileSystemFileHandle): Studio {
+    // let ; // maybe this should be more robust
+
     console.log(script);
     const ast = parse(script);
 
-    const studio = new Studio(filename);
+    const studio = new Studio(file);
     studio.timeline.items = [];
 
     console.log('ast', ast);

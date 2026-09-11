@@ -21,9 +21,23 @@
   }
 }
 
+@mixin hairline-border() {
+  border: $hairline 0.75px solid;
+}
+
+@mixin overlay() {
+  position: fixed;
+
+  background-color: rgba($bg-2, 0.2);
+  backdrop-filter: blur(2rem);
+
+  @include hairline-border();
+  border-radius: $radius-xl;
+}
+
 @mixin input-like() {
   padding: $spacing * 3;
-  border: 0.75px solid $hairline;
+  @include hairline-border();
 
   border-radius: $radius-lg;
 
@@ -42,7 +56,7 @@
   button.primary {
     // background-color: $red;
     padding: 0.75rem;
-    border: 0.75px solid $hairline;
+    @include hairline-border();
     // background-color: $blue-soft;
     border-radius: $radius-lg;
 
@@ -78,7 +92,7 @@
   [data-command-content] {
     background-color: rgba($bg-2, 0.9);
 
-    border: $hairline 0.75px solid;
+    @include hairline-border();
     border-radius: $radius-xl;
     padding: 0.75rem;
     min-width: 10rem;
@@ -157,7 +171,7 @@
       background-color: rgba($bg-3, 0.4);
 
       padding: 0.5rem;
-      border: 0.75px solid $hairline;
+      @include hairline-border();
       border-radius: $radius-full;
 
       font-weight: 500;

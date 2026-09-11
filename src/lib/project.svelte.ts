@@ -14,7 +14,7 @@ export class Project {
 
         if (name.endsWith('.py')) {
           project.studios.push(
-            Studio.fromCode(await (await handle.getFile()).text(), name),
+            Studio.fromCode(await (await handle.getFile()).text(), handle),
           );
         }
         // }
@@ -23,19 +23,6 @@ export class Project {
       }
     }
     return project;
-  }
-
-  async writeFile(filename: string, content: string) {
-    if (!this.dirHandle) {
-      throw new Error('No directory handle');
-    }
-
-    const fileHandle = await this.dirHandle.getFileHandle(filename);
-
-    const writable = await fileHandle.createWritable();
-
-    await writable.write(content);
-    await writable.close();
   }
 }
 

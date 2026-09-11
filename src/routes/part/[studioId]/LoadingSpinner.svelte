@@ -20,9 +20,11 @@
 
 <style lang="scss">
   @use '../../../styles/abstracts' as *;
+  @use '../../../styles/widgets' as widgets;
 
   .loading-spinner {
-    position: absolute;
+    @include widgets.overlay();
+
     left: 50%;
     transform: translateX(-50%);
 
@@ -34,10 +36,6 @@
 
     padding: 1rem;
 
-    background-color: rgba($bg-2, 0.6);
-    backdrop-filter: blur(2rem);
-
-    border: $hairline 0.75px solid;
     border-radius: $radius-xl;
   }
 </style>

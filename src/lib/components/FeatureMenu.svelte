@@ -134,9 +134,10 @@
   @use '../../styles/widgets' as widgets;
 
   .feature-menu {
-    position: absolute;
+    @include widgets.overlay();
+
     left: 2rem;
-    top: 2rem;
+    top: 6rem;
 
     display: flex;
     flex-direction: column;
@@ -144,10 +145,6 @@
 
     padding: 1rem;
 
-    background-color: rgba($bg-2, 0.6);
-    backdrop-filter: blur(2rem);
-
-    border: $hairline 0.75px solid;
     border-radius: $radius-xl;
   }
 
