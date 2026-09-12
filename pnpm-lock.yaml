@@ -5,7 +5,7 @@ settings:
   excludeLinksFromLockfile: false
 
 patchedDependencies:
-  py-ast: 0b0ed82e84ff32174524ec9a2cd3e23cc58af6042e5828f7518bfb226b017c88
+  py-ast: b72b15e615f27c3cfe0a5d8b19d6c7014a5ffae282827373019b12d34cab9b99
 
 importers:
   .:
@@ -54,7 +54,7 @@ importers:
         version: 4.4.2
       py-ast:
         specifier: ^1.16.0
-        version: 1.16.0(patch_hash=0b0ed82e84ff32174524ec9a2cd3e23cc58af6042e5828f7518bfb226b017c88)
+        version: 1.16.0(patch_hash=b72b15e615f27c3cfe0a5d8b19d6c7014a5ffae282827373019b12d34cab9b99)
       pyodide:
         specifier: ^314.0.6
         version: 314.0.6
@@ -4614,7 +4614,7 @@ snapshots:
 
   punycode@2.3.1: {}
 
-  py-ast@1.16.0(patch_hash=0b0ed82e84ff32174524ec9a2cd3e23cc58af6042e5828f7518bfb226b017c88):
+  py-ast@1.16.0(patch_hash=b72b15e615f27c3cfe0a5d8b19d6c7014a5ffae282827373019b12d34cab9b99):
     {}
 
   pyodide@314.0.6:

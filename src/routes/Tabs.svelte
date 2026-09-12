@@ -20,7 +20,7 @@
         class="tab"
         class:active={studio.id === page.params.studioId}
         onclick={async () => {
-          await goto(resolve(`/part/${studio.id}`));
+          await goto(resolve(`/part/${studio.id}`, {}));
         }}
         >{studio.projectName}
       </button>

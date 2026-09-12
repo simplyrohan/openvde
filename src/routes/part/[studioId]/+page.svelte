@@ -45,81 +45,93 @@
     );
 
     if (!studio) {
-      goto(resolve('/')).catch(() => {});
+      goto(resolve('/', {})).catch(() => {});
       return undefined;
     }
 
     // todo: holy jank, consolidate into studio/model. this should be an effect
-    studio.callback = async () => {
-      if (!studio.model.binding || !studio.model.binding.proxyKey) {
-        throw new Error(
-          'Studio model needs to be generated before export callback is called',
-        );
-      }
-      let data = await exportModel(studio.model.binding.proxyKey);
-      // .then((data) => {
-      console.log('exported model');
-      // model.three = data;
-
-      console.info('parsing model');
-
-      console.time('parsed model in');
-      loader.parse(
-        data,
-        '',
-        (gltf: GLTF) => {
-          studio.model.threeChildren = []; // todo: destroy them somehow?
-
-          let faceCount = 0;
-          let edgeCount = 0;
-          for (let child of gltf.scene.children) {
-            if (child instanceof THREE.Mesh) {
-              let face = new Face(child.name, studio.model, child, faceCount);
-
-              child.userData.face = face;
-              (child.geometry as THREE.BufferGeometry).computeVertexNormals();
-              child.material = defaultMesh;
-              child.renderOrder = 0;
-
-              studio.model.threeChildren.push(face);
-
-              faceCount++;
-            } else if (child instanceof THREE.LineSegments) {
-              // typescript tomfoolery, ignore
-              const ls = child as THREE.LineSegments<
-                THREE.BufferGeometry,
-                THREE.Material | THREE.Material[],
-                THREE.Object3DEventMap
-              >;
-              const geometry = new LineSegmentsGeometry().fromLineSegments(ls);
-              const line = new LineSegments2(geometry, defaultLines);
-
-              let edge = new Edge(child.name, studio.model, line, edgeCount);
-              line.userData.edge = edge;
-              line.renderOrder = 2;
-              studio.model.threeChildren.push(edge);
-
-              edgeCount++;
-            } else {
-              console.warn('unknown/uncaught three.js object type', child);
-            }
-          }
-
-          // studio.model.three = gltf.scene;
-          // scene.add(model.three)
-          console.log('Model loaded successfully!');
-        },
-        (error: ErrorEvent) => {
-          console.error('error occurred while parsing:', error);
-        },
-      );
-      console.timeEnd('parsed model in');
-      // })
-      // .catch(() => {});
-    };
+    studio.callback = loadTHREEModel;
 
     return studio;
   });
+
+  async function loadTHREEModel() {
+    if (!currentStudio) return; // maybe throw error idk
+
+    if (!currentStudio.model.binding || !currentStudio.model.binding.proxyKey) {
+      throw new Error(
+        'Studio model needs to be generated before export callback is called',
+      );
+    }
+    let data = await exportModel(currentStudio.model.binding.proxyKey);
+    // .then((data) => {
+    console.log('exported model');
+    // model.three = data;
+
+    console.info('parsing model');
+
+    console.time('parsed model in');
+    loader.parse(
+      data,
+      '',
+      (gltf: GLTF) => {
+        currentStudio.model.threeChildren = []; // todo: destroy them somehow?
+
+        let faceCount = 0;
+        let edgeCount = 0;
+        for (let child of gltf.scene.children) {
+          if (child instanceof THREE.Mesh) {
+            let face = new Face(
+              child.name,
+              currentStudio.model,
+              child,
+              faceCount,
+            );
+
+            child.userData.face = face;
+            (child.geometry as THREE.BufferGeometry).computeVertexNormals();
+            child.material = defaultMesh;
+            child.renderOrder = 0;
+
+            currentStudio.model.threeChildren.push(face);
+
+            faceCount++;
+          } else if (child instanceof THREE.LineSegments) {
+            // typescript tomfoolery, ignore
+            const ls = child as THREE.LineSegments<
+              THREE.BufferGeometry,
+              THREE.Material | THREE.Material[],
+              THREE.Object3DEventMap
+            >;
+            const geometry = new LineSegmentsGeometry().fromLineSegments(ls);
+            const line = new LineSegments2(geometry, defaultLines);
+
+            let edge = new Edge(
+              child.name,
+              currentStudio.model,
+              line,
+              edgeCount,
+            );
+            line.userData.edge = edge;
+            line.renderOrder = 2;
+            currentStudio.model.threeChildren.push(edge);
+
+            edgeCount++;
+          } else {
+            console.warn('unknown/uncaught three.js object type', child);
+          }
+        }
+
+        // studio.model.three = gltf.scene;
+        // scene.add(model.three)
+        console.log('Model loaded successfully!');
+      },
+      (error: ErrorEvent) => {
+        console.error('error occurred while parsing:', error);
+      },
+    );
+    console.timeEnd('parsed model in');
+  }
 
   let draftFeature: { draft?: DraftFeature; boundTo?: Feature } = $state({});
 

@@ -1,8 +1,8 @@
 diff --git a/dist/index.cjs b/dist/index.cjs
-index f8ec81faff20fc5862f628ffa4c0a52fe4226e1b..2fe2ecb30944f6c2fcc4863a6c0bb8667b12e115 100644
+index f8ec81faff20fc5862f628ffa4c0a52fe4226e1b..cc67842ed3b832901ac4a0adf1946c874f4522b7 100644
 --- a/dist/index.cjs
 +++ b/dist/index.cjs
-@@ -8158,6 +8158,18 @@ const ast = {
+@@ -8158,6 +8158,30 @@ const ast = {
        lineno: 1,
        col_offset: 0
      };
@@ -15,6 +15,18 @@ index f8ec81faff20fc5862f628ffa4c0a52fe4226e1b..2fe2ecb30944f6c2fcc4863a6c0bb866
 +      nodeType: "Subscript",
 +      value,
 +      slice,
++      lineno: 1,
++      col_offset: 0
++    };
++  },
++  /**
++   * Create a UnaryOp expression
++   */
++  UnaryOp(op, operand) {
++    return {
++      nodeType: "UnaryOp",
++      op,
++      operand,
 +      lineno: 1,
 +      col_offset: 0
 +    };
@@ -22,46 +34,34 @@ index f8ec81faff20fc5862f628ffa4c0a52fe4226e1b..2fe2ecb30944f6c2fcc4863a6c0bb866
  };
  
 diff --git a/dist/index.d.ts b/dist/index.d.ts
-index 82befec36511a71a077ee003e4351cdff7a1fead..0aed2c7f7d56ad776495a3b62ce0d1b5c000f64a 100644
+index 82befec36511a71a077ee003e4351cdff7a1fead..3114dd0baf5a9103d7c33847ba54d4d4d094dee3 100644
 --- a/dist/index.d.ts
 +++ b/dist/index.d.ts
-@@ -887,13 +887,13 @@ interface Attribute extends Located {
- interface Subscript extends Located {
-     nodeType: "Subscript";
-     value: ExprNode;
--    slice: ExprNode;
-+    slice: ExprNode;    
-     ctx: ExprContextNode;
- }
- /** A starred expression used in an assignment target or call, e.g. `*rest`. */
- interface Starred extends Located {
-     nodeType: "Starred";
--    value: ExprNode;
-+    value: ExprNode;    
-     ctx: ExprContextNode;
- }
- /** An identifier reference, e.g. `x`. */
-@@ -1545,6 +1545,15 @@ interface ASTFactory {
+@@ -1545,6 +1545,19 @@ interface ASTFactory {
      Nonlocal(names: string[]): Extract<StmtNode, {
          nodeType: "Nonlocal";
      }>;
 +    /**
 +     * Build a `Subscript` expression node.
-+     * @param value The target node to subscript 
++     * @param value The target node to subscript
 +     * @param slice Expression for subscript value
 +     * @returns A new `Subscript` node
 +     */
 +    Subscript(value: ExprNode, slice: ExprNode): Extract<StmtNode, {
 +        nodeType: "Subscript";
 +    }>;
++
++    UnaryOp(op: OperatorNode, operand: ExprNode): Extract<ExprNode, {
++        nodeType: "UnaryOp";
++    }>;
  }
  /**
   * Factory object exposing one builder method per supported AST node type,
 diff --git a/dist/index.esm.js b/dist/index.esm.js
-index 34fcf97000d143e86fa7d6c381173d981f38fe2b..66c8de38988ef59d52e57f30936c32cf98b794dd 100644
+index 34fcf97000d143e86fa7d6c381173d981f38fe2b..07f64a5d6130ccc7a27066ce2dc3a979d2d76bd1 100644
 --- a/dist/index.esm.js
 +++ b/dist/index.esm.js
-@@ -8156,6 +8156,18 @@ const ast = {
+@@ -8156,7 +8156,32 @@ const ast = {
        lineno: 1,
        col_offset: 0
      };
@@ -77,6 +77,20 @@ index 34fcf97000d143e86fa7d6c381173d981f38fe2b..66c8de38988ef59d52e57f30936c32cf
 +      lineno: 1,
 +      col_offset: 0
 +    };
++  },
++  /**
++   * Create a UnaryOp expression
++   */
++  UnaryOp(op, operand) {
++    return {
++      nodeType: "UnaryOp",
++      op,
++      operand,
++      lineno: 1,
++      col_offset: 0
++    };
    }
++
  };
  
+ function parsePython(source, options) {

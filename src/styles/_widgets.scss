@@ -142,7 +142,8 @@
   }
 
   input[type='text'],
-  input[type='number'] {
+  input[type='number'],
+  select {
     @include input-like();
     appearance: textfield;
   }

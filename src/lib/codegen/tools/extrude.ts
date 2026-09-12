@@ -1,11 +1,21 @@
 import { Box } from '@lucide/svelte';
 import { defineTool, Feature, type ToolDefinition } from '../tools.svelte';
-import { ast, type Constant } from 'py-ast';
+import { ast, type Constant, type ExprNode } from 'py-ast';
 import { getBindingAST } from '../../primitives.svelte';
 import { faceSelector } from '../expressions/faceSelector';
-import { facesField, numberField } from '../fields';
+import { facesField, numberField, selectField } from '../fields';
 
 const extrudeFields = [
+  selectField({
+    key: 'operation',
+    label: 'Operation',
+    options: [
+      { label: 'Add', value: 'Add' },
+      { label: 'Subtract', value: 'Sub' },
+      { label: 'Intersect', value: 'BitAnd' },
+    ],
+    default: 'Add',
+  }),
   facesField({ key: 'faces', label: 'Faces' }),
   numberField({ key: 'length', label: 'Length', default: 10 }),
 ] as const;
@@ -28,15 +38,17 @@ export const extrudeTool: ToolDefinition<typeof extrudeFields> = defineTool({
       throw new Error("First face doesn't have a parent model");
     }
 
+    const length: ExprNode = ast.Constant(values.length);
+
     const extrude = ast.Call(ast.Name('extrude'), [
       values.faces.toAst(),
-      ast.Constant(values.length),
+      length,
     ]);
 
     const generatedAST = [
       ast.Assign(
         [getBindingAST(outputBinding)],
-        ast.BinOp(getBindingAST(inputModel), 'Add', extrude),
+        ast.BinOp(getBindingAST(inputModel), values.operation, extrude),
       ),
     ];
 
@@ -56,8 +68,13 @@ export const extrudeTool: ToolDefinition<typeof extrudeFields> = defineTool({
       throw new Error('extrude statement does not operate on model');
     }
 
-    if (ast[0].value.op.nodeType != 'Add') {
-      // let operation = "add"; // extrude doesn't support this yet but wtv
+    if (!['Add', 'Sub', 'BitAnd'].includes(ast[0].value.op.nodeType)) {
+      throw new Error('invalid operation');
+    }
+
+    const operation = ast[0].value.op.nodeType;
+    if (operation != 'Add' && operation != 'Sub' && operation != 'BitAnd') {
+      throw new Error('invalid operation');
     }
 
     const extrudeCall = ast[0].value.right;
@@ -80,10 +97,19 @@ export const extrudeTool: ToolDefinition<typeof extrudeFields> = defineTool({
       throw new Error('failed to generate selector for extrude');
     }
 
-    const length = (extrudeCall.args[1] as Constant).value as number;
+    let length: number | undefined;
+    if (extrudeCall.args[1].nodeType == 'Constant') {
+      length = extrudeCall.args[1].value as number;
+    } else if (extrudeCall.args[1].nodeType == 'UnaryOp') {
+      length = -((extrudeCall.args[1].operand as Constant).value as number);
+    } else {
+      throw new Error('invalid length');
+    }
+
     const feature = new Feature<typeof extrudeFields>(extrudeTool, {
       faces,
       length,
+      operation,
     });
 
     // feature.bindings
