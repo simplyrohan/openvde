@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { Studio } from '$lib/codegen/codegen.svelte';
   import { Expression } from '$lib/codegen/expressions.svelte';
   import { faceSelector } from '$lib/codegen/expressions/faceSelector';
   // todo: onmount if no values then inherit selected, otherwise overwrite selected.
@@ -7,13 +8,35 @@
   // we will map them to the current full faces on mount (based on index)
   // we'll need to implement a "context" to make sure to get the model at the current timeline position
   import { type ShallowFace } from '$lib/primitives.svelte';
+  import { onMount } from 'svelte';
   import { selected } from '../selected.svelte';
   import { Trash } from '@lucide/svelte';
 
-  let { value = $bindable() }: { value: Expression<ShallowFace[]> } = $props();
+  let {
+    studio,
+    value = $bindable(),
+  }: { studio: Studio; value: Expression<ShallowFace[]> | undefined } =
+    $props();
 
-  value = new Expression(faceSelector, []);
+  onMount(() => {
+    if (!value) {
+      console.log('no value, creating new expression');
+      value = new Expression(faceSelector, []);
+    } else {
+      // get full faces from shallow
+      console.log('populating face selector from feature')
+      console.log('value.fields', value.fields)
+      console.log('studio.model.threeChildren', studio.model.threeChildren)
+      selected.faces = studio.model.threeChildren.filter(
+        (f) => value!.fields.some((v) => v.id === f.id) && f.type == 'face',
+      );
+      console.log('selected.faces', selected.faces)
+    }
+  });
+
   $effect(() => {
+    if (!value) return;
+
     value.fields = $state.snapshot(
       selected.faces.map((f) => {
         console.log(f);

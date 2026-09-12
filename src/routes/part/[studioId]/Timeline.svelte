@@ -25,6 +25,7 @@
       animate:flip={{ duration: 250, easing: cubicOut }}
       onclick={() => {
         draft = new DraftFeature(feature.tool);
+        draft.fields = feature.fields;
         boundTo = feature;
       }}
       >{#if feature.state == 'regening'}<LoaderCircle />{:else}<Icon />{/if}

@@ -62,6 +62,7 @@
         {:else if field.type == 'faces'}
           <FaceSelectorMenu
             bind:value={draft.fields[field.key] as Expression<ShallowFace[]>}
+            {studio}
           />
         {:else if field.type == 'edges'}
           <EdgeSelectorMenu
