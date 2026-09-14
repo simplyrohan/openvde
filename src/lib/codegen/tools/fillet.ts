@@ -17,7 +17,6 @@ export const filletTool: ToolDefinition<typeof filletFields> = defineTool({
   fields: filletFields,
 
   toAst(values, bindings) {
-    console.log('gen ast', values);
 
     const outputBinding = bindings[0];
     // todo: don't generalize all faces to index 0 and have proper merge scopes

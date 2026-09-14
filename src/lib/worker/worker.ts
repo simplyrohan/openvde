@@ -123,9 +123,9 @@ async function runSnippet(
 
   const binds: Record<string, PyProxyKey<any>> = {}; // basically the exports of the feature
   for (const binding of bindings) {
-    console.log('getting', binding.name);
+    // console.log('getting', binding.name);
     const value = globsPy.get(`_objects__${binding.id}`);
-    console.log(value);
+    // console.log(value);
 
     const key = crypto.randomUUID();
     proxyRegistry.set(key, value);

@@ -27,7 +27,6 @@ export const extrudeTool: ToolDefinition<typeof extrudeFields> = defineTool({
   fields: extrudeFields,
 
   toAst(values, bindings) {
-    console.log('gen ast', values);
     // console.log(bindings);
 
     const outputBinding = bindings[0];

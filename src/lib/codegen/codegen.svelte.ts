@@ -33,9 +33,6 @@ export class Studio {
     for (const feature of this.timeline.items) {
       // should probably go into the feature itself; also i dont think this is dependanct on the actual binding state it should be
       for (const binding of feature.bindings) {
-        console.log(
-          `binding ${binding.id} is being populated as ${binding.name}`,
-        );
         syms[binding.id] = binding.getShallow();
       }
     }
@@ -94,7 +91,6 @@ export class Studio {
 
     const deps: ShallowBinding[] = [];
     // this whole dep walking could be cached into the feature itself
-    console.log('walking node', mod);
     //
     for (const node of walk(mod)) {
       if (node.nodeType == 'Name') {
@@ -110,9 +106,7 @@ export class Studio {
             deps.includes(sym) ||
             feature.bindings.some((binding) => binding.id == sym.id)
           ) {
-            console.log(
-              `binding ${sym.name} is an export or is already in deps`,
-            );
+              // `binding ${sym.name} is an export or is already in deps`,
             continue;
           }
 
@@ -120,13 +114,11 @@ export class Studio {
             !feature.prevRevs[bindingID] ||
             feature.prevRevs[bindingID] != sym.revision
           ) {
-            console.log(
-              'making as dirty due to',
-              sym.name,
-              !feature.prevRevs[bindingID]
-                ? 'not being in previous revisions'
-                : 'being stale',
-            );
+              // 'making as dirty due to',
+              // sym.name,
+              // !feature.prevRevs[bindingID]
+              //   ? 'not being in previous revisions'
+              //   : 'being stale',
             feature.dirty = true;
             feature.prevRevs[bindingID] = sym.revision;
           }
@@ -138,10 +130,9 @@ export class Studio {
       }
     }
 
-    console.log('deps:', deps);
+    // console.log('deps:', deps);
 
     if (!feature.bindings[0].proxyKey) {
-      console.log(`feature hasn't been generated yet`);
       feature.dirty = true;
     }
 
@@ -154,10 +145,10 @@ export class Studio {
       return;
     }
 
+    console.log(`regenerating feature ${feature.tool.toolName} because it has been marked dirty`);
     feature.state = 'regening';
 
     const unparsed = unparse(mod);
-    console.log('unparsed feature code:', unparsed);
 
     const untracked = feature.bindings.map((b) => {
       return b.getShallow() as Binding;
@@ -165,12 +156,9 @@ export class Studio {
 
     const binds = await runSnippet(unparsed, deps, untracked);
 
-    console.log('replacing proxy');
-
     await feature.bindings[0].replaceProxy(binds[feature.bindings[0].id]);
     this.model.binding = feature.bindings[0];
 
-    console.log('replaced proxy');
     if (this.callback) await this.callback();
 
     feature.dirty = false;
@@ -207,7 +195,6 @@ export class Studio {
       }
     }
 
-    console.log('unparsing node', mod);
     const unparsed = unparse(mod);
 
     return unparsed;
@@ -220,13 +207,10 @@ export class Studio {
   static fromCode(script: string, file: FileSystemFileHandle): Studio {
     // let ; // maybe this should be more robust
 
-    console.log(script);
     const ast = parse(script);
 
     const studio = new Studio(file);
     studio.timeline.items = [];
-
-    console.log('ast', ast);
 
     const ctx: LoadContext = {
       symbols: {},

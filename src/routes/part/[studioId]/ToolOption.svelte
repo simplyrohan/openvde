@@ -26,9 +26,7 @@
       <Tooltip.Trigger data-feature>
         <DefaultIcon
           onclick={() => {
-            console.log(draft);
             draft = new DraftFeature(toolGroup.tools[0]);
-            console.log(draft);
           }}
           strokeWidth={1.2}
           absoluteStrokeWidth

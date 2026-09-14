@@ -93,7 +93,6 @@
             child.material = defaultMesh;
             child.renderOrder = 0;
 
-            console.log('child', child)
             currentStudio.model.threeChildren.push(face);
 
             faceCount++;

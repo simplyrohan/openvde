@@ -24,13 +24,9 @@
       value = new Expression(faceSelector, []);
     } else {
       // get full faces from shallow
-      console.log('populating face selector from feature')
-      console.log('value.fields', value.fields)
-      console.log('studio.model.threeChildren', studio.model.threeChildren)
       selected.faces = studio.model.threeChildren.filter(
         (f) => value!.fields.some((v) => v.id === f.id) && f.type == 'face',
       );
-      console.log('selected.faces', selected.faces)
     }
   });
 
