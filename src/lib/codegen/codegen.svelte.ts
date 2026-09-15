@@ -1,7 +1,7 @@
 import { parse, unparse, walk } from 'py-ast';
 import type { Module } from 'py-ast';
 import { Feature } from './tools.svelte';
-import { runSnippet } from '$lib/pyodide';
+import { runSnippet } from '$lib/exec-bd';
 import { Model, type ShallowModel } from '$lib/primitives.svelte';
 import { extrudeTool } from './tools/extrude';
 import { filletTool } from './tools/fillet';
@@ -167,7 +167,6 @@ export class Studio {
   }
 
   private exportFeature(feature: Feature<any>) {
-    console.log('exporting feature', feature.tool.toolName);
     if (feature.tool.toolName == 'Script') {
       return ''; // skip
     }

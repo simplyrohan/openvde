@@ -4,7 +4,7 @@ import { LineSegments2 } from 'three/examples/jsm/Addons.js';
 import * as THREE from 'three';
 
 import { ast } from 'py-ast';
-import { destroyProxy } from '$lib/pyodide';
+import { destroyProxy } from '$lib/exec-bd';
 import type { PyProxyKey } from './codegen/python.types';
 
 export abstract class Primitive<TShallow> {

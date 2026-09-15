@@ -29,7 +29,7 @@
   import Tabs from '../../Tabs.svelte';
   import LoadingSpinner from './LoadingSpinner.svelte';
 
-  import { exportModel } from '$lib/exec-bd';
+  import { exportModel, setupEnv } from '$lib/exec-bd';
   import { defaultLines, defaultMesh } from '$lib/config.svelte';
   import { Edge, Face } from '$lib/primitives.svelte';
   import { Studio } from '$lib/codegen/codegen.svelte';
@@ -66,6 +66,7 @@
     let data = await exportModel(currentStudio.model.binding.proxyKey);
     // .then((data) => {
     console.log('exported model');
+
     // model.three = data;
 
     console.info('parsing model');
@@ -148,8 +149,10 @@
 
   let ready = $state(false);
   onMount(async () => {
-    let pyodideInit = initPyodide();
-    await pyodideInit;
+    // let pyodideInit = initPyodide();
+    // await pyodideInit;
+    //
+    await setupEnv();
     ready = true;
   });
 
