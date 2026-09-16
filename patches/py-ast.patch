@@ -1,11 +1,12 @@
 diff --git a/dist/index.cjs b/dist/index.cjs
-index f8ec81faff20fc5862f628ffa4c0a52fe4226e1b..cc67842ed3b832901ac4a0adf1946c874f4522b7 100644
+index f8ec81faff20fc5862f628ffa4c0a52fe4226e1b..067fd66e7a3968fcc63af16b7b855ebd1d3a4941 100644
 --- a/dist/index.cjs
 +++ b/dist/index.cjs
-@@ -8158,6 +8158,30 @@ const ast = {
+@@ -8158,7 +8158,58 @@ const ast = {
        lineno: 1,
        col_offset: 0
      };
+-  }
 +  },
 +  /**
 +   * Create a Subscript expression
@@ -30,14 +31,42 @@ index f8ec81faff20fc5862f628ffa4c0a52fe4226e1b..cc67842ed3b832901ac4a0adf1946c87
 +      lineno: 1,
 +      col_offset: 0
 +    };
-   }
++  },
++  /**
++   * Create an Alias node
++   */
++  Alias(name, asname) {
++    return {
++      nodeType: "Alias",
++      name,
++      asname,
++      lineno: 1,
++      col_offset: 0
++    };
++  },
++
++  ImportFrom(module, names, level, is_lazy) {
++    return {
++      nodeType: "ImportFrom",
++      module,
++      names,
++      level,
++      is_lazy,
++      lineno: 1,
++      col_offset: 0
++    };
++  },
++
++
++
  };
  
+ function parsePython(source, options) {
 diff --git a/dist/index.d.ts b/dist/index.d.ts
-index 82befec36511a71a077ee003e4351cdff7a1fead..3114dd0baf5a9103d7c33847ba54d4d4d094dee3 100644
+index 82befec36511a71a077ee003e4351cdff7a1fead..1ae6a0735b297edecf965560893cc4a1fe9ec44e 100644
 --- a/dist/index.d.ts
 +++ b/dist/index.d.ts
-@@ -1545,6 +1545,19 @@ interface ASTFactory {
+@@ -1545,6 +1545,25 @@ interface ASTFactory {
      Nonlocal(names: string[]): Extract<StmtNode, {
          nodeType: "Nonlocal";
      }>;
@@ -54,17 +83,24 @@ index 82befec36511a71a077ee003e4351cdff7a1fead..3114dd0baf5a9103d7c33847ba54d4d4
 +    UnaryOp(op: OperatorNode, operand: ExprNode): Extract<ExprNode, {
 +        nodeType: "UnaryOp";
 +    }>;
++
++    ImportFrom(module: string, names: Alias[], level?: number, is_lazy?: number): Extract<StmtNode, {
++        nodeType: "ImportFrom";
++    }>;
++
++    Alias(name: string, asname?: string): Alias;
  }
  /**
   * Factory object exposing one builder method per supported AST node type,
 diff --git a/dist/index.esm.js b/dist/index.esm.js
-index 34fcf97000d143e86fa7d6c381173d981f38fe2b..07f64a5d6130ccc7a27066ce2dc3a979d2d76bd1 100644
+index 34fcf97000d143e86fa7d6c381173d981f38fe2b..5bdd5fad180154b80dd416c41049c36ee081b70a 100644
 --- a/dist/index.esm.js
 +++ b/dist/index.esm.js
-@@ -8156,7 +8156,32 @@ const ast = {
+@@ -8156,7 +8156,56 @@ const ast = {
        lineno: 1,
        col_offset: 0
      };
+-  }
 +  },
 +  /**
 +   * Create a Subscript expression
@@ -89,8 +125,32 @@ index 34fcf97000d143e86fa7d6c381173d981f38fe2b..07f64a5d6130ccc7a27066ce2dc3a979
 +      lineno: 1,
 +      col_offset: 0
 +    };
-   }
++  },
 +
++  /**
++   * Create an Alias node
++   */
++  Alias(name, asname) {
++    return {
++      nodeType: "Alias",
++      name,
++      asname,
++      lineno: 1,
++      col_offset: 0
++    };
++  },
++
++  ImportFrom(module, names, level, is_lazy) {
++    return {
++      nodeType: "ImportFrom",
++      module,
++      names,
++      level,
++      is_lazy,
++      lineno: 1,
++      col_offset: 0
++    };
++  },
  };
  
  function parsePython(source, options) {

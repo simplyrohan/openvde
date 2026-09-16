@@ -37,7 +37,7 @@
       errorState = false;
 
       // only if it loaded successfully
-      studio.symbol = tempStudio.symbol;
+      studio.bindings = tempStudio.bindings;
       studio.timeline.items = tempStudio.timeline.items;
       studio.timeline.index = tempStudio.timeline.index;
 

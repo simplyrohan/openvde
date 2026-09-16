@@ -10,6 +10,7 @@
   import { Expression } from '$lib/codegen/expressions.svelte';
   import type { DraftFeature, Feature } from '$lib/codegen/tools.svelte';
   import type { Studio } from '$lib/codegen/codegen.svelte';
+  import StudioSelectorMenu from './StudioSelectorMenu.svelte';
 
   let {
     draft,
@@ -67,6 +68,11 @@
         {:else if field.type == 'edges'}
           <EdgeSelectorMenu
             bind:value={draft.fields[field.key] as Expression<ShallowEdge[]>}
+          />
+        {:else if field.type == 'studio'}
+          <StudioSelectorMenu
+            bind:value={draft.fields[field.key] as string}
+            {studio}
           />
         {:else}
           <b>Unsupported field type!</b>

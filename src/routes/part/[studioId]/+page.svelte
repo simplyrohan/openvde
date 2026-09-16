@@ -4,9 +4,8 @@
   import { page } from '$app/state';
   import { resolve } from '$app/paths';
 
-  import { initPyodide } from '$lib/pyodide';
-
-  import * as THREE from 'three';
+  
+import * as THREE from 'three';
   import {
     GLTFLoader,
     type GLTF,

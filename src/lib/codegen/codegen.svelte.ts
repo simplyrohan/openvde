@@ -6,7 +6,7 @@ import { Model, type ShallowModel } from '$lib/primitives.svelte';
 import { extrudeTool } from './tools/extrude';
 import { filletTool } from './tools/fillet';
 import { boxTool } from './tools/box';
-import type { Binding, ShallowBinding } from '../primitives.svelte';
+import { Binding, type ShallowBinding } from '../primitives.svelte';
 import type { Field } from './fields';
 
 // when reserializing a studio, this context is used to get existing UI models from variable names
@@ -25,20 +25,20 @@ export class Studio {
   timeline: Timeline = $state({ items: [], index: 0 });
   globals: Binding[] = [];
 
-  symbol: Record<string, ShallowBinding<any>> = $derived.by(() => {
-    console.log('repopulating symbols');
+  // symbol: Record<string, ShallowBinding<any>> = $derived.by(() => {
+  //   console.log('repopulating symbols');
 
-    const syms: Record<string, ShallowBinding<any>> = {};
+  //   const syms: Record<string, ShallowBinding<any>> = {};
 
-    for (const feature of this.timeline.items) {
-      // should probably go into the feature itself; also i dont think this is dependanct on the actual binding state it should be
-      for (const binding of feature.bindings) {
-        syms[binding.id] = binding.getShallow();
-      }
-    }
+  //   for (const feature of this.timeline.items) {
+  //     // should probably go into the feature itself; also i dont think this is dependanct on the actual binding state it should be
+  //     for (const binding of feature.bindings) {
+  //       syms[binding.id] = binding.getShallow();
+  //     }
+  //   }
 
-    return syms;
-  });
+  //   return syms;
+  // });
 
   model: Model = new Model();
 
@@ -51,9 +51,18 @@ export class Studio {
   fileHandle: FileSystemFileHandle;
   projectName: string;
 
+  bindings: ShallowBinding<any>[] = $derived(
+    this.timeline.items.flatMap((f) => f.bindings.map((b) => b.getShallow())),
+  );
+
   constructor(file: FileSystemFileHandle) {
     this.fileHandle = $state(file);
     this.projectName = $derived(this.fileHandle.name.replace(/\.py$/, ''));
+    $effect.root(() => {
+      $effect(() => {
+        console.log('update', this.bindings);
+      });
+    });
   }
 
   exportStudio(): string {
@@ -100,13 +109,13 @@ export class Studio {
         }
         const bindingID = node.id.slice(prefix.length);
 
-        const sym = this.symbol[bindingID];
+        const sym = this.bindings.find((binding) => binding.id == bindingID);
         if (sym) {
           if (
             deps.includes(sym) ||
             feature.bindings.some((binding) => binding.id == sym.id)
           ) {
-              // `binding ${sym.name} is an export or is already in deps`,
+            // `binding ${sym.name} is an export or is already in deps`,
             continue;
           }
 
@@ -114,11 +123,11 @@ export class Studio {
             !feature.prevRevs[bindingID] ||
             feature.prevRevs[bindingID] != sym.revision
           ) {
-              // 'making as dirty due to',
-              // sym.name,
-              // !feature.prevRevs[bindingID]
-              //   ? 'not being in previous revisions'
-              //   : 'being stale',
+            // 'making as dirty due to',
+            // sym.name,
+            // !feature.prevRevs[bindingID]
+            //   ? 'not being in previous revisions'
+            //   : 'being stale',
             feature.dirty = true;
             feature.prevRevs[bindingID] = sym.revision;
           }
@@ -145,7 +154,9 @@ export class Studio {
       return;
     }
 
-    console.log(`regenerating feature ${feature.tool.toolName} because it has been marked dirty`);
+    console.log(
+      `regenerating feature ${feature.tool.toolName} because it has been marked dirty`,
+    );
     feature.state = 'regening';
 
     const unparsed = unparse(mod);
@@ -185,7 +196,7 @@ export class Studio {
         }
         const bindingID = node.id.slice(prefix.length);
 
-        const sym = this.symbol[bindingID];
+        const sym = this.bindings.find((binding) => binding.id == bindingID);
         if (sym) {
           node.id = sym.name;
         } else {

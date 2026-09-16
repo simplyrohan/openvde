@@ -76,6 +76,14 @@ export type ScriptField<K extends string = string> = BaseField<
   default?: string;
 };
 
+export type StudioField<K extends string = string> = BaseField<
+  K,
+  z.ZodString
+> & {
+  type: 'studio';
+  default?: string;
+};
+
 export type Field =
   | TextField
   | NumberField
@@ -84,7 +92,8 @@ export type Field =
   | GroupField<string, readonly Field[]>
   | FacesField
   | EdgesField
-  | ScriptField;
+  | ScriptField
+  | StudioField;
 
 // value type comes straight from the field's own zod schema
 type FieldValue<F extends Field> =
@@ -178,6 +187,15 @@ export function scriptField<const K extends string>(f: {
   showIf?: (__values: Record<string, any>) => boolean;
 }): ScriptField<K> {
   return { ...f, type: 'script', schema: z.string() };
+}
+
+export function studioField<const K extends string>(f: {
+  key: K;
+  label: string;
+  default?: string;
+  showIf?: (__values: Record<string, any>) => boolean;
+}): StudioField<K> {
+  return { ...f, type: 'studio', schema: z.string() };
 }
 
 // helpers

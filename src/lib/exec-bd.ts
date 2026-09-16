@@ -37,12 +37,15 @@ export async function runSnippet(
   } else {
     return await new Promise<Record<string, PyProxyKey<any>>>((resolve) => {
       ws.send(JSON.stringify({ type: 'runSnippet', snippet, deps, bindings }));
-      let onMessage: (event: MessageEvent) => void = (event) => {
+      const onMessage: (event: MessageEvent) => void = (event) => {
+        ws.removeEventListener('message', onMessage);
+
+        // todo: trpc for message types
+
         console.log(event.data);
         const data = JSON.parse(event.data);
         if (data.type === 'snippetRun') {
           console.log('snippetRun', data.binds);
-          ws.removeEventListener('message', onMessage);
           resolve(data.binds);
         } else {
           console.error('Unexpected message type', data.type);
@@ -59,10 +62,10 @@ export async function exportModel(model: string) {
   } else {
     return await new Promise<ArrayBuffer>((resolve) => {
       ws.send(JSON.stringify({ type: 'exportModel', model }));
-      let onMessage: (event: MessageEvent) => void = (event) => {
+      const onMessage: (event: MessageEvent) => void = (event) => {
+        ws.removeEventListener('message', onMessage);
         const data = event.data.arrayBuffer();
         resolve(data);
-        ws.removeEventListener('message', onMessage);
       };
       ws.addEventListener('message', onMessage);
     });
@@ -75,12 +78,17 @@ export async function destroyProxy(proxy: string) {
   } else {
     return new Promise<void>((resolve) => {
       ws.send(JSON.stringify({ type: 'destroyProxy', proxy }));
-      ws.addEventListener('message', (event) => {
+      const onMessage: (event: MessageEvent) => void = (event) => {
         const data = JSON.parse(event.data);
+        ws.removeEventListener('message', onMessage);
         if (data.type === 'proxyDestroyed') {
           resolve();
         }
-      });
+        else {
+          console.error('Unexpected message type', data.type);
+        }
+      }
+      ws.addEventListener('message', onMessage);
     });
   }
 }

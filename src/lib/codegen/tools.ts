@@ -3,6 +3,7 @@ import type { ToolDefinition } from './tools.svelte';
 import { extrudeTool } from './tools/extrude';
 import { filletTool } from './tools/fillet';
 import { boxTool } from './tools/box';
+import { importTool } from './tools/import';
 
 export interface ToolGroup {
   name: string;
@@ -22,4 +23,8 @@ export const toolGroups: ToolGroup[] = [
     name: 'Shapes',
     tools: [boxTool],
   },
+  {
+    name: 'Import',
+    tools: [importTool],
+  }
 ];
