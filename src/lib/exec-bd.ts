@@ -2,7 +2,7 @@ import type { PyProxyKey } from './codegen/python.types';
 import type { ShallowBinding } from './primitives.svelte';
 import * as py from './pyodide';
 
-const MODE: 'web' | 'cloud' = 'cloud';
+let MODE: 'web' | 'cloud' = 'cloud';
 
 let ws: WebSocket;
 
@@ -15,6 +15,13 @@ export async function setupEnv() {
       ws.addEventListener('open', () => {
         console.log('WebSocket connected!');
         resolve();
+      });
+      ws.addEventListener('error', (e) => {
+        console.error('WebSocket error:', e);
+        console.log('falling back to web mode');
+        MODE = 'web';
+        ws.close();
+        setupEnv().then(resolve);
       });
     });
   }
@@ -37,9 +44,8 @@ export async function runSnippet(
           console.log('snippetRun', data.binds);
           ws.removeEventListener('message', onMessage);
           resolve(data.binds);
-        }
-        else {
-          console.error("Unexpected message type", data.type);
+        } else {
+          console.error('Unexpected message type', data.type);
         }
       };
       ws.addEventListener('message', onMessage);
@@ -55,7 +61,6 @@ export async function exportModel(model: string) {
       ws.send(JSON.stringify({ type: 'exportModel', model }));
       let onMessage: (event: MessageEvent) => void = (event) => {
         const data = event.data.arrayBuffer();
-        console.log("data", data)
         resolve(data);
         ws.removeEventListener('message', onMessage);
       };
