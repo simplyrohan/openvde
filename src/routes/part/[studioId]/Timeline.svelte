@@ -48,6 +48,7 @@
     flex-direction: column;
     gap: 0.75rem;
 
+    position: static;
     padding: 1rem;
 
     border-radius: $radius-xl;

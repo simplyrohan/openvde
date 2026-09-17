@@ -4,8 +4,7 @@
   import { page } from '$app/state';
   import { resolve } from '$app/paths';
 
-  
-import * as THREE from 'three';
+  import * as THREE from 'three';
   import {
     GLTFLoader,
     type GLTF,
@@ -37,6 +36,7 @@ import * as THREE from 'three';
   import { currentProject } from '$lib/project.svelte';
 
   import { LoaderCircle } from '@lucide/svelte';
+  import Primitives from './Primitives.svelte';
 
   let currentStudio: Studio | undefined = $derived.by(() => {
     let studio = currentProject.project?.studios.find(
@@ -215,11 +215,15 @@ import * as THREE from 'three';
     />
   {/if}
 
+  <span class="bottom-left">
   <Timeline
     studio={currentStudio}
     bind:draft={draftFeature.draft}
     bind:boundTo={draftFeature.boundTo}
   />
+
+  <Primitives bindings={currentStudio.bindings} />
+</span>
 
   <LoadingSpinner studio={currentStudio} />
 
@@ -256,5 +260,16 @@ import * as THREE from 'three';
       opacity: 0;
       visibility: hidden;
     }
+  }
+
+  .bottom-left {
+      position: absolute;
+      bottom: 2rem;
+      left: 2rem;
+
+      display: flex;
+
+      gap: 1rem;
+
   }
 </style>

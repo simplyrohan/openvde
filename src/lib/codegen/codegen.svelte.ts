@@ -22,23 +22,8 @@ export interface StudioStatus {
 // represents a single script-output; fully (un)serializable to/from python
 export class Studio {
   id: string = crypto.randomUUID().replace(/-/g, '');
-  timeline: Timeline = $state({ items: [], index: 0 });
+  timeline: Timeline = $state({ items: [], index: -1 });
   globals: Binding[] = [];
-
-  // symbol: Record<string, ShallowBinding<any>> = $derived.by(() => {
-  //   console.log('repopulating symbols');
-
-  //   const syms: Record<string, ShallowBinding<any>> = {};
-
-  //   for (const feature of this.timeline.items) {
-  //     // should probably go into the feature itself; also i dont think this is dependanct on the actual binding state it should be
-  //     for (const binding of feature.bindings) {
-  //       syms[binding.id] = binding.getShallow();
-  //     }
-  //   }
-
-  //   return syms;
-  // });
 
   model: Model = new Model();
 
@@ -52,8 +37,8 @@ export class Studio {
   projectName: string;
 
   bindings: ShallowBinding<any>[] = $derived(
-    this.timeline.items.flatMap((f) => f.bindings.map((b) => b.getShallow())),
-  );
+    this.getBindings(this.timeline.index),
+  ); // reacts to change in index or change in features
 
   constructor(file: FileSystemFileHandle) {
     this.fileHandle = $state(file);
@@ -98,6 +83,10 @@ export class Studio {
       body: featureAST,
     } as Module;
 
+    const featureIndex = this.timeline?.items.indexOf(feature);
+    console.log('feature ind', featureIndex);
+    const dependencySymbolTable = [...this.getBindings(featureIndex)];
+    console.log('deps table', dependencySymbolTable);
     const deps: ShallowBinding[] = [];
     // this whole dep walking could be cached into the feature itself
     //
@@ -109,15 +98,14 @@ export class Studio {
         }
         const bindingID = node.id.slice(prefix.length);
 
-        const sym = this.bindings.find((binding) => binding.id == bindingID);
+        if (feature.bindings.find((binding) => binding.id == bindingID))
+          continue; // export of feature, disregard
+
+        const sym = dependencySymbolTable.find(
+          (binding) => binding.id == bindingID,
+        );
         if (sym) {
-          if (
-            deps.includes(sym) ||
-            feature.bindings.some((binding) => binding.id == sym.id)
-          ) {
-            // `binding ${sym.name} is an export or is already in deps`,
-            continue;
-          }
+          if (deps.includes(sym)) continue; // `binding ${sym.name} is is already in deps`,
 
           if (
             !feature.prevRevs[bindingID] ||
@@ -134,7 +122,7 @@ export class Studio {
 
           deps.push(sym);
         } else {
-          console.warn(`couldnt find symbol for ${node.id}`);
+          console.warn(`couldnt find dependency symbol for ${node.id}`);
         }
       }
     }
@@ -187,7 +175,10 @@ export class Studio {
       nodeType: 'Module',
       body: featureAST,
     } as Module;
-
+    const symbolTable = [
+      ...this.getBindings(this.timeline?.items.indexOf(feature)),
+      ...this.getBindings(this.timeline?.items.indexOf(feature) + 1),
+    ];
     for (const node of walk(mod)) {
       if (node.nodeType == 'Name') {
         const prefix = '_objects__';
@@ -196,7 +187,7 @@ export class Studio {
         }
         const bindingID = node.id.slice(prefix.length);
 
-        const sym = this.bindings.find((binding) => binding.id == bindingID);
+        const sym = symbolTable.find((binding) => binding.id == bindingID);
         if (sym) {
           node.id = sym.name;
         } else {
@@ -269,6 +260,20 @@ export class Studio {
 
     // todo: some sort of sanity check here to make sure parsed ast is the same as generated ast of this Studio
     return studio;
+  }
+
+  /**
+   * Gets flattened (no duplicate names) list of bindings exported by features
+   */
+  getBindings(timelineIndex?: number) {
+    // Object.values(Object.fromEntries( ensures that when two bindings have the same name, the later one overwrites (scoping)
+    return Object.values(
+      Object.fromEntries(
+        this.timeline.items
+          .slice(0, timelineIndex !== undefined ? timelineIndex : 0)
+          .flatMap((f) => f.bindings.map((b) => [b.name, b.getShallow()])),
+      ),
+    );
   }
 }
 
