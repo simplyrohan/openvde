@@ -147,22 +147,23 @@ export class Studio {
     );
     feature.state = 'regening';
 
-    const unparsed = unparse(mod);
+    try {
+      const unparsed = unparse(mod);
 
-    const untracked = feature.bindings.map((b) => {
-      return b.getShallow() as Binding;
-    });
+      const untracked = feature.bindings.map((b) => {
+        return b.getShallow() as Binding;
+      });
 
-    const binds = await runSnippet(unparsed, deps, untracked);
+      const binds = await runSnippet(unparsed, deps, untracked);
 
-    await feature.bindings[0].replaceProxy(binds[feature.bindings[0].id]);
-    this.model.binding = feature.bindings[0];
-
-    if (this.callback) await this.callback();
-
-    feature.dirty = false;
-    this.loadingStatus.state = 'idle';
-    feature.state = 'idle';
+      await feature.bindings[0].replaceProxy(binds[feature.bindings[0].id]);
+      this.model.binding = feature.bindings[0];
+      if (this.callback) await this.callback();
+    } finally {
+      feature.dirty = false;
+      this.loadingStatus.state = 'idle';
+      feature.state = 'idle';
+    }
   }
 
   private exportFeature(feature: Feature<any>) {

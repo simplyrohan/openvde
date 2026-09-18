@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { Studio } from '$lib/codegen/codegen.svelte';
   import { DraftFeature, Feature } from '$lib/codegen/tools.svelte';
+  import { Binding } from '$lib/primitives.svelte';
   import { LoaderCircle } from '@lucide/svelte';
   import { flip } from 'svelte/animate';
   import { cubicOut } from 'svelte/easing';
@@ -24,7 +25,7 @@
       class="timeline-item"
       animate:flip={{ duration: 250, easing: cubicOut }}
       onclick={() => {
-        draft = new DraftFeature(feature.tool);
+        draft = new DraftFeature(feature.tool, feature.bindings);
         draft.fields = feature.fields;
         boundTo = feature;
       }}

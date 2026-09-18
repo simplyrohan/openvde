@@ -29,7 +29,11 @@ async def connection(websocket: ServerConnection):
                     globs[f"_objects__{dep['id']}"] = proxyRegistry[websocket.id][
                         dep["proxyKey"]
                     ]
-                exec(data["snippet"], globs)
+                try:
+                    exec(data["snippet"], globs) # todo: this is a huge security vuln, use sandboxing
+                except Exception as e:
+                    await websocket.send(json.dumps({"type": "error", "error": str(e)}))
+                    continue
 
                 binds = {}
                 for binding in data["bindings"]:

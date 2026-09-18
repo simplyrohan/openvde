@@ -7,6 +7,7 @@
   import { fly } from 'svelte/transition';
   import { Tooltip } from 'bits-ui';
   import { DraftFeature } from '$lib/codegen/tools.svelte';
+  import { Binding } from '$lib/primitives.svelte';
 
   let {
     toolGroup,
@@ -27,7 +28,9 @@
         <DefaultIcon
           class="iconior"
           onclick={() => {
-            draft = new DraftFeature(toolGroup.tools[0]);
+            draft = new DraftFeature(toolGroup.tools[0], [
+              new Binding('model'),
+            ]);
           }}
         />
       </Tooltip.Trigger>
@@ -79,7 +82,9 @@
                             {let Icon = tool.icon}
                             <Command.Item
                               onSelect={() => {
-                                draft = new DraftFeature(tool);
+                                draft = new DraftFeature(tool, [
+                                  new Binding('model'),
+                                ]);
                                 isOpen = false;
                               }}
                             >

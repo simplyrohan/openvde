@@ -11,3 +11,5 @@ vite.config.ts.timestamp-*
 .venv/
 
 .wrangler
+
+__pycache__/

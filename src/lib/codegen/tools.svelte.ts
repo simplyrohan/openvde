@@ -78,6 +78,7 @@ export class DraftFeature<Fs extends readonly Field[] = readonly Field[]> {
 
   // Safe way to turn partial into full field set
   validateDraftContext(): Feature<Fs> | false {
+    console.log(this.bindings)
     if (!this.bindings) return false;
 
     const result = valuesSchema(this.tool.fields).safeParse(this.fields);

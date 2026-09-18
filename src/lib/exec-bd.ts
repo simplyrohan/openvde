@@ -35,7 +35,7 @@ export async function runSnippet(
   if (MODE === 'web') {
     return await py.runSnippet(snippet, deps, bindings);
   } else {
-    return await new Promise<Record<string, PyProxyKey<any>>>((resolve) => {
+    return await new Promise<Record<string, PyProxyKey<any>>>((resolve, error) => {
       ws.send(JSON.stringify({ type: 'runSnippet', snippet, deps, bindings }));
       const onMessage: (event: MessageEvent) => void = (event) => {
         ws.removeEventListener('message', onMessage);
@@ -47,8 +47,12 @@ export async function runSnippet(
         if (data.type === 'snippetRun') {
           console.log('snippetRun', data.binds);
           resolve(data.binds);
-        } else {
+        } else if (data.type === 'error') {
+          error(data.error)
+        }
+        else {
           console.error('Unexpected message type', data.type);
+
         }
       };
       ws.addEventListener('message', onMessage);
