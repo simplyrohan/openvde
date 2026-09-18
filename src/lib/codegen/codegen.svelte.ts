@@ -22,7 +22,7 @@ export interface StudioStatus {
 // represents a single script-output; fully (un)serializable to/from python
 export class Studio {
   id: string = crypto.randomUUID().replace(/-/g, '');
-  timeline: Timeline = $state({ items: [], index: -1 });
+  timeline: Timeline = $state({ items: [], index: undefined });
   globals: Binding[] = [];
 
   model: Model = new Model();
@@ -270,7 +270,7 @@ export class Studio {
     return Object.values(
       Object.fromEntries(
         this.timeline.items
-          .slice(0, timelineIndex !== undefined ? timelineIndex : 0)
+          .slice(0, timelineIndex)
           .flatMap((f) => f.bindings.map((b) => [b.name, b.getShallow()])),
       ),
     );
@@ -279,5 +279,5 @@ export class Studio {
 
 interface Timeline {
   items: Feature<any>[];
-  index: number;
+  index?: number;
 }

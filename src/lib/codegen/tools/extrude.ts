@@ -1,7 +1,7 @@
 import { Box } from '@lucide/svelte';
 import { defineTool, Feature, type ToolDefinition } from '../tools.svelte';
 import { ast, type Constant, type ExprNode } from 'py-ast';
-import { getBindingAST } from '../../primitives.svelte';
+import { Binding, getBindingAST } from '../../primitives.svelte';
 import { faceSelector } from '../expressions/faceSelector';
 import { facesField, numberField, selectField } from '../fields';
 
@@ -63,6 +63,12 @@ export const extrudeTool: ToolDefinition<typeof extrudeFields> = defineTool({
       throw new Error('extrude statement must be an assignment');
     }
 
+    const assignee = ast[0].targets[0];
+
+    if (assignee.nodeType != "Name") {
+      throw new Error('extrude statement must assign to a simple name');
+    }
+
     if (ast[0].value.nodeType != 'BinOp') {
       throw new Error('extrude statement does not operate on model');
     }
@@ -109,7 +115,7 @@ export const extrudeTool: ToolDefinition<typeof extrudeFields> = defineTool({
       faces,
       length,
       operation,
-    });
+    }, [new Binding(assignee.id)]);
 
     // feature.bindings
     ctx.symbols[feature.bindings[0].name] = {

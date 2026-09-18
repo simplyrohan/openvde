@@ -1,7 +1,7 @@
 import { SquareRoundCorner } from '@lucide/svelte';
 import { defineTool, Feature, type ToolDefinition } from '../tools.svelte';
 import { ast, type Constant } from 'py-ast';
-import { getBindingAST } from '../../primitives.svelte';
+import { Binding, getBindingAST } from '../../primitives.svelte';
 import { edgeSelectorExpression } from '../expressions/edgeSelector';
 import { edgesField, numberField } from '../fields';
 
@@ -44,6 +44,12 @@ export const filletTool: ToolDefinition<typeof filletFields> = defineTool({
       throw new Error('fillet statement must be an assignment');
     }
 
+    const assignee = ast[0].targets[0];
+
+    if (assignee.nodeType != 'Name') {
+      throw new Error('fillet statement must assign to a simple name');
+    }
+
     const filletCall = ast[0].value;
 
     if (
@@ -65,10 +71,14 @@ export const filletTool: ToolDefinition<typeof filletFields> = defineTool({
     }
 
     const radius = (filletCall.args[1] as Constant).value as number;
-    const feature = new Feature<typeof filletFields>(filletTool, {
-      edges,
-      radius,
-    });
+    const feature = new Feature<typeof filletFields>(
+      filletTool,
+      {
+        edges,
+        radius,
+      },
+      [new Binding(assignee.id)],
+    );
 
     ctx.symbols[feature.bindings[0].name] = {
       binding: feature.bindings[0],

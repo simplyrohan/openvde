@@ -148,9 +148,6 @@
 
   let ready = $state(false);
   onMount(async () => {
-    // let pyodideInit = initPyodide();
-    // await pyodideInit;
-    //
     await setupEnv();
     ready = true;
   });

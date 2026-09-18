@@ -31,8 +31,6 @@ export class Feature<Fs extends readonly Field[] = readonly Field[]> {
 
   tool: ToolDefinition<Fs>;
 
-  bindings: Binding<any>[] = [new Binding<Model>('model')]; // todos
-
   prevRevs: Record<string, number> = $state({}); // previous revision numbers of dependencies (binding id's)
   prevAST?: StmtNode[] = undefined;
 
@@ -40,7 +38,11 @@ export class Feature<Fs extends readonly Field[] = readonly Field[]> {
 
   state: 'idle' | 'regening' = $state('idle');
 
-  constructor(tool: ToolDefinition<Fs>, fields: ValuesOf<Fs>) {
+  constructor(
+    tool: ToolDefinition<Fs>,
+    fields: ValuesOf<Fs>,
+    public bindings: Binding<any>[],
+  ) {
     this.tool = tool;
     this.fields = $state(fields);
   }
@@ -67,16 +69,21 @@ export class DraftFeature<Fs extends readonly Field[] = readonly Field[]> {
   // tool: ToolDefinition<Fs>;
   fields: Partial<ValuesOf<Fs>>;
 
-  constructor(public tool: ToolDefinition<Fs>) {
+  constructor(
+    public tool: ToolDefinition<Fs>,
+    public bindings?: Binding<any>[],
+  ) {
     this.fields = $state(defaultsFor(tool.fields));
   }
 
   // Safe way to turn partial into full field set
   validateDraftContext(): Feature<Fs> | false {
+    if (!this.bindings) return false;
+
     const result = valuesSchema(this.tool.fields).safeParse(this.fields);
 
     if (result.success) {
-      return new Feature(this.tool, result.data as ValuesOf<Fs>);
+      return new Feature(this.tool, result.data as ValuesOf<Fs>, this.bindings);
     }
     return false;
   }

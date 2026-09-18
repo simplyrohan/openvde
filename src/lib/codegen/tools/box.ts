@@ -1,7 +1,7 @@
 import { Cuboid } from '@lucide/svelte';
 import { defineTool, Feature } from '../tools.svelte';
 import { ast, type Constant } from 'py-ast';
-import { getBindingAST } from '../../primitives.svelte';
+import { Binding, getBindingAST } from '../../primitives.svelte';
 import { numberField } from '../fields';
 
 const boxFields = [
@@ -38,6 +38,12 @@ export const boxTool = defineTool({
       throw new Error('box statement must be an assignment');
     }
 
+    const assignee = ast[0].targets[0];
+
+    if (assignee.nodeType != "Name") {
+      throw new Error('box statement must assign to a simple name');
+    }
+
     const boxCall = ast[0].value;
 
     if (
@@ -64,7 +70,7 @@ export const boxTool = defineTool({
       width: (width as Constant).value as number,
       length: (length as Constant).value as number,
       thickness: (thickness as Constant).value as number,
-    });
+    }, [new Binding(assignee.id)]);
 
     ctx.symbols[feature.bindings[0].name] = {
       binding: feature.bindings[0],
