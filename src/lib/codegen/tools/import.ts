@@ -1,4 +1,4 @@
-import { Import } from '@lucide/svelte';
+import { ImportIcon } from '@indaco/svelte-iconoir/import';
 import { defineTool, Feature } from '../tools.svelte';
 import { ast } from 'py-ast';
 import { getBindingAST } from '../../primitives.svelte';
@@ -8,7 +8,7 @@ const importFields = [studioField({ key: 'studio', label: 'Studio' })] as const;
 
 export const importTool = defineTool({
   toolName: 'Import',
-  icon: Import,
+  icon: ImportIcon,
 
   fields: importFields,
 

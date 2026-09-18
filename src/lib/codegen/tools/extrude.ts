@@ -1,4 +1,4 @@
-import { Box } from '@lucide/svelte';
+import { ExtrudeIcon } from '@indaco/svelte-iconoir/extrude';
 import { defineTool, Feature, type ToolDefinition } from '../tools.svelte';
 import { ast, type Constant, type ExprNode } from 'py-ast';
 import { Binding, getBindingAST } from '../../primitives.svelte';
@@ -22,7 +22,7 @@ const extrudeFields = [
 
 export const extrudeTool: ToolDefinition<typeof extrudeFields> = defineTool({
   toolName: 'Extrude',
-  icon: Box,
+  icon: ExtrudeIcon,
 
   fields: extrudeFields,
 
@@ -65,7 +65,7 @@ export const extrudeTool: ToolDefinition<typeof extrudeFields> = defineTool({
 
     const assignee = ast[0].targets[0];
 
-    if (assignee.nodeType != "Name") {
+    if (assignee.nodeType != 'Name') {
       throw new Error('extrude statement must assign to a simple name');
     }
 
@@ -111,11 +111,15 @@ export const extrudeTool: ToolDefinition<typeof extrudeFields> = defineTool({
       throw new Error('invalid length');
     }
 
-    const feature = new Feature<typeof extrudeFields>(extrudeTool, {
-      faces,
-      length,
-      operation,
-    }, [new Binding(assignee.id)]);
+    const feature = new Feature<typeof extrudeFields>(
+      extrudeTool,
+      {
+        faces,
+        length,
+        operation,
+      },
+      [new Binding(assignee.id)],
+    );
 
     // feature.bindings
     ctx.symbols[feature.bindings[0].name] = {
