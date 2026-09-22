@@ -2,7 +2,7 @@ import { parse, unparse, walk } from 'py-ast';
 import type { Module } from 'py-ast';
 import { Feature } from './tools.svelte';
 import { runSnippet } from '$lib/exec-bd';
-import { Model, type ShallowModel } from '$lib/primitives.svelte';
+import { Model, Primitive, type ShallowModel } from '$lib/primitives.svelte';
 import { extrudeTool } from './tools/extrude';
 import { filletTool } from './tools/fillet';
 import { boxTool } from './tools/box';
@@ -25,9 +25,10 @@ export class Studio {
   timeline: Timeline = $state({ items: [], index: undefined });
   globals: Binding[] = [];
 
-  model: Model = new Model();
+  // model: Model = new Model();
 
-  callback?: () => Promise<void>;
+  // converts binding to primitive; depends on three.js and i dont want to add that to this file
+  callback?: (binding: Binding<any>) => Promise<Primitive<any>>;
 
   loadingStatus: StudioStatus = $state({
     state: 'idle',
@@ -36,9 +37,16 @@ export class Studio {
   fileHandle: FileSystemFileHandle;
   projectName: string;
 
-  bindings: ShallowBinding<any>[] = $derived(
+  bindings: Binding<any>[] = $derived(
     this.getBindings(this.timeline.index),
   ); // reacts to change in index or change in features
+
+  entities: Promise<(Primitive<any> | undefined)[]> = $derived(
+    this.callback
+      ? Promise.all(this.bindings.map((b) => b.proxyKey ? this.callback!(b) : undefined))
+      : Promise.resolve([])
+  );
+
 
   constructor(file: FileSystemFileHandle) {
     this.fileHandle = $state(file);
@@ -120,14 +128,14 @@ export class Studio {
             feature.prevRevs[bindingID] = sym.revision;
           }
 
-          deps.push(sym);
+          deps.push(sym.getShallow());
         } else {
           console.warn(`couldnt find dependency symbol for ${node.id}`);
         }
       }
     }
 
-    // console.log('deps:', deps);
+    console.log('deps:', deps);
 
     if (!feature.bindings[0].proxyKey) {
       feature.dirty = true;
@@ -157,8 +165,8 @@ export class Studio {
       const binds = await runSnippet(unparsed, deps, untracked);
 
       await feature.bindings[0].replaceProxy(binds[feature.bindings[0].id]);
-      this.model.binding = feature.bindings[0];
-      if (this.callback) await this.callback();
+      // this.model.binding = feature.bindings[0];
+      // if (this.callback) await this.callback();
     } finally {
       feature.dirty = false;
       this.loadingStatus.state = 'idle';
@@ -272,7 +280,7 @@ export class Studio {
       Object.fromEntries(
         this.timeline.items
           .slice(0, timelineIndex)
-          .flatMap((f) => f.bindings.map((b) => [b.name, b.getShallow()])),
+          .flatMap((f) => f.bindings.map((b) => [b.name, b])),
       ),
     );
   }

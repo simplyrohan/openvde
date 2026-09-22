@@ -29,7 +29,13 @@
 
   import { exportModel, setupEnv } from '$lib/exec-bd';
   import { defaultLines, defaultMesh } from '$lib/config.svelte';
-  import { Edge, Face } from '$lib/primitives.svelte';
+  import {
+    Binding,
+    Edge,
+    Face,
+    Model,
+    type ShallowBinding,
+  } from '$lib/primitives.svelte';
   import { Studio } from '$lib/codegen/codegen.svelte';
   import { selected } from '$lib/selected.svelte';
   import type { DraftFeature, Feature } from '$lib/codegen/tools.svelte';
@@ -54,15 +60,21 @@
     return studio;
   });
 
-  async function loadTHREEModel() {
-    if (!currentStudio) return; // maybe throw error idk
+  async function loadTHREEModel(binding: Binding<any>) {
+    // if (!binding || !binding.proxyKey) return undefined;
 
-    if (!currentStudio.model.binding || !currentStudio.model.binding.proxyKey) {
-      throw new Error(
-        'Studio model needs to be generated before export callback is called',
-      );
-    }
-    let data = await exportModel(currentStudio.model.binding.proxyKey);
+    let model = new Model();
+    model.binding = binding;
+    // if (!currentStudio) return; // maybe throw error idk
+
+    // if (!currentStudio.model.binding || !currentStudio.model.binding.proxyKey) {
+    //   throw new Error(
+    //     'Studio model needs to be generated before export callback is called',
+    //   );
+    // }
+    // let data = await exportModel(currentStudio.model.binding.proxyKey);
+    let data = await exportModel(binding.proxyKey!);
+
     // .then((data) => {
     console.log('exported model');
 
@@ -75,25 +87,20 @@
       data,
       '',
       (gltf: GLTF) => {
-        currentStudio.model.threeChildren = []; // todo: destroy them somehow?
+        model.threeChildren = []; // todo: destroy them somehow?
 
         let faceCount = 0;
         let edgeCount = 0;
         for (let child of gltf.scene.children) {
           if (child instanceof THREE.Mesh) {
-            let face = new Face(
-              child.name,
-              currentStudio.model,
-              child,
-              faceCount,
-            );
+            let face = new Face(child.name, model, child, faceCount);
 
             child.userData.face = face;
             (child.geometry as THREE.BufferGeometry).computeVertexNormals();
             child.material = defaultMesh;
             child.renderOrder = 0;
 
-            currentStudio.model.threeChildren.push(face);
+            model.threeChildren.push(face);
 
             faceCount++;
           } else if (child instanceof THREE.LineSegments) {
@@ -106,15 +113,10 @@
             const geometry = new LineSegmentsGeometry().fromLineSegments(ls);
             const line = new LineSegments2(geometry, defaultLines);
 
-            let edge = new Edge(
-              child.name,
-              currentStudio.model,
-              line,
-              edgeCount,
-            );
+            let edge = new Edge(child.name, model, line, edgeCount);
             line.userData.edge = edge;
             line.renderOrder = 2;
-            currentStudio.model.threeChildren.push(edge);
+            model.threeChildren.push(edge);
 
             edgeCount++;
           } else {
@@ -131,6 +133,8 @@
       },
     );
     console.timeEnd('parsed model in');
+
+    return model;
   }
 
   let draftFeature: { draft?: DraftFeature; boundTo?: Feature } = $state({});
@@ -155,34 +159,34 @@
   let script = $derived(currentStudio!.exportStudio());
 
   let loader = new GLTFLoader();
-  $effect(() => {
-    if (!currentStudio) return;
+  // $effect(() => {
+  //   if (!currentStudio) return;
 
-    // elevates pyproxy to mesh
-    console.log('proxy update for model');
-    if (!currentStudio.model.binding?.proxyKey) {
-      console.warn('no proxy for model, not exporting');
-      return;
-    }
+  //   // elevates pyproxy to mesh
+  //   console.log('proxy update for model');
+  //   if (!currentStudio.model.binding?.proxyKey) {
+  //     console.warn('no proxy for model, not exporting');
+  //     return;
+  //   }
 
-    console.info('exporting model');
+  //   console.info('exporting model');
 
-    if (currentStudio.callback)
-      currentStudio.callback().catch((e) => {
-        throw new Error(e as string);
-      });
-  });
+  //   if (currentStudio.callback)
+  //     currentStudio.callback().catch((e) => {
+  //       throw new Error(e as string);
+  //     });
+  // });
 
   // clear selected on model change
-  $effect(() => {
-    if (!currentStudio) return;
+  // $effect(() => {
+  //   if (!currentStudio) return;
 
-    currentStudio.model.threeChildren; // eslint-disable-line @typescript-eslint/no-unused-expressions
+  //   currentStudio.model.threeChildren; // eslint-disable-line @typescript-eslint/no-unused-expressions
 
-    console.log('clearing selected faces');
-    selected.faces = [];
-    selected.edges = [];
-  });
+  //   console.log('clearing selected faces');
+  //   selected.faces = [];
+  //   selected.edges = [];
+  // });
 
   let toolbars: ToolGroup[][] = [toolGroups];
 </script>
@@ -192,7 +196,17 @@
 {:else}
   <Viewer2>
     <Scene>
-      <ModelViewer model={currentStudio.model.threeChildren} />
+      {#await currentStudio.entities then entities}
+        {#each entities as entity}
+          {#if entity}
+            {#if entity instanceof Model}
+              <ModelViewer model={entity.threeChildren} />
+            {:else}
+              {console.warn('unknown entity type')}
+            {/if}
+          {/if}
+        {/each}
+      {/await}
     </Scene>
   </Viewer2>
 
@@ -213,14 +227,14 @@
   {/if}
 
   <span class="bottom-left">
-  <Timeline
-    studio={currentStudio}
-    bind:draft={draftFeature.draft}
-    bind:boundTo={draftFeature.boundTo}
-  />
+    <Timeline
+      studio={currentStudio}
+      bind:draft={draftFeature.draft}
+      bind:boundTo={draftFeature.boundTo}
+    />
 
-  <Primitives bindings={currentStudio.bindings} />
-</span>
+    <Primitives bindings={currentStudio.bindings} />
+  </span>
 
   <LoadingSpinner studio={currentStudio} />
 
@@ -260,13 +274,12 @@
   }
 
   .bottom-left {
-      position: absolute;
-      bottom: 2rem;
-      left: 2rem;
+    position: absolute;
+    bottom: 2rem;
+    left: 2rem;
 
-      display: flex;
+    display: flex;
 
-      gap: 1rem;
-
+    gap: 1rem;
   }
 </style>

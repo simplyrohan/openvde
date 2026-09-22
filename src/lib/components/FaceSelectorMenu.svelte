@@ -18,13 +18,13 @@
   }: { studio: Studio; value: Expression<ShallowFace[]> | undefined } =
     $props();
 
-  onMount(() => {
+  onMount(async () => {
     if (!value) {
       console.log('no value, creating new expression');
       value = new Expression(faceSelector, []);
     } else {
       // get full faces from shallow
-      selected.faces = studio.model.threeChildren.filter(
+      selected.faces = (await studio.entities)[0].threeChildren.filter(
         (f) => value!.fields.some((v) => v.id === f.id) && f.type == 'face',
       );
     }

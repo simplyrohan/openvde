@@ -65,7 +65,7 @@ export async function exportModel(model: string) {
     return await py.exportModel(model);
   } else {
     return await new Promise<ArrayBuffer>((resolve) => {
-      ws.send(JSON.stringify({ type: 'exportModel', model }));
+      ws.send(JSON.stringify({ type: 'exportModel', model: model }));
       const onMessage: (event: MessageEvent) => void = (event) => {
         ws.removeEventListener('message', onMessage);
         const data = event.data.arrayBuffer();

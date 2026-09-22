@@ -32,6 +32,7 @@ async def connection(websocket: ServerConnection):
                 try:
                     exec(data["snippet"], globs) # todo: this is a huge security vuln, use sandboxing
                 except Exception as e:
+                    print("error", e)
                     await websocket.send(json.dumps({"type": "error", "error": str(e)}))
                     continue
 
@@ -46,6 +47,7 @@ async def connection(websocket: ServerConnection):
                 await websocket.send(json.dumps({"type": "snippetRun", "binds": binds}))
 
             elif data["type"] == "exportModel":
+                print("got", data)
                 print(f"Exporting model: {data['model']}")
                 model = proxyRegistry[websocket.id][data["model"]]
                 path = pathlib.Path(f"/tmp/part_{data['model']}.glb")
