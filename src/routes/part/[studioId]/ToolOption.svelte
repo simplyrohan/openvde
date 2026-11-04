@@ -26,12 +26,13 @@
     <Tooltip.Root delayDuration={200}>
       <Tooltip.Trigger data-feature>
         <DefaultIcon
-          class="iconior"
           onclick={() => {
             draft = new DraftFeature(toolGroup.tools[0], [
               new Binding('model'),
             ]);
           }}
+          strokeWidth={1.2}
+          absoluteStrokeWidth
         />
       </Tooltip.Trigger>
       <Tooltip.Content sideOffset={24}>
@@ -88,7 +89,7 @@
                                 isOpen = false;
                               }}
                             >
-                              <Icon class="iconior" />
+                              <Icon strokeWidth={1.2} absoluteStrokeWidth />
                               <span>{tool.toolName}</span>
                             </Command.Item>
                           {/each}

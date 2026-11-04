@@ -1,4 +1,4 @@
-import { CubeDotsIcon } from '@indaco/svelte-iconoir/cube-dots';
+import { Cuboid } from '@lucide/svelte';
 import { defineTool, Feature } from '../tools.svelte';
 import { ast, type Constant } from 'py-ast';
 import { Binding, getBindingAST } from '../../primitives.svelte';
@@ -12,7 +12,7 @@ const boxFields = [
 
 export const boxTool = defineTool({
   toolName: 'Box',
-  icon: CubeDotsIcon,
+  icon: Cuboid,
 
   fields: boxFields,
 

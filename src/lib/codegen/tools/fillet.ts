@@ -1,4 +1,4 @@
-import { Fillet3dIcon } from '@indaco/svelte-iconoir/fillet-3d';
+import { SquareRoundCorner } from '@lucide/svelte';
 import { defineTool, Feature, type ToolDefinition } from '../tools.svelte';
 import { ast, type Constant } from 'py-ast';
 import { Binding, getBindingAST } from '../../primitives.svelte';
@@ -12,7 +12,7 @@ const filletFields = [
 
 export const filletTool: ToolDefinition<typeof filletFields> = defineTool({
   toolName: 'Fillet',
-  icon: Fillet3dIcon,
+  icon: SquareRoundCorner,
 
   fields: filletFields,
 
