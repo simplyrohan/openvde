@@ -13,3 +13,5 @@ vite.config.ts.timestamp-*
 .wrangler
 
 __pycache__/
+
+.agents/

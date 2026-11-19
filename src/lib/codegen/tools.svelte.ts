@@ -4,10 +4,11 @@ import type { StmtNode } from 'py-ast';
 import { type LoadContext } from './codegen.svelte';
 import { Binding } from '$lib/primitives.svelte';
 import type { Model } from '$lib/primitives.svelte';
-import { defaultsFor, valuesSchema, type Field, type ValuesOf } from './fields';
+// import { defaultsFor, valuesSchema, type Field, type ValuesOf } from './fields';
+import { type Expression } from './expressions.svelte';
 
 // Implementations for tools
-export interface ToolDefinition<Fs extends readonly Field[]> {
+export interface ToolDefinition<Fs extends readonly Expression<any>[]> {
   readonly toolName: string;
   readonly icon: Component<LucideProps>;
 
@@ -78,7 +79,7 @@ export class DraftFeature<Fs extends readonly Field[] = readonly Field[]> {
 
   // Safe way to turn partial into full field set
   validateDraftContext(): Feature<Fs> | false {
-    console.log(this.bindings)
+    console.log(this.bindings);
     if (!this.bindings) return false;
 
     const result = valuesSchema(this.tool.fields).safeParse(this.fields);
