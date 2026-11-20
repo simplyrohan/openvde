@@ -6,7 +6,7 @@
   import { getBindingAST, type ShallowFace } from '$lib/primitives.svelte';
   import type { Expression } from '../expressions.svelte';
 
-  class FaceExpr implements Expression<ShallowFace[]> {
+  export class FaceExpr implements Expression<ShallowFace[]> {
     fields: ShallowFace[];
 
     constructor(value: ShallowFace[]) {
@@ -145,7 +145,7 @@
 </div>
 
 <style lang="scss">
-  @use '../../styles/abstracts' as *;
+  @use '../../../styles/abstracts' as *;
 
   .face-selector {
     display: flex;

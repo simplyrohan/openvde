@@ -2,12 +2,16 @@ import { Cuboid } from '@lucide/svelte';
 import { defineTool, Feature } from '../tools.svelte';
 import { ast, type Constant } from 'py-ast';
 import { Binding, getBindingAST } from '../../primitives.svelte';
-import { numberField } from '../fields';
+import { ExprField } from '../fields';
+import UnitNumber, { NumberExpr } from '../expressions/UnitNumber.svelte';
 
 const boxFields = [
-  numberField({ key: 'width', label: 'Width', default: 10 }),
-  numberField({ key: 'length', label: 'Length', default: 10 }),
-  numberField({ key: 'thickness', label: 'Thickness', default: 10 }),
+  // numberField({ key: 'width', label: 'Width', default: 10 }),
+  // numberField({ key: 'length', label: 'Length', default: 10 }),
+  // numberField({ key: 'thickness', label: 'Thickness', default: 10 }),
+  new ExprField(NumberExpr, 'width', 'Width'),
+  new ExprField(NumberExpr, 'length', 'length'),
+  new ExprField(NumberExpr, 'thickness', 'thickness'),
 ] as const;
 
 export const boxTool = defineTool({
@@ -21,9 +25,9 @@ export const boxTool = defineTool({
       ast.Assign(
         [getBindingAST(bindings[0])],
         ast.Call(ast.Name('Box'), [
-          ast.Constant(values.width),
-          ast.Constant(values.length),
-          ast.Constant(values.thickness),
+          values.width.toAst(),
+          values.length.toAst(),
+          values.thickness.toAst(),
         ]),
       ),
     ];
@@ -40,7 +44,7 @@ export const boxTool = defineTool({
 
     const assignee = ast[0].targets[0];
 
-    if (assignee.nodeType != "Name") {
+    if (assignee.nodeType != 'Name') {
       throw new Error('box statement must assign to a simple name');
     }
 
@@ -66,11 +70,15 @@ export const boxTool = defineTool({
 
     const [width, length, thickness] = boxCall.args;
 
-    const feature = new Feature<typeof boxFields>(boxTool, {
-      width: (width as Constant).value as number,
-      length: (length as Constant).value as number,
-      thickness: (thickness as Constant).value as number,
-    }, [new Binding(assignee.id)]);
+    const feature = new Feature<typeof boxFields>(
+      boxTool,
+      {
+        width: new NumberExpr((width as Constant).value as number),
+        length: new NumberExpr((length as Constant).value as number),
+        thickness: new NumberExpr((thickness as Constant).value as number),
+      },
+      [new Binding(assignee.id)],
+    );
 
     ctx.symbols[feature.bindings[0].name] = {
       binding: feature.bindings[0],

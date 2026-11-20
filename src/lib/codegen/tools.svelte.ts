@@ -3,12 +3,11 @@ import type { Component } from 'svelte';
 import type { StmtNode } from 'py-ast';
 import { type LoadContext } from './codegen.svelte';
 import { Binding } from '$lib/primitives.svelte';
-import type { Model } from '$lib/primitives.svelte';
 // import { defaultsFor, valuesSchema, type Field, type ValuesOf } from './fields';
-import { type Expression } from './expressions.svelte';
+import type { Field, ValuesOf } from './fields';
 
 // Implementations for tools
-export interface ToolDefinition<Fs extends readonly Expression<any>[]> {
+export interface ToolDefinition<Fs extends readonly Field<any>[]> {
   readonly toolName: string;
   readonly icon: Component<LucideProps>;
 
@@ -26,7 +25,7 @@ export interface ToolDefinition<Fs extends readonly Expression<any>[]> {
 }
 
 // Instance of a tool
-export class Feature<Fs extends readonly Field[] = readonly Field[]> {
+export class Feature<Fs extends readonly Field<any>[] = readonly Field<any>[]> {
   id: string = crypto.randomUUID().replace(/-/g, '');
   fields: ValuesOf<Fs>;
 
@@ -66,7 +65,7 @@ export class Feature<Fs extends readonly Field[] = readonly Field[]> {
   }
 }
 
-export class DraftFeature<Fs extends readonly Field[] = readonly Field[]> {
+export class DraftFeature<Fs extends readonly Field<any>[] = readonly Field<any>[]> {
   // tool: ToolDefinition<Fs>;
   fields: Partial<ValuesOf<Fs>>;
 
@@ -74,7 +73,8 @@ export class DraftFeature<Fs extends readonly Field[] = readonly Field[]> {
     public tool: ToolDefinition<Fs>,
     public bindings?: Binding<any>[],
   ) {
-    this.fields = $state(defaultsFor(tool.fields));
+    // this.fields = $state(defaultsFor(tool.fields));
+    this.fields = $state({})
   }
 
   // Safe way to turn partial into full field set
@@ -82,11 +82,13 @@ export class DraftFeature<Fs extends readonly Field[] = readonly Field[]> {
     console.log(this.bindings);
     if (!this.bindings) return false;
 
-    const result = valuesSchema(this.tool.fields).safeParse(this.fields);
+    // const result = valuesSchema(this.tool.fields).safeParse(this.fields);
 
-    if (result.success) {
-      return new Feature(this.tool, result.data as ValuesOf<Fs>, this.bindings);
-    }
+
+    // if (result.success) {
+    // todo: field validation
+    return new Feature(this.tool, this.fields, this.bindings);
+    // }
     return false;
   }
 }

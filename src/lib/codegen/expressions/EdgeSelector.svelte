@@ -10,7 +10,7 @@
   } from '$lib/primitives.svelte';
   import type { Expression } from '../expressions.svelte';
 
-  class EdgeExpr implements Expression<ShallowEdge[]> {
+  export class EdgeExpr implements Expression<ShallowEdge[]> {
     fields: ShallowEdge[];
 
     constructor(value: ShallowEdge[]) {
@@ -82,7 +82,7 @@
 
     validate() {
       return typeof this.fields == 'number';
-    }
+      }
   }
 </script>
 
@@ -126,7 +126,7 @@
 </div>
 
 <style lang="scss">
-  @use '../../styles/abstracts' as *;
+  @use '../../../styles/abstracts' as *;
 
   .edge-selector {
     display: flex;

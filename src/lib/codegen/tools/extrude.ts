@@ -2,29 +2,29 @@ import { Box } from '@lucide/svelte';
 import { defineTool, Feature, type ToolDefinition } from '../tools.svelte';
 import { ast, type Constant, type ExprNode } from 'py-ast';
 import { Binding, getBindingAST } from '../../primitives.svelte';
-import { faceSelector } from '../expressions/faceSelector';
-import { facesField, numberField, selectField } from '../fields';
+// import { faceSelector } from '../expressions/faceSelector';
+// import { facesField, numberField, selectField } from '../fields';
 
 const extrudeFields = [
-  selectField({
-    key: 'operation',
-    label: 'Operation',
-    options: [
-      { label: 'Add', value: 'Add' },
-      { label: 'Subtract', value: 'Sub' },
-      { label: 'Intersect', value: 'BitAnd' },
-    ],
-    default: 'Add',
-  }),
-  facesField({ key: 'faces', label: 'Faces' }),
-  numberField({ key: 'length', label: 'Length', default: 10 }),
+  // selectField({
+  //   key: 'operation',
+  //   label: 'Operation',
+  //   options: [
+  //     { label: 'Add', value: 'Add' },
+  //     { label: 'Subtract', value: 'Sub' },
+  //     { label: 'Intersect', value: 'BitAnd' },
+  //   ],
+  //   default: 'Add',
+  // }),
+  // facesField({ key: 'faces', label: 'Faces' }),
+  // numberField({ key: 'length', label: 'Length', default: 10 }),
 ] as const;
 
 export const extrudeTool: ToolDefinition<typeof extrudeFields> = defineTool({
   toolName: 'Extrude',
   icon: Box,
 
-  fields: extrudeFields,
+  fields: [null] as const,
 
   toAst(values, bindings) {
     // console.log(bindings);

@@ -1,16 +1,19 @@
 <script lang="ts">
   // import { currentFeature } from '$lib/featureMenu.svelte';
-  import { type Field } from '$lib/codegen/fields';
-  import FaceSelectorMenu from './FaceSelectorMenu.svelte';
-  import EdgeSelectorMenu from './EdgeSelectorMenu.svelte';
+  import { ExprField, type Field } from '$lib/codegen/fields';
+  import FaceSelector from '../codegen/expressions/FaceSelector.svelte';
+  import EdgeSelector from '../codegen/expressions/EdgeSelector.svelte';
   import { X } from '@lucide/svelte';
   import { fly } from 'svelte/transition';
   import { backOut } from 'svelte/easing';
   import type { ShallowFace, ShallowEdge } from '$lib/primitives.svelte';
-  import { Expression } from '$lib/codegen/expressions.svelte';
+  // import { Expression } from '$lib/codegen/expressions.svelte';
   import type { DraftFeature, Feature } from '$lib/codegen/tools.svelte';
   import type { Studio } from '$lib/codegen/codegen.svelte';
   import StudioSelectorMenu from './StudioSelectorMenu.svelte';
+  import UnitNumber, {
+    NumberExpr,
+  } from '$lib/codegen/expressions/UnitNumber.svelte';
 
   let {
     draft,
@@ -29,7 +32,7 @@
   let disabled = $derived(draft?.validateDraftContext() == false);
 </script>
 
-{#snippet parameter(field: Field)}
+{#snippet parameter(field: Field<any>)}
   {#if draft}
     {#if field.showIf ? field.showIf(draft.fields) : true}
       <label for={field.key}>
@@ -39,7 +42,13 @@
           <hr /></b
         >
 
-        {#if field.type == 'group'}
+        {#if field instanceof ExprField}
+          {#if field.expr == NumberExpr}
+            <UnitNumber expr={draft.fields[field.key]} />
+          {/if}
+        {/if}
+
+        <!-- {#if field.type == 'group'}
           <div class="field-group">
             {#each field.fields as child (child.key)}
               {@render parameter(child)}
@@ -76,7 +85,7 @@
           />
         {:else}
           <b>Unsupported field type!</b>
-        {/if}
+        {/if} -->
       </label>
     {/if}
   {/if}

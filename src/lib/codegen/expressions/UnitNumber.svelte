@@ -1,10 +1,10 @@
-<script lang="ts" module>
+<script module lang="ts">
   import { ast } from 'py-ast';
   import { type Constant } from 'py-ast';
   import { type Expression } from '../expressions.svelte';
   import { type LoadContext } from '../codegen.svelte';
 
-  class NumberExpr implements Expression<number> {
+  export class NumberExpr implements Expression<number> {
     fields: number;
 
     constructor(value: number) {
@@ -12,7 +12,6 @@
     }
 
     toAst() {
-      // if (!this.validate()) return null;
       return ast.Constant(this.fields);
     }
 
@@ -30,7 +29,8 @@
 </script>
 
 <script lang="ts">
-  let { expr }: { expr: Expression<number> } = $props();
+  // TODO: draft expressions?
+  let { expr = $bindable(new NumberExpr(0)) }: { expr: NumberExpr } = $props();
 </script>
 
 <input type="number" bind:value={expr.fields} />

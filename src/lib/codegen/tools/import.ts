@@ -2,15 +2,17 @@ import { Import } from '@lucide/svelte';
 import { defineTool, Feature } from '../tools.svelte';
 import { ast } from 'py-ast';
 import { getBindingAST } from '../../primitives.svelte';
-import { studioField } from '../fields';
+// import { studioField } from '../fields';
 
-const importFields = [studioField({ key: 'studio', label: 'Studio' })] as const;
+const importFields = [
+  // studioField({ key: 'studio', label: 'Studio' })
+] as const;
 
 export const importTool = defineTool({
   toolName: 'Import',
   icon: Import,
 
-  fields: importFields,
+  fields: [null] as const,
 
   toAst(values, bindings) {
     console.log(ast);

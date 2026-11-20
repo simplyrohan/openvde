@@ -2,19 +2,19 @@ import { SquareRoundCorner } from '@lucide/svelte';
 import { defineTool, Feature, type ToolDefinition } from '../tools.svelte';
 import { ast, type Constant } from 'py-ast';
 import { Binding, getBindingAST } from '../../primitives.svelte';
-import { edgeSelectorExpression } from '../expressions/edgeSelector';
-import { edgesField, numberField } from '../fields';
+// import { edgeSelectorExpression } from '../expressions/edgeSelector';
+// import { edgesField, numberField } from '../fields';
 
 const filletFields = [
-  edgesField({ key: 'edges', label: 'Edges' }),
-  numberField({ key: 'radius', label: 'Radius', default: 2 }),
+  // edgesField({ key: 'edges', label: 'Edges' }),
+  // numberField({ key: 'radius', label: 'Radius', default: 2 }),
 ] as const;
 
 export const filletTool: ToolDefinition<typeof filletFields> = defineTool({
   toolName: 'Fillet',
   icon: SquareRoundCorner,
 
-  fields: filletFields,
+  fields: [null] as const,
 
   toAst(values, bindings) {
     const outputBinding = bindings[0];
