@@ -1,3 +1,8 @@
+// a field instance is the definition of a tool's parameter
+// fields' have a value type, and those values are passed to the tool
+// ExprField is just a field but the value is an expression instance
+// in that case, the expression sort of acts like a wrapper for the real value
+// non-expresion fields are meant as configuration for the tool's code generator and won't appear in the final script
 import type { Expression } from './expressions.svelte';
 
 export interface Field<T> {

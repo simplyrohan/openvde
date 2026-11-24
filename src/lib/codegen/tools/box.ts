@@ -1,9 +1,10 @@
 import { Cuboid } from '@lucide/svelte';
-import { defineTool, Feature } from '../tools.svelte';
-import { ast, type Constant } from 'py-ast';
+import { Tool } from '../tools.svelte';
+import { ast, type Constant, type StmtNode } from 'py-ast';
 import { Binding, getBindingAST } from '../../primitives.svelte';
 import { ExprField } from '../fields';
 import UnitNumber, { NumberExpr } from '../expressions/UnitNumber.svelte';
+import type { LoadContext } from '../codegen.svelte';
 
 const boxFields = [
   // numberField({ key: 'width', label: 'Width', default: 10 }),
@@ -14,26 +15,29 @@ const boxFields = [
   new ExprField(NumberExpr, 'thickness', 'thickness'),
 ] as const;
 
-export const boxTool = defineTool({
-  toolName: 'Box',
-  icon: Cuboid,
+export class Box extends Tool<typeof boxFields> {
+  icon = Cuboid;
+  toolName = 'Box';
 
-  fields: boxFields,
+  static fs = boxFields;
 
-  toAst(values, bindings) {
+  toAst() {
     return [
       ast.Assign(
-        [getBindingAST(bindings[0])],
+        [getBindingAST(this.bindings[0])],
         ast.Call(ast.Name('Box'), [
-          values.width.toAst(),
-          values.length.toAst(),
-          values.thickness.toAst(),
+          this.fields.width.toAst(),
+          this.fields.length.toAst(),
+          this.fields.thickness.toAst(),
         ]),
       ),
     ];
-  },
+  }
 
-  fromAst(ast, ctx): Feature<typeof boxFields> {
+  static fromAst(
+    ast: readonly StmtNode[],
+    ctx: LoadContext,
+  ): Tool<typeof boxFields> {
     if (ast.length > 1) {
       throw new Error('box statement can only be one statement');
     }
@@ -70,8 +74,7 @@ export const boxTool = defineTool({
 
     const [width, length, thickness] = boxCall.args;
 
-    const feature = new Feature<typeof boxFields>(
-      boxTool,
+    const feature = new Box(
       {
         width: new NumberExpr((width as Constant).value as number),
         length: new NumberExpr((length as Constant).value as number),
@@ -85,5 +88,5 @@ export const boxTool = defineTool({
     };
 
     return feature;
-  },
-});
+  }
+}

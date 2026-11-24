@@ -38,7 +38,7 @@
   } from '$lib/primitives.svelte';
   import { Studio } from '$lib/codegen/codegen.svelte';
   import { selected } from '$lib/selected.svelte';
-  import type { DraftFeature, Feature } from '$lib/codegen/tools.svelte';
+  import type { DraftFeature, Tool } from '$lib/codegen/tools.svelte';
   import { currentProject } from '$lib/project.svelte';
 
   import { LoaderCircle } from '@lucide/svelte';
@@ -137,7 +137,7 @@
     return model;
   }
 
-  let draftFeature: { draft?: DraftFeature; boundTo?: Feature } = $state({});
+  let draftFeature: { draft?: DraftFeature<any>; boundTo?: Tool<any> } = $state({});
 
   // lazy load studio on tab switch
   // $effect(() => {

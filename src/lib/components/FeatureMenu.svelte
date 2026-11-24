@@ -8,7 +8,7 @@
   import { backOut } from 'svelte/easing';
   import type { ShallowFace, ShallowEdge } from '$lib/primitives.svelte';
   // import { Expression } from '$lib/codegen/expressions.svelte';
-  import type { DraftFeature, Feature } from '$lib/codegen/tools.svelte';
+  import type { DraftFeature, Tool } from '$lib/codegen/tools.svelte';
   import type { Studio } from '$lib/codegen/codegen.svelte';
   import StudioSelectorMenu from './StudioSelectorMenu.svelte';
   import UnitNumber, {
@@ -22,9 +22,9 @@
     onBeforeClose,
     onAfterClose,
   }: {
-    draft: DraftFeature | undefined;
+    draft: DraftFeature<any> | undefined;
     studio: Studio;
-    boundTo?: Feature;
+    boundTo?: Tool<any>;
     onBeforeClose?: () => void;
     onAfterClose?: () => void;
   } = $props();
@@ -97,7 +97,7 @@
     transition:fly={{ duration: 350, x: -200, opacity: 0, easing: backOut }}
   >
     <span class="title">
-      <span>{draft.tool.toolName} </span>
+      <span>{draft} </span>
       <button
         class="icon-button"
         onclick={() => {
@@ -108,7 +108,7 @@
       </button>
     </span>
     <div class="fields">
-      {#each draft.tool.fields as object (object.key)}
+      {#each draft.tool.fs as object (object.key)}
         {@render parameter(object)}
       {/each}
     </div>
@@ -127,7 +127,7 @@
         }
 
         if (boundTo) {
-          console.log('updating bound feature', validate.tool.toolName);
+          console.log('updating bound feature', validate.toolName);
           boundTo.fields = validate.fields;
         } else {
           console.log('pushing feature to timeline');
