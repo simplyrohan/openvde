@@ -1,6 +1,6 @@
 <script lang="ts" module>
   import { ast } from 'py-ast';
-  import { type List } from 'py-ast';
+  import { type ExprNode } from 'py-ast';
   import { type LoadContext } from '../codegen.svelte';
 
   import { getBindingAST, type ShallowFace } from '$lib/primitives.svelte';
@@ -32,7 +32,7 @@
       ]);
     }
 
-    fromAst(node: List, ctx: LoadContext) {
+    fromAst(node: ExprNode, ctx: LoadContext) {
       // fromAst: (ast, ctx): Expression<ShallowFace[]> | undefined => {
       if (node.nodeType != 'List') {
         throw new Error('Faces selector expression must be a list');
@@ -87,6 +87,7 @@
 <!-- UI -->
 <script lang="ts">
   import type { Studio } from '$lib/codegen/codegen.svelte';
+  import { Model, type Face } from '$lib/primitives.svelte';
   // todo: onmount if no values then inherit selected, otherwise overwrite selected.
   // todo: errors if invalid binding
   // features and selectors hold shallow faces
@@ -108,8 +109,12 @@
       value = new FaceExpr([]);
     } else {
       // get full faces from shallow
-      selected.faces = (await studio.entities)[0].threeChildren.filter(
-        (f) => value!.fields.some((v) => v.id === f.id) && f.type == 'face',
+      const model = (await studio.entities)[0];
+      if (!(model instanceof Model)) {
+        throw new Error('Face selection requires a model');
+      }
+      selected.faces = model.threeChildren.filter(
+        (f): f is Face => f.type == 'face' && value!.fields.some((v) => v.id === f.id),
       );
     }
   });

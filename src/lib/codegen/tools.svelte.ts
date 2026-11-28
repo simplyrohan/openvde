@@ -11,7 +11,7 @@ export abstract class Tool<
   static icon: Component<LucideProps>;
   static toolName: string;
 
-  static fs: Field<any>[];
+  static fs: readonly Field<any>[];
 
   id: string = crypto.randomUUID().replace(/-/g, '');
   fields: ValuesOf<Fs>;

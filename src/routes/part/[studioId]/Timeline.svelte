@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { Studio } from '$lib/codegen/codegen.svelte';
-  import { DraftFeature, Tool } from '$lib/codegen/tools.svelte';
+  import { DraftFeature, Tool, type ToolConstructor } from '$lib/codegen/tools.svelte';
   import { LoaderCircle } from '@lucide/svelte';
   import { flip } from 'svelte/animate';
   import { cubicOut } from 'svelte/easing';
@@ -25,7 +25,7 @@
       animate:flip={{ duration: 250, easing: cubicOut }}
       onclick={() => {
         draft = new DraftFeature(
-          feature.constructor as new (...args: any[]) => typeof feature,
+          feature.constructor as ToolConstructor<typeof feature>,
           feature.bindings,
         );
         draft.fields = feature.fields;

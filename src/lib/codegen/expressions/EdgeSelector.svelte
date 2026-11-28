@@ -1,6 +1,6 @@
 <script lang="ts" module>
   import { ast } from 'py-ast';
-  import { type List } from 'py-ast';
+  import { type ExprNode } from 'py-ast';
   import { type LoadContext } from '../codegen.svelte';
 
   import {
@@ -34,7 +34,7 @@
       ]);
     }
 
-    fromAst(node: List, ctx: LoadContext) {
+    fromAst(node: ExprNode, ctx: LoadContext) {
       if (node.nodeType != 'List') {
         throw new Error('edges selector expression must be a list');
       }

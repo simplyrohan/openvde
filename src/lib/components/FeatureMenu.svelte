@@ -40,7 +40,7 @@
 
         {#if field instanceof ExprField}
           {#if field.expr == NumberExpr}
-            <UnitNumber bind:expr={draft.fields[field.key]} />
+            <UnitNumber bind:expr={draft.fields[field.key] as NumberExpr | undefined} />
           {/if}
         {/if}
 

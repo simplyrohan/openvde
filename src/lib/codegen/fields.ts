@@ -14,12 +14,12 @@ export interface Field<T> {
   showIf?: (_values: Record<string, any>) => boolean;
 }
 
-export class ExprField<T> implements Field<Expression<T>> {
+export class ExprField<T extends Expression<any>, K extends string> implements Field<T> {
   constructor(
-    public expr: T,
-    public key: string,
+    public expr: new (...args: any[]) => T,
+    public key: K,
     public label: string,
-    public defaultValue?: () => Expression<T>,
+    public defaultValue?: () => T,
     public showIf?: (_values: Record<string, any>) => boolean,
   ) {}
 }
