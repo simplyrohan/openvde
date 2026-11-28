@@ -6,7 +6,6 @@
   import {
     getBindingAST,
     type ShallowEdge,
-    type ShallowFace,
   } from '$lib/primitives.svelte';
   import type { Expression } from '../expressions.svelte';
 

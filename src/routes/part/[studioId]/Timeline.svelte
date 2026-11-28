@@ -1,7 +1,6 @@
 <script lang="ts">
   import type { Studio } from '$lib/codegen/codegen.svelte';
   import { DraftFeature, Tool } from '$lib/codegen/tools.svelte';
-  import { Binding } from '$lib/primitives.svelte';
   import { LoaderCircle } from '@lucide/svelte';
   import { flip } from 'svelte/animate';
   import { cubicOut } from 'svelte/easing';

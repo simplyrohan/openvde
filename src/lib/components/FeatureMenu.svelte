@@ -1,16 +1,12 @@
-<script lang="ts">
+<script lang="ts" generics="T extends Tool<any>">
   // import { currentFeature } from '$lib/featureMenu.svelte';
   import { ExprField, type Field } from '$lib/codegen/fields';
-  import FaceSelector from '../codegen/expressions/FaceSelector.svelte';
-  import EdgeSelector from '../codegen/expressions/EdgeSelector.svelte';
   import { X } from '@lucide/svelte';
   import { fly } from 'svelte/transition';
   import { backOut } from 'svelte/easing';
-  import type { ShallowFace, ShallowEdge } from '$lib/primitives.svelte';
   // import { Expression } from '$lib/codegen/expressions.svelte';
   import type { DraftFeature, Tool } from '$lib/codegen/tools.svelte';
   import type { Studio } from '$lib/codegen/codegen.svelte';
-  import StudioSelectorMenu from './StudioSelectorMenu.svelte';
   import UnitNumber, {
     NumberExpr,
   } from '$lib/codegen/expressions/UnitNumber.svelte';
@@ -22,9 +18,9 @@
     onBeforeClose,
     onAfterClose,
   }: {
-    draft: DraftFeature<any> | undefined;
+    draft: DraftFeature<T> | undefined;
     studio: Studio;
-    boundTo?: Tool<any>;
+    boundTo?: T;
     onBeforeClose?: () => void;
     onAfterClose?: () => void;
   } = $props();
@@ -44,7 +40,7 @@
 
         {#if field instanceof ExprField}
           {#if field.expr == NumberExpr}
-            <UnitNumber expr={draft.fields[field.key]} />
+            <UnitNumber bind:expr={draft.fields[field.key]} />
           {/if}
         {/if}
 
@@ -97,7 +93,7 @@
     transition:fly={{ duration: 350, x: -200, opacity: 0, easing: backOut }}
   >
     <span class="title">
-      <span>{draft} </span>
+      <span>{draft.tool.toolName} </span>
       <button
         class="icon-button"
         onclick={() => {

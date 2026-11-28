@@ -1,3 +1,4 @@
+<!-- Popup menu for toolbar -->
 <script lang="ts">
   import { type ToolGroup } from '$lib/codegen/tools';
   // import type { ToolDefinition } from "$lib/codegen/tools.svelte";
@@ -12,7 +13,7 @@
   let {
     toolGroup,
     draft = $bindable(),
-  }: { toolGroup: ToolGroup; draft: DraftFeature | undefined } = $props();
+  }: { toolGroup: ToolGroup; draft: DraftFeature<any> | undefined } = $props();
 
   let DefaultIcon = $derived(toolGroup.tools[0].icon); // svelte needs a better way to have dynamic components or I'm being stupid, idk
 

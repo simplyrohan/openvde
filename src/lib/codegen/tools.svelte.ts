@@ -1,7 +1,6 @@
 import { type LucideProps } from '@lucide/svelte';
 import type { Component } from 'svelte';
 import type { StmtNode } from 'py-ast';
-import { type LoadContext } from './codegen.svelte';
 import { Binding } from '$lib/primitives.svelte';
 // import { defaultsFor, valuesSchema, type Field, type ValuesOf } from './fields';
 import type { Field, ValuesOf } from './fields';
@@ -9,10 +8,10 @@ import type { Field, ValuesOf } from './fields';
 export abstract class Tool<
   Fs extends readonly Field<any>[] = readonly Field<any>[],
 > {
-  abstract icon: Component<LucideProps>;
-  abstract toolName: string;
+  static icon: Component<LucideProps>;
+  static toolName: string;
 
-  // static fs: Fs;
+  static fs: Field<any>[];
 
   id: string = crypto.randomUUID().replace(/-/g, '');
   fields: ValuesOf<Fs>;
@@ -23,6 +22,14 @@ export abstract class Tool<
   dirty = true; // shouldn't need to be state i think
 
   state: 'idle' | 'regening' = $state('idle');
+
+  get icon() {
+    return (this.constructor as typeof Tool).icon;
+  }
+
+  get toolName() {
+    return (this.constructor as typeof Tool).toolName;
+  }
 
   constructor(
     fields: ValuesOf<Fs>,
@@ -53,19 +60,28 @@ export abstract class Tool<
   }
 }
 
+// feels very jank but oh well
+export type ToolConstructor<T extends Tool<any> = Tool<any>> = {
+  new (fields: T['fields'], bindings: Binding<any>[]): T;
+} & Pick<typeof Tool, keyof typeof Tool>;
+
 export class DraftFeature<T extends Tool> {
   // tool: ToolDefinition<Fs>;
   fields: Partial<T['fields']>;
 
   constructor(
-    public tool: new (
-      fields: T['fields'],
-      bindings: Binding<any>[],
-    ) => T,
+    public tool: ToolConstructor<T>,
     public bindings?: Binding<any>[],
   ) {
     // this.fields = $state(defaultsFor(tool.fields));
-    this.fields = $state({});
+    this.fields = $state(
+      Object.fromEntries(
+        tool.fs.map(f => [
+          f.key,
+          f.defaultValue ? f.defaultValue() : undefined,
+        ]),
+      ) as Partial<T['fields']>, // object.fromEntries loses keys type
+    );
   }
 
   // Safe way to turn partial into full field set

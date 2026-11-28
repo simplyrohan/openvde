@@ -9,18 +9,21 @@ export interface Field<T> {
   key: string;
   label: string;
 
+  defaultValue?: () => T;
+
   showIf?: (_values: Record<string, any>) => boolean;
 }
 
-export class ExprField<T extends Expression<any>> implements Field<T> {
+export class ExprField<T> implements Field<Expression<T>> {
   constructor(
     public expr: T,
     public key: string,
     public label: string,
+    public defaultValue?: () => Expression<T>,
     public showIf?: (_values: Record<string, any>) => boolean,
   ) {}
 }
 
 export type ValuesOf<F extends readonly Field<any>[]> = {
-  [P in F[number] as P["key"]]: P extends Field<infer T> ? T : never;
+  [P in F[number] as P['key']]: P extends Field<infer T> ? T : never;
 };

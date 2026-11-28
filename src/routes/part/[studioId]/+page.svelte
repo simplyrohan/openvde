@@ -34,10 +34,8 @@
     Edge,
     Face,
     Model,
-    type ShallowBinding,
   } from '$lib/primitives.svelte';
   import { Studio } from '$lib/codegen/codegen.svelte';
-  import { selected } from '$lib/selected.svelte';
   import type { DraftFeature, Tool } from '$lib/codegen/tools.svelte';
   import { currentProject } from '$lib/project.svelte';
 

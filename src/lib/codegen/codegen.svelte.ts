@@ -3,8 +3,6 @@ import type { Module } from 'py-ast';
 import { Tool } from './tools.svelte';
 import { runSnippet } from '$lib/exec-bd';
 import { Primitive, type ShallowModel } from '$lib/primitives.svelte';
-import { extrudeTool } from './tools/extrude';
-import { filletTool } from './tools/fillet';
 import { Box } from './tools/box';
 import { Binding, type ShallowBinding } from '../primitives.svelte';
 // import type { Field } from './fields';
@@ -83,7 +81,7 @@ export class Studio {
     this.loadingStatus.state = 'regening';
     this.loadingStatus.currentFeature = feature;
 
-    console.log(`checking if ${feature} needs regeneration`);
+    console.log(`checking if ${feature.toolName} needs regeneration`);
 
     const featureAST = feature.toAst();
     const mod = {
@@ -143,7 +141,7 @@ export class Studio {
 
     if (!feature.dirty) {
       console.log(
-        `skipping feature ${feature} because it hasn't been marked dirty`,
+        `skipping feature ${feature.toolName} because it hasn't been marked dirty`,
       );
       this.loadingStatus.state = 'idle';
 
@@ -151,7 +149,7 @@ export class Studio {
     }
 
     console.log(
-      `regenerating feature ${feature} because it has been marked dirty`,
+      `regenerating feature ${feature.toolName} because it has been marked dirty`,
     );
     feature.state = 'regening';
 

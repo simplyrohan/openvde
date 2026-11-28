@@ -3,7 +3,7 @@ import { Tool } from '../tools.svelte';
 import { ast, type Constant, type StmtNode } from 'py-ast';
 import { Binding, getBindingAST } from '../../primitives.svelte';
 import { ExprField } from '../fields';
-import UnitNumber, { NumberExpr } from '../expressions/UnitNumber.svelte';
+import { NumberExpr } from '../expressions/UnitNumber.svelte';
 import type { LoadContext } from '../codegen.svelte';
 
 const boxFields = [
@@ -16,12 +16,13 @@ const boxFields = [
 ] as const;
 
 export class Box extends Tool<typeof boxFields> {
-  icon = Cuboid;
-  toolName = 'Box';
+  static icon = Cuboid;
+  static toolName = 'Box';
 
   static fs = boxFields;
 
   toAst() {
+    console.log(this.fields)
     return [
       ast.Assign(
         [getBindingAST(this.bindings[0])],

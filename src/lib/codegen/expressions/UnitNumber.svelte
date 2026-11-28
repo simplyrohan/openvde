@@ -15,7 +15,7 @@
       return ast.Constant(this.fields);
     }
 
-    fromAst(node: Constant, ctx: LoadContext) {
+    fromAst(node: Constant, _: LoadContext) {
       if (typeof node.value != 'number') {
         throw new TypeError('expected number value for unitNumber parsing');
       }
@@ -30,7 +30,11 @@
 
 <script lang="ts">
   // TODO: draft expressions?
-  let { expr = $bindable(new NumberExpr(0)) }: { expr: NumberExpr } = $props();
+  let { expr = $bindable() }: { expr: NumberExpr | undefined } = $props();
+
+  if (expr === undefined) { // not using a default binding bc reasons
+    expr = new NumberExpr(0);
+  }
 </script>
 
 <input type="number" bind:value={expr.fields} />
