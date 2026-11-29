@@ -35,16 +35,17 @@ export class Studio {
   fileHandle: FileSystemFileHandle;
   projectName: string;
 
-  bindings: Binding<any>[] = $derived(
-    this.getBindings(this.timeline.index),
-  ); // reacts to change in index or change in features
+  bindings: Binding<any>[] = $derived(this.getBindings(this.timeline.index)); // reacts to change in index or change in features
 
   entities: Promise<(Primitive<any> | undefined)[]> = $derived(
     this.callback
-      ? Promise.all(this.bindings.map((b) => b.proxyKey ? this.callback!(b) : undefined))
-      : Promise.resolve([])
+      ? Promise.all(
+          this.bindings.map((b) =>
+            b.proxyKey ? this.callback!(b) : undefined,
+          ),
+        )
+      : Promise.resolve([]),
   );
-
 
   constructor(file: FileSystemFileHandle) {
     this.fileHandle = $state(file);
@@ -235,7 +236,7 @@ export class Studio {
               //
               // const extrude = extrudeTool.fromAst([node], ctx);
               // if (!extrude) {
-                throw new Error('failed to generate extrude');
+              throw new Error('failed to generate extrude');
               // }
               // studio.timeline.items.push(extrude);
             } else {
@@ -249,7 +250,7 @@ export class Studio {
           if (node.value.func.id == 'fillet') {
             // const fillet = filletTool.fromAst([node], ctx);
             // if (!fillet) {
-              throw new Error('failed to generate fillet');
+            throw new Error('failed to generate fillet');
             // }
             // studio.timeline.items.push(fillet);
           } else if (node.value.func.id == 'Box') {

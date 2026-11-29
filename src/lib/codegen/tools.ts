@@ -8,7 +8,7 @@ import { Extrude } from './tools/extrude';
 
 export interface ToolGroup {
   name: string;
-  tools: (ToolConstructor<any>)[];
+  tools: ToolConstructor<any>[];
 }
 
 export const toolGroups: ToolGroup[] = [

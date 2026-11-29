@@ -35,10 +35,7 @@ export class Box extends Tool<typeof boxFields> {
     ];
   }
 
-  static fromAst(
-    ast: readonly StmtNode[],
-    ctx: LoadContext,
-  ): Tool<typeof boxFields> {
+  static fromAst(ast: readonly StmtNode[], ctx: LoadContext): Box {
     if (ast.length > 1) {
       throw new Error('box statement can only be one statement');
     }

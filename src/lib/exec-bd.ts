@@ -35,28 +35,30 @@ export async function runSnippet(
   if (MODE === 'web') {
     return await py.runSnippet(snippet, deps, bindings);
   } else {
-    return await new Promise<Record<string, PyProxyKey<any>>>((resolve, error) => {
-      ws.send(JSON.stringify({ type: 'runSnippet', snippet, deps, bindings }));
-      const onMessage: (event: MessageEvent) => void = (event) => {
-        ws.removeEventListener('message', onMessage);
+    return await new Promise<Record<string, PyProxyKey<any>>>(
+      (resolve, error) => {
+        ws.send(
+          JSON.stringify({ type: 'runSnippet', snippet, deps, bindings }),
+        );
+        const onMessage: (event: MessageEvent) => void = (event) => {
+          ws.removeEventListener('message', onMessage);
 
-        // todo: trpc for message types
+          // todo: trpc for message types
 
-        console.log(event.data);
-        const data = JSON.parse(event.data);
-        if (data.type === 'snippetRun') {
-          console.log('snippetRun', data.binds);
-          resolve(data.binds);
-        } else if (data.type === 'error') {
-          error(data.error)
-        }
-        else {
-          console.error('Unexpected message type', data.type);
-
-        }
-      };
-      ws.addEventListener('message', onMessage);
-    });
+          console.log(event.data);
+          const data = JSON.parse(event.data);
+          if (data.type === 'snippetRun') {
+            console.log('snippetRun', data.binds);
+            resolve(data.binds);
+          } else if (data.type === 'error') {
+            error(data.error);
+          } else {
+            console.error('Unexpected message type', data.type);
+          }
+        };
+        ws.addEventListener('message', onMessage);
+      },
+    );
   }
 }
 
@@ -87,11 +89,10 @@ export async function destroyProxy(proxy: string) {
         ws.removeEventListener('message', onMessage);
         if (data.type === 'proxyDestroyed') {
           resolve();
-        }
-        else {
+        } else {
           console.error('Unexpected message type', data.type);
         }
-      }
+      };
       ws.addEventListener('message', onMessage);
     });
   }

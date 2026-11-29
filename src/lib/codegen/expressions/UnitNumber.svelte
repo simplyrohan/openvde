@@ -1,6 +1,6 @@
 <script module lang="ts">
   import { ast } from 'py-ast';
-  import { type Constant } from 'py-ast';
+  import { type ExprNode } from 'py-ast';
   import { type Expression } from '../expressions.svelte';
   import { type LoadContext } from '../codegen.svelte';
 
@@ -15,8 +15,8 @@
       return ast.Constant(this.fields);
     }
 
-    static fromAst(node: Constant, _: LoadContext) {
-      if (typeof node.value != 'number') {
+    static fromAst(node: ExprNode, _: LoadContext) {
+      if (node.nodeType != 'Constant' || typeof node.value != 'number') {
         throw new TypeError('expected number value for unitNumber parsing');
       }
       return new NumberExpr(node.value);

@@ -6,7 +6,8 @@
   let {
     toolGroups,
     draft = $bindable(),
-  }: { toolGroups: ToolGroup[]; draft: DraftFeature<any> | undefined } = $props();
+  }: { toolGroups: ToolGroup[]; draft: DraftFeature<any> | undefined } =
+    $props();
 </script>
 
 <div class="featurebar">

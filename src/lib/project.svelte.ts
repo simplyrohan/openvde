@@ -10,7 +10,6 @@ export class Project {
     project.dirHandle = dir;
     for await (const [name, handle] of dir.entries()) {
       if (handle.kind === 'file') {
-
         if (name.endsWith('.py')) {
           project.studios.push(
             Studio.fromCode(await (await handle.getFile()).text(), handle),

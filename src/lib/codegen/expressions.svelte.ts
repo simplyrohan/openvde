@@ -6,9 +6,14 @@ export interface Expression<Params> {
 
   // ast = $derived.by(() => this.expr.toAst(this.fields));
 
-  toAst(): ExprNode
+  toAst(): ExprNode;
 
-  fromAst(node: ExprNode, ctx: LoadContext): Expression<Params>
+  validate(): true | string;
+}
 
-  validate(): true | string
+export interface ExpressionConstructor<
+  T extends Expression<any> = Expression<any>,
+> {
+  new (...args: any[]): T;
+  fromAst(node: ExprNode, ctx: LoadContext): T;
 }

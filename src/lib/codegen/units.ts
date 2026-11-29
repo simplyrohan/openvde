@@ -5,5 +5,5 @@ export enum Unit {
 
 export enum UnitType {
   Length,
-  Angle
+  Angle,
 }

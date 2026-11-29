@@ -3,7 +3,7 @@
 // ExprField is just a field but the value is an expression instance
 // in that case, the expression sort of acts like a wrapper for the real value
 // non-expresion fields are meant as configuration for the tool's code generator and won't appear in the final script
-import type { Expression } from './expressions.svelte';
+import type { Expression, ExpressionConstructor } from './expressions.svelte';
 
 export interface Field<T> {
   key: string;
@@ -21,7 +21,7 @@ export class ExprField<
   K extends string,
 > implements Field<T> {
   constructor(
-    public expr: new (...args: any[]) => T,
+    public expr: ExpressionConstructor<T>,
     public key: K,
     public label: string,
     public defaultValue: () => T,

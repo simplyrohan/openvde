@@ -53,10 +53,7 @@ export class Extrude extends Tool<typeof extrudeFields> {
     return generatedAST;
   }
 
-  static fromAst(
-    ast: readonly StmtNode[],
-    ctx: LoadContext,
-  ): Tool<typeof extrudeFields> {
+  static fromAst(ast: readonly StmtNode[], ctx: LoadContext): Extrude {
     if (ast.length > 1) {
       throw new Error('extrude statement can only be one statement');
     }

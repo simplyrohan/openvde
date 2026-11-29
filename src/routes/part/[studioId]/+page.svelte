@@ -29,12 +29,7 @@
 
   import { exportModel, setupEnv } from '$lib/exec-bd';
   import { defaultLines, defaultMesh } from '$lib/config.svelte';
-  import {
-    Binding,
-    Edge,
-    Face,
-    Model,
-  } from '$lib/primitives.svelte';
+  import { Binding, Edge, Face, Model } from '$lib/primitives.svelte';
   import { Studio } from '$lib/codegen/codegen.svelte';
   import type { DraftFeature, Tool } from '$lib/codegen/tools.svelte';
   import { currentProject } from '$lib/project.svelte';
@@ -135,7 +130,9 @@
     return model;
   }
 
-  let draftFeature: { draft?: DraftFeature<any>; boundTo?: Tool<any> } = $state({});
+  let draftFeature: { draft?: DraftFeature<any>; boundTo?: Tool<any> } = $state(
+    {},
+  );
 
   // lazy load studio on tab switch
   // $effect(() => {

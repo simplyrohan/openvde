@@ -1,6 +1,7 @@
 import { type LucideProps } from '@lucide/svelte';
 import type { Component } from 'svelte';
 import type { StmtNode } from 'py-ast';
+import type { LoadContext } from './codegen.svelte';
 import { Binding } from '$lib/primitives.svelte';
 // import { defaultsFor, valuesSchema, type Field, type ValuesOf } from './fields';
 import type { Field, ValuesOf } from './fields';
@@ -50,8 +51,6 @@ export abstract class Tool<
   //   }
   //
 
-  // abstract static fromAst(): Tool;
-
   async destroy() {
     for (const binding of this.bindings) {
       await binding.clearProxy();
@@ -63,6 +62,7 @@ export abstract class Tool<
 // feels very jank but oh well
 export type ToolConstructor<T extends Tool<any> = Tool<any>> = {
   new (fields: T['fields'], bindings: Binding<any>[]): T;
+  fromAst(ast: readonly StmtNode[], ctx: LoadContext): T;
 } & Pick<typeof Tool, keyof typeof Tool>;
 
 export class DraftFeature<T extends Tool> {
@@ -76,7 +76,7 @@ export class DraftFeature<T extends Tool> {
     // this.fields = $state(defaultsFor(tool.fields));
     this.fields = $state(
       Object.fromEntries(
-        tool.fs.map(f => [
+        tool.fs.map((f) => [
           f.key,
           f.defaultValue ? f.defaultValue() : undefined,
         ]),
