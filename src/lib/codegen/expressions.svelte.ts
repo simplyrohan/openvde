@@ -10,5 +10,5 @@ export interface Expression<Params> {
 
   fromAst(node: ExprNode, ctx: LoadContext): Expression<Params>
 
-  validate(): boolean
+  validate(): true | string
 }

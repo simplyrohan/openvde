@@ -10,9 +10,9 @@ const boxFields = [
   // numberField({ key: 'width', label: 'Width', default: 10 }),
   // numberField({ key: 'length', label: 'Length', default: 10 }),
   // numberField({ key: 'thickness', label: 'Thickness', default: 10 }),
-  new ExprField(NumberExpr, 'width', 'Width'),
-  new ExprField(NumberExpr, 'length', 'length'),
-  new ExprField(NumberExpr, 'thickness', 'thickness'),
+  new ExprField(NumberExpr, 'width', 'Width', () => new NumberExpr(10)),
+  new ExprField(NumberExpr, 'length', 'length', () => new NumberExpr(10)),
+  new ExprField(NumberExpr, 'thickness', 'thickness', () => new NumberExpr(10)),
 ] as const;
 
 export class Box extends Tool<typeof boxFields> {
@@ -22,7 +22,7 @@ export class Box extends Tool<typeof boxFields> {
   static fs = boxFields;
 
   toAst() {
-    console.log(this.fields)
+    console.log(this.fields);
     return [
       ast.Assign(
         [getBindingAST(this.bindings[0])],

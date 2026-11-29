@@ -9,19 +9,28 @@ export interface Field<T> {
   key: string;
   label: string;
 
-  defaultValue?: () => T;
+  defaultValue: () => T;
 
   showIf?: (_values: Record<string, any>) => boolean;
+
+  validate(value: T): true | string;
 }
 
-export class ExprField<T extends Expression<any>, K extends string> implements Field<T> {
+export class ExprField<
+  T extends Expression<any>,
+  K extends string,
+> implements Field<T> {
   constructor(
     public expr: new (...args: any[]) => T,
     public key: K,
     public label: string,
-    public defaultValue?: () => T,
+    public defaultValue: () => T,
     public showIf?: (_values: Record<string, any>) => boolean,
   ) {}
+
+  validate(value: T): true | string {
+    return value.validate();
+  }
 }
 
 export type ValuesOf<F extends readonly Field<any>[]> = {

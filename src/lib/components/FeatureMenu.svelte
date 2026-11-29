@@ -11,6 +11,13 @@
     NumberExpr,
   } from '$lib/codegen/expressions/UnitNumber.svelte';
 
+  import Selector, {
+    SelectionField,
+  } from '$lib/codegen/fields/Selector.svelte';
+  import FaceSelector, {
+    FaceExpr,
+  } from '$lib/codegen/expressions/FaceSelector.svelte';
+
   let {
     draft,
     studio,
@@ -40,10 +47,21 @@
 
         {#if field instanceof ExprField}
           {#if field.expr == NumberExpr}
-            <UnitNumber bind:expr={draft.fields[field.key] as NumberExpr | undefined} />
+            <UnitNumber
+              bind:expr={draft.fields[field.key] as NumberExpr | undefined}
+            />
+          {:else if field.expr == FaceExpr}
+            <FaceSelector
+              bind:value={draft.fields[field.key] as FaceExpr}
+              {studio}
+            />
           {/if}
+        {:else if field instanceof SelectionField}
+          <Selector
+            {field}
+            bind:value={draft.fields[field.key] as string | undefined}
+          />
         {/if}
-
         <!-- {#if field.type == 'group'}
           <div class="field-group">
             {#each field.fields as child (child.key)}

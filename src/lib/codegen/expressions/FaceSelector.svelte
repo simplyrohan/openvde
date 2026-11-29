@@ -32,7 +32,7 @@
       ]);
     }
 
-    fromAst(node: ExprNode, ctx: LoadContext) {
+    static fromAst(node: ExprNode, ctx: LoadContext) {
       // fromAst: (ast, ctx): Expression<ShallowFace[]> | undefined => {
       if (node.nodeType != 'List') {
         throw new Error('Faces selector expression must be a list');
@@ -78,8 +78,10 @@
       return expr;
     }
 
-    validate() {
-      return typeof this.fields == 'number';
+    validate(): string | true {
+      // todo: validate
+      return true;
+      // return typeof this.fields ==  ? ;
     }
   }
 </script>
@@ -109,12 +111,14 @@
       value = new FaceExpr([]);
     } else {
       // get full faces from shallow
+      // todo: multimodel support
       const model = (await studio.entities)[0];
       if (!(model instanceof Model)) {
         throw new Error('Face selection requires a model');
       }
       selected.faces = model.threeChildren.filter(
-        (f): f is Face => f.type == 'face' && value!.fields.some((v) => v.id === f.id),
+        (f): f is Face =>
+          f.type == 'face' && value!.fields.some((v) => v.id === f.id),
       );
     }
   });

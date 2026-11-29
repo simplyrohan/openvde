@@ -3,10 +3,7 @@
   import { type ExprNode } from 'py-ast';
   import { type LoadContext } from '../codegen.svelte';
 
-  import {
-    getBindingAST,
-    type ShallowEdge,
-  } from '$lib/primitives.svelte';
+  import { getBindingAST, type ShallowEdge } from '$lib/primitives.svelte';
   import type { Expression } from '../expressions.svelte';
 
   export class EdgeExpr implements Expression<ShallowEdge[]> {
@@ -34,7 +31,7 @@
       ]);
     }
 
-    fromAst(node: ExprNode, ctx: LoadContext) {
+    static fromAst(node: ExprNode, ctx: LoadContext) {
       if (node.nodeType != 'List') {
         throw new Error('edges selector expression must be a list');
       }
@@ -79,9 +76,10 @@
       return expr;
     }
 
-    validate() {
-      return typeof this.fields == 'number';
-      }
+    validate(): true {
+      return true;
+      // return typeof this.fields == 'number';
+    }
   }
 </script>
 
