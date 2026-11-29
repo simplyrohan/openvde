@@ -1,3 +1,4 @@
+<!-- Popup menu for toolbar -->
 <script lang="ts">
   import { type ToolGroup } from '$lib/codegen/tools';
   // import type { ToolDefinition } from "$lib/codegen/tools.svelte";
@@ -12,7 +13,7 @@
   let {
     toolGroup,
     draft = $bindable(),
-  }: { toolGroup: ToolGroup; draft: DraftFeature | undefined } = $props();
+  }: { toolGroup: ToolGroup; draft: DraftFeature<any> | undefined } = $props();
 
   let DefaultIcon = $derived(toolGroup.tools[0].icon); // svelte needs a better way to have dynamic components or I'm being stupid, idk
 
@@ -26,12 +27,13 @@
     <Tooltip.Root delayDuration={200}>
       <Tooltip.Trigger data-feature>
         <DefaultIcon
-          class="iconior"
           onclick={() => {
             draft = new DraftFeature(toolGroup.tools[0], [
               new Binding('model'),
             ]);
           }}
+          strokeWidth={1.2}
+          absoluteStrokeWidth
         />
       </Tooltip.Trigger>
       <Tooltip.Content sideOffset={24}>
@@ -88,7 +90,7 @@
                                 isOpen = false;
                               }}
                             >
-                              <Icon class="iconior" />
+                              <Icon strokeWidth={1.2} absoluteStrokeWidth />
                               <span>{tool.toolName}</span>
                             </Command.Item>
                           {/each}

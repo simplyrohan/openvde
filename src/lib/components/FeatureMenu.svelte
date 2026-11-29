@@ -1,16 +1,22 @@
-<script lang="ts">
+<script lang="ts" generics="T extends Tool<any>">
   // import { currentFeature } from '$lib/featureMenu.svelte';
-  import { type Field } from '$lib/codegen/fields';
-  import FaceSelectorMenu from './FaceSelectorMenu.svelte';
-  import EdgeSelectorMenu from './EdgeSelectorMenu.svelte';
+  import { ExprField, type Field } from '$lib/codegen/fields';
   import { X } from '@lucide/svelte';
   import { fly } from 'svelte/transition';
   import { backOut } from 'svelte/easing';
-  import type { ShallowFace, ShallowEdge } from '$lib/primitives.svelte';
-  import { Expression } from '$lib/codegen/expressions.svelte';
-  import type { DraftFeature, Feature } from '$lib/codegen/tools.svelte';
+  // import { Expression } from '$lib/codegen/expressions.svelte';
+  import type { DraftFeature, Tool } from '$lib/codegen/tools.svelte';
   import type { Studio } from '$lib/codegen/codegen.svelte';
-  import StudioSelectorMenu from './StudioSelectorMenu.svelte';
+  import UnitNumber, {
+    NumberExpr,
+  } from '$lib/codegen/expressions/UnitNumber.svelte';
+
+  import Selector, {
+    SelectionField,
+  } from '$lib/codegen/fields/Selector.svelte';
+  import FaceSelector, {
+    FaceExpr,
+  } from '$lib/codegen/expressions/FaceSelector.svelte';
 
   let {
     draft,
@@ -19,9 +25,9 @@
     onBeforeClose,
     onAfterClose,
   }: {
-    draft: DraftFeature | undefined;
+    draft: DraftFeature<T> | undefined;
     studio: Studio;
-    boundTo?: Feature;
+    boundTo?: T;
     onBeforeClose?: () => void;
     onAfterClose?: () => void;
   } = $props();
@@ -29,7 +35,7 @@
   let disabled = $derived(draft?.validateDraftContext() == false);
 </script>
 
-{#snippet parameter(field: Field)}
+{#snippet parameter(field: Field<any>)}
   {#if draft}
     {#if field.showIf ? field.showIf(draft.fields) : true}
       <label for={field.key}>
@@ -39,7 +45,24 @@
           <hr /></b
         >
 
-        {#if field.type == 'group'}
+        {#if field instanceof ExprField}
+          {#if field.expr == NumberExpr}
+            <UnitNumber
+              bind:expr={draft.fields[field.key] as NumberExpr | undefined}
+            />
+          {:else if field.expr == FaceExpr}
+            <FaceSelector
+              bind:value={draft.fields[field.key] as FaceExpr}
+              {studio}
+            />
+          {/if}
+        {:else if field instanceof SelectionField}
+          <Selector
+            {field}
+            bind:value={draft.fields[field.key] as string | undefined}
+          />
+        {/if}
+        <!-- {#if field.type == 'group'}
           <div class="field-group">
             {#each field.fields as child (child.key)}
               {@render parameter(child)}
@@ -76,7 +99,7 @@
           />
         {:else}
           <b>Unsupported field type!</b>
-        {/if}
+        {/if} -->
       </label>
     {/if}
   {/if}
@@ -99,7 +122,7 @@
       </button>
     </span>
     <div class="fields">
-      {#each draft.tool.fields as object (object.key)}
+      {#each draft.tool.fs as object (object.key)}
         {@render parameter(object)}
       {/each}
     </div>
@@ -118,7 +141,7 @@
         }
 
         if (boundTo) {
-          console.log('updating bound feature', validate.tool.toolName);
+          console.log('updating bound feature', validate.toolName);
           boundTo.fields = validate.fields;
         } else {
           console.log('pushing feature to timeline');

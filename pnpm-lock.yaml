@@ -23,9 +23,6 @@ importers:
       '@fontsource/inter':
         specifier: ^5.3.0
         version: 5.3.0
-      '@indaco/svelte-iconoir':
-        specifier: ^7.11.1
-        version: 7.11.1(svelte@5.56.10(@typescript-eslint/types@8.68.0))
       '@lucide/svelte':
         specifier: ^1.34.0
         version: 1.34.0(svelte@5.56.10(@typescript-eslint/types@8.68.0))
@@ -606,11 +603,6 @@ packages:
     engines: {node: '>=20.9.0'}
     cpu: [x64]
     os: [win32]
-
-  '@indaco/svelte-iconoir@7.11.1':
-    resolution: {integrity: sha512-kJSGW/XIC2yOPJvjSwWv/dwSgj8XRDFQvHwbYMtK+UawiEA1Ysvu8fa5IXcHU/sl+TVFDDyfJHTzwqpaYioOkQ==}
-    peerDependencies:
-      svelte: ^3.59.1 || ^4.0.0 || ^5.0.0
 
   '@internationalized/date@3.12.3':
     resolution: {integrity: sha512-fuLX+3ZKLsxI73y8b01EG/WjHb6gE6weCqlfawPO27kBWGMh9G1yH6Csv1uU7/cac9H2GHmOMt6CjmuQ1aia4Q==}
@@ -2463,10 +2455,6 @@ snapshots:
 
   '@img/sharp-win32-x64@0.35.2':
     optional: true
-
-  '@indaco/svelte-iconoir@7.11.1(svelte@5.56.10(@typescript-eslint/types@8.68.0))':
-    dependencies:
-      svelte: 5.56.10(@typescript-eslint/types@8.68.0)
 
   '@internationalized/date@3.12.3':
     dependencies:

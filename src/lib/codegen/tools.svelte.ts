@@ -1,35 +1,20 @@
 import { type LucideProps } from '@lucide/svelte';
 import type { Component } from 'svelte';
 import type { StmtNode } from 'py-ast';
-import { type LoadContext } from './codegen.svelte';
 import { Binding } from '$lib/primitives.svelte';
-import type { Model } from '$lib/primitives.svelte';
-import { defaultsFor, valuesSchema, type Field, type ValuesOf } from './fields';
+// import { defaultsFor, valuesSchema, type Field, type ValuesOf } from './fields';
+import type { Field, ValuesOf } from './fields';
 
-// Implementations for tools
-export interface ToolDefinition<Fs extends readonly Field[]> {
-  readonly toolName: string;
-  readonly icon: Component<LucideProps>;
+export abstract class Tool<
+  Fs extends readonly Field<any>[] = readonly Field<any>[],
+> {
+  static icon: Component<LucideProps>;
+  static toolName: string;
 
-  readonly fields: Fs;
+  static fs: readonly Field<any>[];
 
-  // serialize
-  toAst(
-    values: ValuesOf<Fs>,
-    bindings: readonly Binding<any>[],
-    // ctx: AstContext,
-  ): readonly StmtNode[];
-
-  // unserialize
-  fromAst(ast: readonly StmtNode[], ctx: LoadContext): Feature<Fs> | undefined;
-}
-
-// Instance of a tool
-export class Feature<Fs extends readonly Field[] = readonly Field[]> {
   id: string = crypto.randomUUID().replace(/-/g, '');
   fields: ValuesOf<Fs>;
-
-  tool: ToolDefinition<Fs>;
 
   prevRevs: Record<string, number> = $state({}); // previous revision numbers of dependencies (binding id's)
   prevAST?: StmtNode[] = undefined;
@@ -38,24 +23,34 @@ export class Feature<Fs extends readonly Field[] = readonly Field[]> {
 
   state: 'idle' | 'regening' = $state('idle');
 
+  get icon() {
+    return (this.constructor as typeof Tool).icon;
+  }
+
+  get toolName() {
+    return (this.constructor as typeof Tool).toolName;
+  }
+
   constructor(
-    tool: ToolDefinition<Fs>,
     fields: ValuesOf<Fs>,
     public bindings: Binding<any>[],
   ) {
-    this.tool = tool;
     this.fields = $state(fields);
   }
 
-  toAst() {
-    const ast = this.tool.toAst(this.fields, this.bindings);
-    if (!this.dirty) {
-      console.log('marking dirty due to ast change');
-      this.dirty = this.prevAST != ast;
-    }
-    this.prevAST = [...ast];
-    return ast;
-  }
+  abstract toAst(): StmtNode[];
+  // {
+  //     const ast = this.tool.toAst(this.fields, this.bindings);
+  //     if (!this.dirty) {
+  //       console.log('marking dirty due to ast change');
+  //       this.dirty = this.prevAST != ast;
+  //     }
+  //     this.prevAST = [...ast];
+  //     return ast;
+  //   }
+  //
+
+  // abstract static fromAst(): Tool;
 
   async destroy() {
     for (const binding of this.bindings) {
@@ -65,33 +60,41 @@ export class Feature<Fs extends readonly Field[] = readonly Field[]> {
   }
 }
 
-export class DraftFeature<Fs extends readonly Field[] = readonly Field[]> {
+// feels very jank but oh well
+export type ToolConstructor<T extends Tool<any> = Tool<any>> = {
+  new (fields: T['fields'], bindings: Binding<any>[]): T;
+} & Pick<typeof Tool, keyof typeof Tool>;
+
+export class DraftFeature<T extends Tool> {
   // tool: ToolDefinition<Fs>;
-  fields: Partial<ValuesOf<Fs>>;
+  fields: Partial<T['fields']>;
 
   constructor(
-    public tool: ToolDefinition<Fs>,
+    public tool: ToolConstructor<T>,
     public bindings?: Binding<any>[],
   ) {
-    this.fields = $state(defaultsFor(tool.fields));
+    // this.fields = $state(defaultsFor(tool.fields));
+    this.fields = $state(
+      Object.fromEntries(
+        tool.fs.map(f => [
+          f.key,
+          f.defaultValue ? f.defaultValue() : undefined,
+        ]),
+      ) as Partial<T['fields']>, // object.fromEntries loses keys type
+    );
   }
 
   // Safe way to turn partial into full field set
-  validateDraftContext(): Feature<Fs> | false {
-    console.log(this.bindings)
+  validateDraftContext(): T | false {
+    console.log(this.bindings);
     if (!this.bindings) return false;
 
-    const result = valuesSchema(this.tool.fields).safeParse(this.fields);
+    // const result = valuesSchema(this.tool.fields).safeParse(this.fields);
 
-    if (result.success) {
-      return new Feature(this.tool, result.data as ValuesOf<Fs>, this.bindings);
-    }
-    return false;
+    // if (result.success) {
+    // todo: field validation
+    return new this.tool(this.fields, this.bindings);
+    // }
+    // return false;
   }
-}
-
-export function defineTool<const Fs extends readonly Field[]>(
-  tool: ToolDefinition<Fs>,
-): ToolDefinition<Fs> {
-  return tool;
 }

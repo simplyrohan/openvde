@@ -1,13 +1,14 @@
-import type { ToolDefinition } from './tools.svelte';
-
-import { extrudeTool } from './tools/extrude';
-import { filletTool } from './tools/fillet';
-import { boxTool } from './tools/box';
-import { importTool } from './tools/import';
+import type { Tool, ToolConstructor } from './tools.svelte';
+//
+// import { extrudeTool } from './tools/extrude';
+// import { filletTool } from './tools/fillet';
+import { Box } from './tools/box';
+import { Extrude } from './tools/extrude';
+// import { importTool } from './tools/import';
 
 export interface ToolGroup {
   name: string;
-  tools: ToolDefinition<any>[];
+  tools: (ToolConstructor<any>)[];
 }
 
 export const toolGroups: ToolGroup[] = [
@@ -17,14 +18,14 @@ export const toolGroups: ToolGroup[] = [
   // },
   {
     name: 'Features',
-    tools: [extrudeTool, filletTool],
+    tools: [Extrude],
   },
   {
     name: 'Shapes',
-    tools: [boxTool],
+    tools: [Box],
   },
-  {
-    name: 'Import',
-    tools: [importTool],
-  }
+  // {
+  //   name: 'Import',
+  //   tools: [importTool],
+  // }
 ];

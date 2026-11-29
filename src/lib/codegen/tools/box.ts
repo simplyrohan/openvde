@@ -1,35 +1,44 @@
-import { CubeDotsIcon } from '@indaco/svelte-iconoir/cube-dots';
-import { defineTool, Feature } from '../tools.svelte';
-import { ast, type Constant } from 'py-ast';
+import { Cuboid } from '@lucide/svelte';
+import { Tool } from '../tools.svelte';
+import { ast, type Constant, type StmtNode } from 'py-ast';
 import { Binding, getBindingAST } from '../../primitives.svelte';
-import { numberField } from '../fields';
+import { ExprField } from '../fields';
+import { NumberExpr } from '../expressions/UnitNumber.svelte';
+import type { LoadContext } from '../codegen.svelte';
 
 const boxFields = [
-  numberField({ key: 'width', label: 'Width', default: 10 }),
-  numberField({ key: 'length', label: 'Length', default: 10 }),
-  numberField({ key: 'thickness', label: 'Thickness', default: 10 }),
+  // numberField({ key: 'width', label: 'Width', default: 10 }),
+  // numberField({ key: 'length', label: 'Length', default: 10 }),
+  // numberField({ key: 'thickness', label: 'Thickness', default: 10 }),
+  new ExprField(NumberExpr, 'width', 'Width', () => new NumberExpr(10)),
+  new ExprField(NumberExpr, 'length', 'length', () => new NumberExpr(10)),
+  new ExprField(NumberExpr, 'thickness', 'thickness', () => new NumberExpr(10)),
 ] as const;
 
-export const boxTool = defineTool({
-  toolName: 'Box',
-  icon: CubeDotsIcon,
+export class Box extends Tool<typeof boxFields> {
+  static icon = Cuboid;
+  static toolName = 'Box';
 
-  fields: boxFields,
+  static fs = boxFields;
 
-  toAst(values, bindings) {
+  toAst() {
+    console.log(this.fields);
     return [
       ast.Assign(
-        [getBindingAST(bindings[0])],
+        [getBindingAST(this.bindings[0])],
         ast.Call(ast.Name('Box'), [
-          ast.Constant(values.width),
-          ast.Constant(values.length),
-          ast.Constant(values.thickness),
+          this.fields.width.toAst(),
+          this.fields.length.toAst(),
+          this.fields.thickness.toAst(),
         ]),
       ),
     ];
-  },
+  }
 
-  fromAst(ast, ctx): Feature<typeof boxFields> {
+  static fromAst(
+    ast: readonly StmtNode[],
+    ctx: LoadContext,
+  ): Tool<typeof boxFields> {
     if (ast.length > 1) {
       throw new Error('box statement can only be one statement');
     }
@@ -40,7 +49,7 @@ export const boxTool = defineTool({
 
     const assignee = ast[0].targets[0];
 
-    if (assignee.nodeType != "Name") {
+    if (assignee.nodeType != 'Name') {
       throw new Error('box statement must assign to a simple name');
     }
 
@@ -66,16 +75,19 @@ export const boxTool = defineTool({
 
     const [width, length, thickness] = boxCall.args;
 
-    const feature = new Feature<typeof boxFields>(boxTool, {
-      width: (width as Constant).value as number,
-      length: (length as Constant).value as number,
-      thickness: (thickness as Constant).value as number,
-    }, [new Binding(assignee.id)]);
+    const feature = new Box(
+      {
+        width: new NumberExpr((width as Constant).value as number),
+        length: new NumberExpr((length as Constant).value as number),
+        thickness: new NumberExpr((thickness as Constant).value as number),
+      },
+      [new Binding(assignee.id)],
+    );
 
     ctx.symbols[feature.bindings[0].name] = {
       binding: feature.bindings[0],
     };
 
     return feature;
-  },
-});
+  }
+}

@@ -1,60 +1,62 @@
-import { ExtrudeIcon } from '@indaco/svelte-iconoir/extrude';
-import { defineTool, Feature, type ToolDefinition } from '../tools.svelte';
-import { ast, type Constant, type ExprNode } from 'py-ast';
+import { Box } from '@lucide/svelte';
+import { FaceExpr } from '../expressions/FaceSelector.svelte';
+import { NumberExpr } from '../expressions/UnitNumber.svelte';
+import { SelectionField } from '../fields/Selector.svelte';
+import { Tool } from '../tools.svelte';
+import { ast, type Constant, type ExprNode, type StmtNode } from 'py-ast';
 import { Binding, getBindingAST } from '../../primitives.svelte';
-import { faceSelector } from '../expressions/faceSelector';
-import { facesField, numberField, selectField } from '../fields';
+import { ExprField } from '../fields';
+import type { LoadContext } from '../codegen.svelte';
 
 const extrudeFields = [
-  selectField({
-    key: 'operation',
-    label: 'Operation',
-    options: [
-      { label: 'Add', value: 'Add' },
-      { label: 'Subtract', value: 'Sub' },
-      { label: 'Intersect', value: 'BitAnd' },
-    ],
-    default: 'Add',
-  }),
-  facesField({ key: 'faces', label: 'Faces' }),
-  numberField({ key: 'length', label: 'Length', default: 10 }),
+  new ExprField(FaceExpr, 'faces', 'Faces', () => new FaceExpr([])),
+  new ExprField(NumberExpr, 'length', 'Length', () => new NumberExpr(10)),
+  new SelectionField(
+    'operation',
+    'Operation',
+    ['Add', 'Subtract', 'Intersect'],
+    () => 'Add',
+  ),
 ] as const;
 
-export const extrudeTool: ToolDefinition<typeof extrudeFields> = defineTool({
-  toolName: 'Extrude',
-  icon: ExtrudeIcon,
+export class Extrude extends Tool<typeof extrudeFields> {
+  static icon = Box;
+  static toolName = 'Extrude';
 
-  fields: extrudeFields,
+  static fs = extrudeFields;
 
-  toAst(values, bindings) {
+  toAst() {
     // console.log(bindings);
 
-    const outputBinding = bindings[0];
+    const outputBinding = this.bindings[0];
     // todo: don't generalize all faces to index 0 and have proper merge scopes
-    const inputModel = values.faces.fields[0].model.binding;
+    const inputModel = this.fields.faces.fields[0].model.binding;
 
     if (!inputModel) {
       throw new Error("First face doesn't have a parent model");
     }
 
-    const length: ExprNode = ast.Constant(values.length);
+    const length: ExprNode = this.fields.length.toAst();
 
     const extrude = ast.Call(ast.Name('extrude'), [
-      values.faces.toAst(),
+      this.fields.faces.toAst(),
       length,
     ]);
 
     const generatedAST = [
       ast.Assign(
         [getBindingAST(outputBinding)],
-        ast.BinOp(getBindingAST(inputModel), values.operation, extrude),
+        ast.BinOp(getBindingAST(inputModel), this.fields.operation, extrude),
       ),
     ];
 
     return generatedAST;
-  },
+  }
 
-  fromAst(ast, ctx) {
+  static fromAst(
+    ast: readonly StmtNode[],
+    ctx: LoadContext,
+  ): Tool<typeof extrudeFields> {
     if (ast.length > 1) {
       throw new Error('extrude statement can only be one statement');
     }
@@ -77,10 +79,12 @@ export const extrudeTool: ToolDefinition<typeof extrudeFields> = defineTool({
       throw new Error('invalid operation');
     }
 
-    const operation = ast[0].value.op.nodeType;
-    if (operation != 'Add' && operation != 'Sub' && operation != 'BitAnd') {
+    const op = ast[0].value.op.nodeType;
+    if (op != 'Add' && op != 'Sub' && op != 'BitAnd') {
       throw new Error('invalid operation');
     }
+
+    const operation = { Add: 'Add', Sub: 'Subtract', BitAnd: 'Intersect' }[op];
 
     const extrudeCall = ast[0].value.right;
 
@@ -96,7 +100,7 @@ export const extrudeTool: ToolDefinition<typeof extrudeFields> = defineTool({
       throw new Error('invalid');
     }
 
-    const faces = faceSelector.fromAst(extrudeCall.args[0], ctx);
+    const faces = FaceExpr.fromAst(extrudeCall.args[0], ctx);
 
     if (!faces) {
       throw new Error('failed to generate selector for extrude');
@@ -111,11 +115,10 @@ export const extrudeTool: ToolDefinition<typeof extrudeFields> = defineTool({
       throw new Error('invalid length');
     }
 
-    const feature = new Feature<typeof extrudeFields>(
-      extrudeTool,
+    const feature = new Extrude(
       {
         faces,
-        length,
+        length: new NumberExpr(length),
         operation,
       },
       [new Binding(assignee.id)],
@@ -127,5 +130,5 @@ export const extrudeTool: ToolDefinition<typeof extrudeFields> = defineTool({
     };
 
     return feature;
-  },
-});
+  }
+}

@@ -1,13 +1,11 @@
 import { parse, unparse, walk } from 'py-ast';
 import type { Module } from 'py-ast';
-import { Feature } from './tools.svelte';
+import { Tool } from './tools.svelte';
 import { runSnippet } from '$lib/exec-bd';
-import { Model, Primitive, type ShallowModel } from '$lib/primitives.svelte';
-import { extrudeTool } from './tools/extrude';
-import { filletTool } from './tools/fillet';
-import { boxTool } from './tools/box';
+import { Primitive, type ShallowModel } from '$lib/primitives.svelte';
+import { Box } from './tools/box';
 import { Binding, type ShallowBinding } from '../primitives.svelte';
-import type { Field } from './fields';
+// import type { Field } from './fields';
 
 // when reserializing a studio, this context is used to get existing UI models from variable names
 export interface LoadContext {
@@ -16,7 +14,7 @@ export interface LoadContext {
 
 export interface StudioStatus {
   state: 'regening' | 'idle';
-  currentFeature?: Feature<any>;
+  currentFeature?: Tool<any>;
 }
 
 // represents a single script-output; fully (un)serializable to/from python
@@ -79,11 +77,11 @@ export class Studio {
     await writable.close();
   }
 
-  private async regenFeature<T extends readonly Field[]>(feature: Feature<T>) {
+  private async regenFeature(feature: Tool<any>) {
     this.loadingStatus.state = 'regening';
     this.loadingStatus.currentFeature = feature;
 
-    console.log(`checking if ${feature.tool.toolName} needs regeneration`);
+    console.log(`checking if ${feature.toolName} needs regeneration`);
 
     const featureAST = feature.toAst();
     const mod = {
@@ -143,7 +141,7 @@ export class Studio {
 
     if (!feature.dirty) {
       console.log(
-        `skipping feature ${feature.tool.toolName} because it hasn't been marked dirty`,
+        `skipping feature ${feature.toolName} because it hasn't been marked dirty`,
       );
       this.loadingStatus.state = 'idle';
 
@@ -151,7 +149,7 @@ export class Studio {
     }
 
     console.log(
-      `regenerating feature ${feature.tool.toolName} because it has been marked dirty`,
+      `regenerating feature ${feature.toolName} because it has been marked dirty`,
     );
     feature.state = 'regening';
 
@@ -174,10 +172,10 @@ export class Studio {
     }
   }
 
-  private exportFeature(feature: Feature<any>) {
-    if (feature.tool.toolName == 'Script') {
-      return ''; // skip
-    }
+  private exportFeature(feature: Tool<any>) {
+    // if (feature == 'Script') {
+    //   return ''; // skip
+    // }
 
     const featureAST = feature.toAst();
     const mod = {
@@ -235,11 +233,11 @@ export class Studio {
           ) {
             if (node.value.right.func.id == 'extrude') {
               //
-              const extrude = extrudeTool.fromAst([node], ctx);
-              if (!extrude) {
+              // const extrude = extrudeTool.fromAst([node], ctx);
+              // if (!extrude) {
                 throw new Error('failed to generate extrude');
-              }
-              studio.timeline.items.push(extrude);
+              // }
+              // studio.timeline.items.push(extrude);
             } else {
               throw new Error('unknown function (binop)');
             }
@@ -249,13 +247,13 @@ export class Studio {
           node.value.func.nodeType == 'Name'
         ) {
           if (node.value.func.id == 'fillet') {
-            const fillet = filletTool.fromAst([node], ctx);
-            if (!fillet) {
+            // const fillet = filletTool.fromAst([node], ctx);
+            // if (!fillet) {
               throw new Error('failed to generate fillet');
-            }
-            studio.timeline.items.push(fillet);
+            // }
+            // studio.timeline.items.push(fillet);
           } else if (node.value.func.id == 'Box') {
-            const box = boxTool.fromAst([node], ctx);
+            const box = Box.fromAst([node], ctx);
             if (!box) {
               throw new Error('failed to generate box');
             }
@@ -287,6 +285,6 @@ export class Studio {
 }
 
 interface Timeline {
-  items: Feature<any>[];
+  items: Tool<any>[];
   index?: number;
 }

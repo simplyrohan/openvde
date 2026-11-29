@@ -12,8 +12,7 @@
     transition:fly={{ duration: 350, y: -100, opacity: 0, easing: backOut }}
   >
     <span
-      >Regenerating {studio.loadingStatus.currentFeature?.tool
-        .toolName}...</span
+      >Regenerating {studio.loadingStatus.currentFeature?.toolName}...</span
     >
   </div>
 {/if}
