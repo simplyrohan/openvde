@@ -8,9 +8,15 @@ from OCP.TopAbs import TopAbs_Orientation, TopAbs_ShapeEnum
 from OCP.TopExp import TopExp
 from OCP.TopLoc import TopLoc_Location
 from OCP.TopoDS import TopoDS
-from OCP.TopTools import TopTools_IndexedDataMapOfShapeListOfShape
 from trimesh.path import Path3D
 from trimesh.path.entities import Line
+
+try:
+    from OCP.collections import (
+        IndexedDataMap_TopoDS_Shape_List_TopoDS_Shape_TopTools_ShapeMapHasher as EdgeFaceMap,
+    )
+except ImportError:
+    from OCP.TopTools import TopTools_IndexedDataMapOfShapeListOfShape as EdgeFaceMap
 
 
 def export_model(model, file_path: str):
@@ -23,7 +29,7 @@ def export_model(model, file_path: str):
         0.1,
     )
 
-    edge_faces = TopTools_IndexedDataMapOfShapeListOfShape()
+    edge_faces = EdgeFaceMap()
 
     TopExp.MapShapesAndAncestors_s(
         model.wrapped,
