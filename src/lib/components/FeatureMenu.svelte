@@ -55,13 +55,10 @@
               />
             {/key}
           {:else if field.expr == FaceExpr}
-            <FaceSelector bind:value={draft.fields[key] as FaceExpr} {studio} />
+            <FaceSelector bind:value={draft.fields[key] as FaceExpr} />
           {:else if field.expr == EdgeExpr}
             {#key draft}
-              <EdgeSelector
-                bind:value={draft.fields[key] as EdgeExpr}
-                {studio}
-              />
+              <EdgeSelector bind:value={draft.fields[key] as EdgeExpr} />
             {/key}
           {/if}
         {:else if field instanceof SelectionField}

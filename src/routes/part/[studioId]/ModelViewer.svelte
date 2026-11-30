@@ -26,23 +26,20 @@
       onclick={(e: IntersectionEvent<MouseEvent>) => {
         e.stopPropagation();
         if (node.selected) {
-          node.selected = false;
+          // node.selected = false;
 
-          // would be better to have this derived or auto computed
-          // we risk messing up state maching
-          // better to let svelte do it
           if (node.type == 'edge') {
-            selected.edges.splice(selected.edges.indexOf(node), 1);
+            selected.edges.splice(selected.edges.indexOf(node.getShallow()), 1);
           } else {
-            selected.faces.splice(selected.faces.indexOf(node), 1);
+            selected.faces.splice(selected.faces.indexOf(node.getShallow()), 1);
           }
         } else {
-          node.selected = true;
+          // node.selected = true;
 
           if (node.type == 'edge') {
-            selected.edges.push(node);
+            selected.edges.push(node.getShallow());
           } else {
-            selected.faces.push(node);
+            selected.faces.push(node.getShallow());
           }
         }
       }}

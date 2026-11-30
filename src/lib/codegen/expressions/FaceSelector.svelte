@@ -1,48 +1,28 @@
 <script lang="ts">
-  import type { Studio } from '$lib/codegen/codegen.svelte';
-  import { Model, type Face } from '$lib/primitives.svelte';
-  // todo: onmount if no values then inherit selected, otherwise overwrite selected.
-  // todo: errors if invalid binding
-  // features and selectors hold shallow faces
-  // we will map them to the current full faces on mount (based on index)
   // we'll need to implement a "context" to make sure to get the model at the current timeline position
   import { onMount } from 'svelte';
   import { selected } from '../../selected.svelte';
   import { Trash } from '@lucide/svelte';
   import { FaceExpr } from './FaceExpr';
 
-  let {
-    studio,
-    value = $bindable(),
-  }: { studio: Studio; value: FaceExpr | undefined } = $props();
+  let { value = $bindable() }: { value: FaceExpr | undefined } = $props();
 
-  onMount(async () => {
+  onMount(() => {
     if (!value) {
       console.log('no value, creating new expression');
-      value = new FaceExpr([]);
+      console.log('populating with selected faces');
+
+      value = new FaceExpr(selected.faces);
     } else {
-      // get full faces from shallow
-      // todo: multimodel support
-      const model = (await studio.entities)[0];
-      if (!(model instanceof Model)) {
-        throw new Error('Face selection requires a model');
-      }
-      selected.faces = model.threeChildren.filter(
-        (f): f is Face =>
-          f.type == 'face' && value!.fields.some((v) => v.id === f.id),
-      );
+      // one thing to think about: how could this break when the timeline changes
+      selected.faces = value.fields;
     }
   });
 
   $effect(() => {
     if (!value) return;
 
-    value.fields = $state.snapshot(
-      selected.faces.map((f) => {
-        console.log(f);
-        return f.getShallow();
-      }),
-    );
+    value.fields = selected.faces;
   });
 </script>
 

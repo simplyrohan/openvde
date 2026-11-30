@@ -17,7 +17,7 @@
   import { type ToolGroup } from '$lib/codegen/tools';
   import { toolGroups } from '$lib/codegen/tools';
 
-  import Viewer2 from '$lib/Viewer2.svelte';
+  import Viewer from '$lib/Viewer.svelte';
   import Scene from './Scene.svelte';
   import FeatureMenu from '$lib/components/FeatureMenu.svelte';
   import ModelViewer from './ModelViewer.svelte';
@@ -36,6 +36,7 @@
 
   import { LoaderCircle } from '@lucide/svelte';
   import Primitives from './Primitives.svelte';
+  import { bind } from 'lodash';
 
   let currentStudio: Studio | undefined = $derived.by(() => {
     let studio = currentProject.project?.studios.find(
@@ -47,34 +48,27 @@
       return undefined;
     }
 
-    // todo: holy jank, consolidate into studio/model. this should be an effect
-    studio.callback = loadTHREEModel;
-
     return studio;
   });
 
-  async function loadTHREEModel(binding: Binding<Model>) {
-    // if (!binding || !binding.proxyKey) return undefined;
+  // todo: cache model regeration per-model
+  let entities = $derived.by(async () => {
+    if (!currentStudio) return [];
+    let es = [];
+    for (let binding of currentStudio.bindings) {
+      if (binding.proxyKey) es.push(await loadTHREEModel(binding));
+    }
 
+    return es;
+  });
+
+  async function loadTHREEModel(binding: Binding<Model>) {
     let model = new Model();
     model.binding = binding;
-    // if (!currentStudio) return; // maybe throw error idk
-
-    // if (!currentStudio.model.binding || !currentStudio.model.binding.proxyKey) {
-    //   throw new Error(
-    //     'Studio model needs to be generated before export callback is called',
-    //   );
-    // }
-    // let data = await exportModel(currentStudio.model.binding.proxyKey);
     let data = await exportModel(binding.proxyKey!);
 
-    // .then((data) => {
     console.log('exported model');
-
-    // model.three = data;
-
     console.info('parsing model');
-
     console.time('parsed model in');
     loader.parse(
       data,
@@ -117,8 +111,6 @@
           }
         }
 
-        // studio.model.three = gltf.scene;
-        // scene.add(model.three)
         console.log('Model loaded successfully!');
       },
       (error: ErrorEvent) => {
@@ -150,34 +142,6 @@
   let script = $derived(currentStudio!.exportStudio());
 
   let loader = new GLTFLoader();
-  // $effect(() => {
-  //   if (!currentStudio) return;
-
-  //   // elevates pyproxy to mesh
-  //   console.log('proxy update for model');
-  //   if (!currentStudio.model.binding?.proxyKey) {
-  //     console.warn('no proxy for model, not exporting');
-  //     return;
-  //   }
-
-  //   console.info('exporting model');
-
-  //   if (currentStudio.callback)
-  //     currentStudio.callback().catch((e) => {
-  //       throw new Error(e as string);
-  //     });
-  // });
-
-  // clear selected on model change
-  // $effect(() => {
-  //   if (!currentStudio) return;
-
-  //   currentStudio.model.threeChildren; // eslint-disable-line @typescript-eslint/no-unused-expressions
-
-  //   console.log('clearing selected faces');
-  //   selected.faces = [];
-  //   selected.edges = [];
-  // });
 
   let toolbars: ToolGroup[][] = [toolGroups];
 </script>
@@ -185,9 +149,9 @@
 {#if !currentStudio}
   <b>Couldn't find studio with that ID</b>
 {:else}
-  <Viewer2>
+  <Viewer>
     <Scene>
-      {#await currentStudio.entities then entities}
+      {#await entities then entities}
         {#each entities as entity, index (index)}
           {#if entity}
             {#if entity instanceof Model}
@@ -199,7 +163,7 @@
         {/each}
       {/await}
     </Scene>
-  </Viewer2>
+  </Viewer>
 
   <ToolBar toolGroups={toolbars.at(-1)!} bind:draft={draftFeature.draft} />
 

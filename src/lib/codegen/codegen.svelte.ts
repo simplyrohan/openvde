@@ -25,11 +25,6 @@ export class Studio {
   timeline: Timeline = $state({ items: [], index: undefined });
   globals: Binding[] = [];
 
-  // model: Model = new Model();
-
-  // converts binding to primitive; depends on three.js and i dont want to add that to this file
-  callback?: (binding: Binding<any>) => Promise<Primitive<any>>;
-
   loadingStatus: StudioStatus = $state({
     state: 'idle',
   });
@@ -38,18 +33,6 @@ export class Studio {
   projectName: string;
 
   bindings: Binding<any>[] = $derived(this.getBindings(this.timeline.index)); // reacts to change in index or change in features
-
-  entities: Promise<(Primitive<any> | undefined)[]> = $derived(
-    this.callback
-      ? Promise.all(
-          // Promise.all preserves empty slots for bindings without a proxy
-          // eslint-disable-next-line @typescript-eslint/await-thenable
-          this.bindings.map((b) =>
-            b.proxyKey ? this.callback!(b) : undefined,
-          ),
-        )
-      : Promise.resolve([]),
-  );
 
   constructor(file: FileSystemFileHandle) {
     this.fileHandle = $state(file);
@@ -168,8 +151,6 @@ export class Studio {
       const binds = await runSnippet(unparsed, deps, untracked);
 
       await feature.bindings[0].replaceProxy(binds[feature.bindings[0].id]);
-      // this.model.binding = feature.bindings[0];
-      // if (this.callback) await this.callback();
     } finally {
       feature.dirty = false;
       this.loadingStatus.state = 'idle';

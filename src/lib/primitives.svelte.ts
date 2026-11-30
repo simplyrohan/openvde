@@ -1,4 +1,5 @@
 // Primitives are objects that exist in the Python runtime and are a result of some AST
+import isEqual from 'lodash/isEqual';
 
 import { LineSegments2 } from 'three/examples/jsm/Addons.js';
 import * as THREE from 'three';
@@ -6,6 +7,7 @@ import * as THREE from 'three';
 import { ast } from 'py-ast';
 import { destroyProxy } from '$lib/exec-bd';
 import type { PyProxyKey } from './codegen/python.types';
+import { selected } from './selected.svelte';
 
 export abstract class Primitive<TShallow> {
   // abstract destroy(): void;
@@ -132,7 +134,11 @@ interface IndexedPrimitive {
 export class Face extends Primitive<ShallowFace> implements IndexedPrimitive {
   type: 'face' = 'face' as const;
 
-  selected = $state(false);
+  // selected = $state(false);
+  selected = $derived(
+    selected.faces.some((f) => isEqual(f, this.getShallow())),
+  );
+
   hovered = $state(false);
 
   constructor(
@@ -159,7 +165,10 @@ export interface ShallowEdge {
 export class Edge extends Primitive<ShallowEdge> implements IndexedPrimitive {
   type = 'edge' as const;
 
-  selected = $state(false);
+  // selected = $state(false);
+  selected = $derived(
+    selected.edges.some((e) => isEqual(e, this.getShallow())),
+  );
   hovered = $state(false);
 
   constructor(
