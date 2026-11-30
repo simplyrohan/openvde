@@ -135,15 +135,13 @@
   );
 
   // lazy load studio on tab switch
-  // $effect(() => {
-  //   if (!currentStudio) return;
+  $effect(() => {
+    if (!currentStudio) return;
 
-  //   if (!currentStudio.model.binding) {
-  //     currentStudio.regenFeatures().catch((e) => {
-  //       throw new Error(e as string);
-  //     });
-  //   }
-  // });
+    currentStudio.regenFeatures().catch((e) => {
+      throw new Error(e as string);
+    });
+  });
 
   let ready = $state(false);
   onMount(async () => {

@@ -7,16 +7,16 @@
   // import { Expression } from '$lib/codegen/expressions.svelte';
   import type { DraftFeature, Tool } from '$lib/codegen/tools.svelte';
   import type { Studio } from '$lib/codegen/codegen.svelte';
-  import UnitNumber, {
-    NumberExpr,
-  } from '$lib/codegen/expressions/UnitNumber.svelte';
+  import UnitNumber from '$lib/codegen/expressions/UnitNumber.svelte';
 
-  import Selector, {
-    SelectionField,
-  } from '$lib/codegen/fields/Selector.svelte';
-  import FaceSelector, {
-    FaceExpr,
-  } from '$lib/codegen/expressions/FaceSelector.svelte';
+  import Selector from '$lib/codegen/fields/Selector.svelte';
+  import FaceSelector from '$lib/codegen/expressions/FaceSelector.svelte';
+  import { FaceExpr } from '$lib/codegen/expressions/FaceExpr';
+
+  import EdgeSelector from '$lib/codegen/expressions/EdgeSelector.svelte';
+  import { EdgeExpr } from '$lib/codegen/expressions/EdgeExpr';
+  import { NumberExpr } from '$lib/codegen/expressions/NumberExpr';
+  import { SelectionField } from '$lib/codegen/fields/SelectionField';
 
   let {
     draft,
@@ -55,6 +55,13 @@
               bind:value={draft.fields[field.key] as FaceExpr}
               {studio}
             />
+          {:else if field.expr == EdgeExpr}
+            {#key draft}
+              <EdgeSelector
+                bind:value={draft.fields[field.key] as EdgeExpr}
+                {studio}
+              />
+            {/key}
           {/if}
         {:else if field instanceof SelectionField}
           <Selector
@@ -62,44 +69,6 @@
             bind:value={draft.fields[field.key] as string | undefined}
           />
         {/if}
-        <!-- {#if field.type == 'group'}
-          <div class="field-group">
-            {#each field.fields as child (child.key)}
-              {@render parameter(child)}
-            {/each}
-          </div>
-        {:else if field.type == 'checkbox'}
-          <input
-            type="checkbox"
-            bind:checked={draft.fields[field.key] as boolean}
-          />
-        {:else if field.type == 'number'}
-          <input type="number" bind:value={draft.fields[field.key]} />
-        {:else if field.type == 'text'}
-          <input type="text" bind:value={draft.fields[field.key]} />
-        {:else if field.type == 'select'}
-          <select bind:value={draft.fields[field.key]}>
-            {#each field.options as option (option.value)}
-              <option value={option.value}>{option.label}</option>
-            {/each}
-          </select>
-        {:else if field.type == 'faces'}
-          <FaceSelectorMenu
-            bind:value={draft.fields[field.key] as Expression<ShallowFace[]>}
-            {studio}
-          />
-        {:else if field.type == 'edges'}
-          <EdgeSelectorMenu
-            bind:value={draft.fields[field.key] as Expression<ShallowEdge[]>}
-          />
-        {:else if field.type == 'studio'}
-          <StudioSelectorMenu
-            bind:value={draft.fields[field.key] as string}
-            {studio}
-          />
-        {:else}
-          <b>Unsupported field type!</b>
-        {/if} -->
       </label>
     {/if}
   {/if}
@@ -143,6 +112,7 @@
         if (boundTo) {
           console.log('updating bound feature', validate.toolName);
           boundTo.fields = validate.fields;
+          boundTo.dirty = true;
         } else {
           console.log('pushing feature to timeline');
           studio.timeline.items.push(validate);
@@ -188,10 +158,6 @@
     }
 
     transition: color 0.2s;
-  }
-
-  .field-group {
-    padding: 0.5rem;
   }
 
   label {

@@ -5,6 +5,8 @@ import { runSnippet } from '$lib/exec-bd';
 import { Primitive, type ShallowModel } from '$lib/primitives.svelte';
 import { Box } from './tools/box';
 import { Binding, type ShallowBinding } from '../primitives.svelte';
+import { Extrude } from './tools/extrude';
+import { Fillet } from './tools/fillet';
 // import type { Field } from './fields';
 
 // when reserializing a studio, this context is used to get existing UI models from variable names
@@ -233,12 +235,11 @@ export class Studio {
             node.value.right.func.nodeType == 'Name'
           ) {
             if (node.value.right.func.id == 'extrude') {
-              //
-              // const extrude = extrudeTool.fromAst([node], ctx);
-              // if (!extrude) {
-              throw new Error('failed to generate extrude');
-              // }
-              // studio.timeline.items.push(extrude);
+              const extrude = Extrude.fromAst([node], ctx);
+              if (!extrude) {
+                throw new Error('failed to generate extrude');
+              }
+              studio.timeline.items.push(extrude);
             } else {
               throw new Error('unknown function (binop)');
             }
@@ -248,11 +249,7 @@ export class Studio {
           node.value.func.nodeType == 'Name'
         ) {
           if (node.value.func.id == 'fillet') {
-            // const fillet = filletTool.fromAst([node], ctx);
-            // if (!fillet) {
-            throw new Error('failed to generate fillet');
-            // }
-            // studio.timeline.items.push(fillet);
+            studio.timeline.items.push(Fillet.fromAst([node], ctx));
           } else if (node.value.func.id == 'Box') {
             const box = Box.fromAst([node], ctx);
             if (!box) {

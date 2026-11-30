@@ -2,98 +2,118 @@ import type { PyProxyKey } from './codegen/python.types';
 import type { ShallowBinding } from './primitives.svelte';
 import * as py from './pyodide';
 
-let MODE: 'web' | 'cloud' = 'cloud';
+const server = 'http://localhost:8765';
+let sessionPath: string | undefined;
+let setup: Promise<void> | undefined;
 
-let ws: WebSocket;
+type SessionResponse = { sessionId: string };
+type SnippetResponse = {
+  type: 'snippetRun';
+  binds: Record<string, PyProxyKey<any>>;
+};
+type ErrorResponse = { detail?: unknown };
 
-export async function setupEnv() {
-  if (MODE === 'web') {
+class RequestError extends Error {
+  constructor(
+    readonly status: number,
+    message: string,
+  ) {
+    super(message);
+  }
+}
+
+async function request(path: string, options?: RequestInit) {
+  const response = await fetch(server + path, options);
+  if (!response.ok) {
+    const body = (await response
+      .json()
+      .catch(() => null)) as ErrorResponse | null;
+    const message =
+      typeof body?.detail === 'string'
+        ? body.detail
+        : `request failed ${response.status})`;
+    throw new RequestError(response.status, message);
+  }
+  return response;
+}
+
+async function init() {
+  try {
+    const response = await request('/sessions', {
+      method: 'POST',
+      signal: AbortSignal.timeout(5000),
+    });
+    const { sessionId } = (await response.json()) as SessionResponse;
+    if (typeof sessionId !== 'string' || !sessionId) {
+      throw new Error('server returned an invalid session ID');
+    }
+    sessionPath = `/sessions/${encodeURIComponent(sessionId)}`;
+  } catch (error) {
+    console.warn('couldnt connect to server, falling back to pyodide', error);
     await py.initPyodide();
-  } else if (MODE === 'cloud') {
-    return await new Promise<void>((resolve) => {
-      ws = new WebSocket('ws://localhost:8765');
-      ws.addEventListener('open', () => {
-        console.log('WebSocket connected!');
-        resolve();
+    return;
+  }
+
+  const path = sessionPath;
+  async function heartbeat() {
+    try {
+      await request(`${path}/heartbeat`, {
+        method: 'POST',
+        signal: AbortSignal.timeout(10000),
       });
-      ws.addEventListener('error', (e) => {
-        console.error('WebSocket error:', e);
-        console.log('falling back to web mode');
-        MODE = 'web';
-        ws.close();
-        setupEnv().then(resolve);
-      });
+    } catch (error) {
+      console.warn('heartbeat failed', error);
+      if (error instanceof RequestError && error.status === 404) return;
+    }
+    setTimeout(heartbeat, 30000);
+  }
+  setTimeout(heartbeat, 30000);
+}
+
+/** helper to wait until setup is done and trigger it if not started */
+export function setupEnv(): Promise<void> {
+  if (!setup) {
+    setup = init().catch((error) => {
+      setup = undefined;
+      throw error;
     });
   }
+
+  return setup;
 }
 
 export async function runSnippet(
   snippet: string,
   deps: ShallowBinding<any>[],
   bindings: ShallowBinding<any>[],
-) {
-  if (MODE === 'web') {
-    return await py.runSnippet(snippet, deps, bindings);
-  } else {
-    return await new Promise<Record<string, PyProxyKey<any>>>(
-      (resolve, error) => {
-        ws.send(
-          JSON.stringify({ type: 'runSnippet', snippet, deps, bindings }),
-        );
-        const onMessage: (event: MessageEvent) => void = (event) => {
-          ws.removeEventListener('message', onMessage);
+): Promise<Record<string, PyProxyKey<any>>> {
+  await setupEnv();
+  if (!sessionPath) return py.runSnippet(snippet, deps, bindings);
 
-          // todo: trpc for message types
-
-          console.log(event.data);
-          const data = JSON.parse(event.data);
-          if (data.type === 'snippetRun') {
-            console.log('snippetRun', data.binds);
-            resolve(data.binds);
-          } else if (data.type === 'error') {
-            error(data.error);
-          } else {
-            console.error('Unexpected message type', data.type);
-          }
-        };
-        ws.addEventListener('message', onMessage);
-      },
-    );
-  }
+  const response = await request(`${sessionPath}/runSnippet`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ snippet, deps, bindings }),
+  });
+  const { binds } = (await response.json()) as SnippetResponse;
+  return binds;
 }
 
 export async function exportModel(model: string) {
-  if (MODE === 'web') {
-    return await py.exportModel(model);
-  } else {
-    return await new Promise<ArrayBuffer>((resolve) => {
-      ws.send(JSON.stringify({ type: 'exportModel', model: model }));
-      const onMessage: (event: MessageEvent) => void = (event) => {
-        ws.removeEventListener('message', onMessage);
-        const data = event.data.arrayBuffer();
-        resolve(data);
-      };
-      ws.addEventListener('message', onMessage);
-    });
-  }
+  await setupEnv();
+  if (!sessionPath) return py.exportModel(model);
+
+  const response = await request(
+    `${sessionPath}/models/${encodeURIComponent(model)}`,
+  );
+  return response.arrayBuffer();
 }
 
 export async function destroyProxy(proxy: string) {
-  if (MODE === 'web') {
-    return await py.destroyProxy(proxy);
-  } else {
-    return new Promise<void>((resolve) => {
-      ws.send(JSON.stringify({ type: 'destroyProxy', proxy }));
-      const onMessage: (event: MessageEvent) => void = (event) => {
-        const data = JSON.parse(event.data);
-        ws.removeEventListener('message', onMessage);
-        if (data.type === 'proxyDestroyed') {
-          resolve();
-        } else {
-          console.error('Unexpected message type', data.type);
-        }
-      };
-      ws.addEventListener('message', onMessage);
-    });
-  }
+  await setupEnv();
+  if (!sessionPath) return py.destroyProxy(proxy);
+
+  await request(`${sessionPath}/proxies/${encodeURIComponent(proxy)}`, {
+    method: 'DELETE',
+  });
 }

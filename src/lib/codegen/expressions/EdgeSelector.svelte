@@ -1,125 +1,101 @@
-<script lang="ts" module>
-  import { ast } from 'py-ast';
-  import { type ExprNode } from 'py-ast';
-  import { type LoadContext } from '../codegen.svelte';
+<script lang="ts">
+  // todo: onmount if no values then inherit selected, otherwise overwrite selected.
+  // todo: errors if invalid binding
+  import { Model, type Edge, type ShallowEdge } from '$lib/primitives.svelte';
+  import { Trash } from '@lucide/svelte';
+  import { onMount } from 'svelte';
+  import { selected } from '../../selected.svelte';
+  import type { Studio } from '../codegen.svelte';
+  import { EdgeExpr } from './EdgeExpr';
 
-  import { getBindingAST, type ShallowEdge } from '$lib/primitives.svelte';
-  import type { Expression } from '../expressions.svelte';
+  let { studio, value = $bindable() }: { studio: Studio; value: EdgeExpr } =
+    $props();
 
-  export class EdgeExpr implements Expression<ShallowEdge[]> {
-    fields: ShallowEdge[];
+  let ready = $state(false);
+  let validation = $derived(value.validate());
+  let previous: Edge[] = [];
 
-    constructor(value: ShallowEdge[]) {
-      this.fields = $state(value);
+  function matches(edge: Edge, saved: ShallowEdge) {
+    return (
+      edge.index === saved.index &&
+      edge.model.binding?.id === saved.model.binding?.id
+    );
+  }
+
+  onMount(() => {
+    if (!value.fields.length) {
+      value.fields = selected.edges.map((edge) => edge.getShallow());
+      ready = true;
+      return;
     }
 
-    toAst() {
-      // if (!this.validate()) return null;
-      const inputModel = this.fields[0].model.binding;
+    let mounted = true;
+    void studio.entities.then(
+      (entities) => {
+        if (!mounted) return;
 
-      if (!inputModel) {
-        throw new Error('first selected edge does not have a parent model');
-      }
-      const modelEdges = ast.Call(
-        ast.Attribute(getBindingAST(inputModel), 'edges'),
-      );
+        const visibleEdges = entities
+          .flatMap((entity) =>
+            entity instanceof Model ? entity.threeChildren : [],
+          )
+          .filter((node): node is Edge => node.type === 'edge');
+        const restored = visibleEdges.filter((edge) =>
+          value.fields.some((saved) => matches(edge, saved)),
+        );
+        for (const edge of selected.edges) edge.selected = false;
+        for (const edge of restored) edge.selected = true;
+        selected.edges = restored;
+        previous = [...restored];
+        ready = true;
+      },
+      (error) => console.error('Could not restore selected edges', error),
+    );
 
-      return ast.List([
-        ...this.fields.map((edge) =>
-          ast.Subscript(modelEdges, ast.Constant(edge.index)),
-        ),
-      ]);
-    }
+    return () => {
+      mounted = false;
+    };
+  });
 
-    static fromAst(node: ExprNode, ctx: LoadContext) {
-      if (node.nodeType != 'List') {
-        throw new Error('edges selector expression must be a list');
-      }
+  $effect(() => {
+    if (!ready) return;
 
-      const expr = new EdgeExpr([]);
-      for (const edge of node.elts) {
-        if (edge.nodeType != 'Subscript' || edge.value.nodeType != 'Call') {
-          throw new Error('edges must be subscripts of models');
-        }
+    const edges = [...selected.edges];
+    if (
+      edges.length === previous.length &&
+      edges.every((edge, i) => edge === previous[i])
+    )
+      return;
+    previous = edges;
+    value.fields = edges.map((edge) => edge.getShallow());
+  });
 
-        if (
-          edge.value.func.nodeType != 'Attribute' ||
-          edge.value.func.attr != 'edges'
-        ) {
-          throw new Error('expected .edges call');
-        }
-
-        const edgeModelName = edge.value.func.value;
-
-        if (edgeModelName.nodeType != 'Name') {
-          throw new Error('expected edge model name');
-        }
-
-        const edgeModel = ctx.symbols[edgeModelName.id];
-
-        if (!edgeModel) {
-          throw new Error(`unknown edge model: ${edgeModelName.id}`);
-        }
-
-        const edgeInd = edge.slice;
-
-        if (edgeInd.nodeType != 'Constant') {
-          throw new Error('edge index must be constant'); // todo: we'll allow expressions at some point ig
-        }
-
-        expr.fields.push({
-          id: `edge_${edgeInd.value}`,
-          model: edgeModel,
-          index: edgeInd.value as number,
-        });
-      }
-      return expr;
-    }
-
-    validate(): true {
-      return true;
-      // return typeof this.fields == 'number';
+  function removeEdge(saved: ShallowEdge) {
+    value.fields = value.fields.filter((edge) => edge !== saved);
+    const edge = selected.edges.find((edge) => matches(edge, saved));
+    if (edge) {
+      edge.selected = false;
+      selected.edges = selected.edges.filter((selection) => selection !== edge);
+      previous = [...selected.edges];
     }
   }
 </script>
 
-<!-- UI -->
-<script lang="ts">
-  // todo: onmount if no values then inherit selected, otherwise overwrite selected.
-  // todo: errors if invalid binding
-  import { onMount } from 'svelte';
-  import { selected } from '../../selected.svelte';
-  import { Trash } from '@lucide/svelte';
-
-  let { value = $bindable() }: { value: Expression<ShallowEdge[]> } = $props();
-
-  // value = new Expression(edgeSelectorExpression, []);
-  onMount(() => {
-    value = new EdgeExpr([]);
-  });
-
-  $effect(() => {
-    // console.log('update');
-    value.fields = $state.snapshot(selected.edges.map((e) => e.getShallow()));
-  });
-</script>
-
 <div class="edge-selector">
-  {#each selected.edges as selection (selection.id)}
+  {#each value.fields as selection (`${selection.model.binding?.id}:${selection.id}`)}
     <span class="edge">
       <span>{selection.id}</span>
       <button
-        onclick={() => {
-          let ind = selected.edges.indexOf(selection);
-          selected.edges.splice(ind, 1);
-        }}
+        type="button"
+        aria-label={`Remove ${selection.id}`}
+        onclick={() => removeEdge(selection)}
       >
         <Trash />
       </button>
     </span>
-  {:else}
-    <p class="error">No edges selected</p>
   {/each}
+  {#if validation !== true}
+    <p class="error">{validation}</p>
+  {/if}
 </div>
 
 <style lang="scss">

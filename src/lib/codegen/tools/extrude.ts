@@ -1,7 +1,7 @@
 import { Box } from '@lucide/svelte';
-import { FaceExpr } from '../expressions/FaceSelector.svelte';
-import { NumberExpr } from '../expressions/UnitNumber.svelte';
-import { SelectionField } from '../fields/Selector.svelte';
+import { FaceExpr } from '../expressions/FaceExpr';
+import { NumberExpr } from '../expressions/NumberExpr';
+import { SelectionField } from '../fields/SelectionField';
 import { Tool } from '../tools.svelte';
 import { ast, type Constant, type ExprNode, type StmtNode } from 'py-ast';
 import { Binding, getBindingAST } from '../../primitives.svelte';
@@ -26,14 +26,14 @@ export class Extrude extends Tool<typeof extrudeFields> {
   static fs = extrudeFields;
 
   toAst() {
-    // console.log(bindings);
-
     const outputBinding = this.bindings[0];
+
     // todo: don't generalize all faces to index 0 and have proper merge scopes
+    // todo: sanity check outputBinding = inputModel
     const inputModel = this.fields.faces.fields[0].model.binding;
 
     if (!inputModel) {
-      throw new Error("First face doesn't have a parent model");
+      throw new Error("first face doesn't have a parent model");
     }
 
     const length: ExprNode = this.fields.length.toAst();
@@ -53,61 +53,49 @@ export class Extrude extends Tool<typeof extrudeFields> {
     return generatedAST;
   }
 
-  static fromAst(ast: readonly StmtNode[], ctx: LoadContext): Extrude {
-    if (ast.length > 1) {
-      throw new Error('extrude statement can only be one statement');
+  static fromAst(statements: readonly StmtNode[], ctx: LoadContext): Extrude {
+    const [statement] = statements;
+    if (statements.length !== 1 || statement.nodeType !== 'Assign') {
+      throw new Error('extrude must be a single assignment');
     }
 
-    if (ast[0].nodeType != 'Assign') {
-      throw new Error('extrude statement must be an assignment');
-    }
+    const [assignee] = statement.targets;
+    const value = statement.value;
 
-    const assignee = ast[0].targets[0];
-
-    if (assignee.nodeType != 'Name') {
+    if (assignee?.nodeType !== 'Name') {
       throw new Error('extrude statement must assign to a simple name');
     }
 
-    if (ast[0].value.nodeType != 'BinOp') {
+    if (value.nodeType !== 'BinOp') {
       throw new Error('extrude statement does not operate on model');
     }
 
-    if (!['Add', 'Sub', 'BitAnd'].includes(ast[0].value.op.nodeType)) {
-      throw new Error('invalid operation');
-    }
-
-    const op = ast[0].value.op.nodeType;
+    const op = value.op.nodeType;
     if (op != 'Add' && op != 'Sub' && op != 'BitAnd') {
       throw new Error('invalid operation');
     }
 
     const operation = { Add: 'Add', Sub: 'Subtract', BitAnd: 'Intersect' }[op];
 
-    const extrudeCall = ast[0].value.right;
+    const extrudeCall = value.right;
 
     if (
       extrudeCall.nodeType != 'Call' ||
       extrudeCall.func.nodeType != 'Name' ||
-      extrudeCall.func.id != 'extrude'
+      extrudeCall.func.id != 'extrude' ||
+      extrudeCall.args.length < 2
     ) {
-      throw new Error("extrude statement doesn't assign an extrude call");
+      throw new Error('expected extrude(faces, length)');
     }
 
-    if (extrudeCall.args[0].nodeType != 'List') {
-      throw new Error('invalid');
-    }
-
-    const faces = FaceExpr.fromAst(extrudeCall.args[0], ctx);
-
-    if (!faces) {
-      throw new Error('failed to generate selector for extrude');
-    }
+    const [facesArg, lengthArg] = extrudeCall.args;
+    const faces = FaceExpr.fromAst(facesArg, ctx);
 
     let length: number | undefined;
-    if (extrudeCall.args[1].nodeType == 'Constant') {
-      length = extrudeCall.args[1].value as number;
-    } else if (extrudeCall.args[1].nodeType == 'UnaryOp') {
-      length = -((extrudeCall.args[1].operand as Constant).value as number);
+    if (lengthArg.nodeType == 'Constant') {
+      length = lengthArg.value as number;
+    } else if (lengthArg.nodeType == 'UnaryOp') {
+      length = -((lengthArg.operand as Constant).value as number);
     } else {
       throw new Error('invalid length');
     }
