@@ -7,7 +7,7 @@ export class NumberExpr implements Expression<number> {
   fields: number;
 
   constructor(value: number) {
-    this.fields = $state(value);
+    this.fields = value;
   }
 
   toAst() {

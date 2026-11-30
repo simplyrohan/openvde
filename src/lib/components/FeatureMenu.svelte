@@ -48,9 +48,12 @@
 
         {#if field instanceof ExprField}
           {#if field.expr == NumberExpr}
-            <UnitNumber
-              bind:expr={draft.fields[key] as NumberExpr | undefined}
-            />
+            <!-- should #key be on the entire component? -->
+            {#key draft}
+              <UnitNumber
+                bind:expr={draft.fields[key] as NumberExpr | undefined}
+              />
+            {/key}
           {:else if field.expr == FaceExpr}
             <FaceSelector bind:value={draft.fields[key] as FaceExpr} {studio} />
           {:else if field.expr == EdgeExpr}

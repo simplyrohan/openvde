@@ -8,6 +8,12 @@
     // not using a default binding bc reasons
     expr = new NumberExpr(0);
   }
+
+  let value = $state<number | undefined>(expr?.fields);
+
+  $effect(() => {
+    if (expr && value !== undefined) expr.fields = value;
+  });
 </script>
 
-<input type="number" bind:value={expr.fields} />
+<input type="number" bind:value />

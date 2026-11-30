@@ -12,8 +12,10 @@
     $props();
 
   let ready = $state(false);
-  let validation = $derived(value.validate());
-  let previous: Edge[] = [];
+  let fields = $derived(
+    ready ? selected.edges.map((edge) => edge.getShallow()) : [],
+  );
+  let validation = $derived(new EdgeExpr(fields).validate());
 
   function matches(edge: Edge, saved: ShallowEdge) {
     return (
@@ -24,7 +26,6 @@
 
   onMount(() => {
     if (!value.fields.length) {
-      value.fields = selected.edges.map((edge) => edge.getShallow());
       ready = true;
       return;
     }
@@ -45,7 +46,6 @@
         for (const edge of selected.edges) edge.selected = false;
         for (const edge of restored) edge.selected = true;
         selected.edges = restored;
-        previous = [...restored];
         ready = true;
       },
       (error) => console.error('Could not restore selected edges', error),
@@ -59,29 +59,17 @@
   $effect(() => {
     if (!ready) return;
 
-    const edges = [...selected.edges];
-    if (
-      edges.length === previous.length &&
-      edges.every((edge, i) => edge === previous[i])
-    )
-      return;
-    previous = edges;
-    value.fields = edges.map((edge) => edge.getShallow());
+    value.fields = fields;
   });
 
-  function removeEdge(saved: ShallowEdge) {
-    value.fields = value.fields.filter((edge) => edge !== saved);
-    const edge = selected.edges.find((edge) => matches(edge, saved));
-    if (edge) {
-      edge.selected = false;
-      selected.edges = selected.edges.filter((selection) => selection !== edge);
-      previous = [...selected.edges];
-    }
+  function removeEdge(edge: Edge) {
+    edge.selected = false;
+    selected.edges = selected.edges.filter((selection) => selection !== edge);
   }
 </script>
 
 <div class="edge-selector">
-  {#each value.fields as selection (`${selection.model.binding?.id}:${selection.id}`)}
+  {#each ready ? selected.edges : [] as selection (`${selection.model.binding?.id}:${selection.id}`)}
     <span class="edge">
       <span>{selection.id}</span>
       <button
@@ -93,7 +81,7 @@
       </button>
     </span>
   {/each}
-  {#if validation !== true}
+  {#if ready && validation !== true}
     <p class="error">{validation}</p>
   {/if}
 </div>

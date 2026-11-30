@@ -9,7 +9,7 @@ export class FaceExpr implements Expression<ShallowFace[]> {
   fields: ShallowFace[];
 
   constructor(value: ShallowFace[]) {
-    this.fields = $state(value);
+    this.fields = value;
   }
 
   toAst() {
