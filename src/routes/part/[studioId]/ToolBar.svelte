@@ -1,12 +1,12 @@
 <script lang="ts">
   import ToolOption from './ToolOption.svelte';
   import type { ToolGroup } from '$lib/codegen/tools';
-  import type { DraftFeature } from '$lib/codegen/tools.svelte';
+  import type { DraftFeature, Tool } from '$lib/codegen/tools.svelte';
 
   let {
     toolGroups,
     draft = $bindable(),
-  }: { toolGroups: ToolGroup[]; draft: DraftFeature<any> | undefined } =
+  }: { toolGroups: ToolGroup[]; draft: DraftFeature<Tool> | undefined } =
     $props();
 </script>
 

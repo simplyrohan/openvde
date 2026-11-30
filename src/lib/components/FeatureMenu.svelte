@@ -1,4 +1,4 @@
-<script lang="ts" generics="T extends Tool<any>">
+<script lang="ts" generics="T extends Tool">
   // import { currentFeature } from '$lib/featureMenu.svelte';
   import { ExprField, type Field } from '$lib/codegen/fields';
   import { X } from '@lucide/svelte';
@@ -35,7 +35,8 @@
   let disabled = $derived(draft?.validateDraftContext() == false);
 </script>
 
-{#snippet parameter(field: Field<any>)}
+{#snippet parameter(field: Field<unknown>)}
+  {@const key = field.key}
   {#if draft}
     {#if field.showIf ? field.showIf(draft.fields) : true}
       <label for={field.key}>
@@ -48,17 +49,14 @@
         {#if field instanceof ExprField}
           {#if field.expr == NumberExpr}
             <UnitNumber
-              bind:expr={draft.fields[field.key] as NumberExpr | undefined}
+              bind:expr={draft.fields[key] as NumberExpr | undefined}
             />
           {:else if field.expr == FaceExpr}
-            <FaceSelector
-              bind:value={draft.fields[field.key] as FaceExpr}
-              {studio}
-            />
+            <FaceSelector bind:value={draft.fields[key] as FaceExpr} {studio} />
           {:else if field.expr == EdgeExpr}
             {#key draft}
               <EdgeSelector
-                bind:value={draft.fields[field.key] as EdgeExpr}
+                bind:value={draft.fields[key] as EdgeExpr}
                 {studio}
               />
             {/key}
@@ -66,7 +64,7 @@
         {:else if field instanceof SelectionField}
           <Selector
             {field}
-            bind:value={draft.fields[field.key] as string | undefined}
+            bind:value={draft.fields[key] as string | undefined}
           />
         {/if}
       </label>

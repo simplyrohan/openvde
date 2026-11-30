@@ -42,6 +42,8 @@ export class Studio {
   entities: Promise<(Primitive<any> | undefined)[]> = $derived(
     this.callback
       ? Promise.all(
+          // Promise.all preserves empty slots for bindings without a proxy
+          // eslint-disable-next-line @typescript-eslint/await-thenable
           this.bindings.map((b) =>
             b.proxyKey ? this.callback!(b) : undefined,
           ),

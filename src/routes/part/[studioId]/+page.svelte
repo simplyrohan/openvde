@@ -53,7 +53,7 @@
     return studio;
   });
 
-  async function loadTHREEModel(binding: Binding<any>) {
+  async function loadTHREEModel(binding: Binding<Model>) {
     // if (!binding || !binding.proxyKey) return undefined;
 
     let model = new Model();
@@ -130,9 +130,7 @@
     return model;
   }
 
-  let draftFeature: { draft?: DraftFeature<any>; boundTo?: Tool<any> } = $state(
-    {},
-  );
+  let draftFeature: { draft?: DraftFeature<Tool>; boundTo?: Tool } = $state({});
 
   // lazy load studio on tab switch
   $effect(() => {
@@ -190,7 +188,7 @@
   <Viewer2>
     <Scene>
       {#await currentStudio.entities then entities}
-        {#each entities as entity}
+        {#each entities as entity, index (index)}
           {#if entity}
             {#if entity instanceof Model}
               <ModelViewer model={entity.threeChildren} />

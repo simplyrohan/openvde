@@ -1,12 +1,11 @@
 <script lang="ts">
   import type { ShallowBinding } from '$lib/primitives.svelte';
 
-  let { bindings = $bindable() }: { bindings: ShallowBinding<any>[] } =
-    $props();
+  let { bindings = $bindable() }: { bindings: ShallowBinding[] } = $props();
 </script>
 
 <div class="primitives">
-  {#each bindings as binding}
+  {#each bindings as binding (binding.id)}
     <span>{binding.name}</span>
   {/each}
 </div>

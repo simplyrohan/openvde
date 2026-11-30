@@ -15,8 +15,8 @@
     boundTo = $bindable(),
   }: {
     studio: Studio;
-    draft: DraftFeature<any> | undefined;
-    boundTo: Tool<any> | undefined;
+    draft: DraftFeature<Tool> | undefined;
+    boundTo: Tool | undefined;
   } = $props();
 </script>
 

@@ -7,13 +7,13 @@
   import { backOut } from 'svelte/easing';
   import { fly } from 'svelte/transition';
   import { Tooltip } from 'bits-ui';
-  import { DraftFeature } from '$lib/codegen/tools.svelte';
+  import { DraftFeature, type Tool } from '$lib/codegen/tools.svelte';
   import { Binding } from '$lib/primitives.svelte';
 
   let {
     toolGroup,
     draft = $bindable(),
-  }: { toolGroup: ToolGroup; draft: DraftFeature<any> | undefined } = $props();
+  }: { toolGroup: ToolGroup; draft: DraftFeature<Tool> | undefined } = $props();
 
   let DefaultIcon = $derived(toolGroup.tools[0].icon); // svelte needs a better way to have dynamic components or I'm being stupid, idk
 

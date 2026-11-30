@@ -8,6 +8,12 @@ import { Binding, getBindingAST } from '../../primitives.svelte';
 import { ExprField } from '../fields';
 import type { LoadContext } from '../codegen.svelte';
 
+const operationNodes = {
+  Add: 'Add',
+  Subtract: 'Sub',
+  Intersect: 'BitAnd',
+} as const;
+
 const extrudeFields = [
   new ExprField(FaceExpr, 'faces', 'Faces', () => new FaceExpr([])),
   new ExprField(NumberExpr, 'length', 'Length', () => new NumberExpr(10)),
@@ -15,7 +21,7 @@ const extrudeFields = [
     'operation',
     'Operation',
     ['Add', 'Subtract', 'Intersect'],
-    () => 'Add',
+    () => 'Add' as const,
   ),
 ] as const;
 
@@ -46,7 +52,11 @@ export class Extrude extends Tool<typeof extrudeFields> {
     const generatedAST = [
       ast.Assign(
         [getBindingAST(outputBinding)],
-        ast.BinOp(getBindingAST(inputModel), this.fields.operation, extrude),
+        ast.BinOp(
+          getBindingAST(inputModel),
+          operationNodes[this.fields.operation],
+          extrude,
+        ),
       ),
     ];
 
@@ -75,7 +85,9 @@ export class Extrude extends Tool<typeof extrudeFields> {
       throw new Error('invalid operation');
     }
 
-    const operation = { Add: 'Add', Sub: 'Subtract', BitAnd: 'Intersect' }[op];
+    const operation = (
+      { Add: 'Add', Sub: 'Subtract', BitAnd: 'Intersect' } as const
+    )[op];
 
     const extrudeCall = value.right;
 

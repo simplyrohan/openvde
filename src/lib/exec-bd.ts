@@ -65,9 +65,16 @@ async function init() {
       console.warn('heartbeat failed', error);
       if (error instanceof RequestError && error.status === 404) return;
     }
-    setTimeout(heartbeat, 30000);
+    scheduleHeartbeat();
   }
-  setTimeout(heartbeat, 30000);
+
+  function scheduleHeartbeat() {
+    setTimeout(() => {
+      void heartbeat();
+    }, 30000);
+  }
+
+  scheduleHeartbeat();
 }
 
 /** helper to wait until setup is done and trigger it if not started */
