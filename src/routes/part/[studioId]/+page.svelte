@@ -36,7 +36,6 @@
 
   import { LoaderCircle } from '@lucide/svelte';
   import Primitives from './Primitives.svelte';
-  import { bind } from 'lodash';
 
   let currentStudio: Studio | undefined = $derived.by(() => {
     let studio = currentProject.project?.studios.find(
@@ -67,7 +66,7 @@
     model.binding = binding;
     let data = await exportModel(binding.proxyKey!);
 
-    console.log('exported model');
+    // console.log('exported model');
     console.info('parsing model');
     console.time('parsed model in');
     loader.parse(
@@ -111,7 +110,7 @@
           }
         }
 
-        console.log('Model loaded successfully!');
+        // console.log('Model loaded successfully!');
       },
       (error: ErrorEvent) => {
         console.error('error occurred while parsing:', error);

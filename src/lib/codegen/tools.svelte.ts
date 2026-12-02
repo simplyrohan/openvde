@@ -86,7 +86,7 @@ export class DraftFeature<T extends Tool> {
 
   // Safe way to turn partial into full field set
   validateDraftContext(): T | false {
-    console.log(this.bindings);
+    // console.log(this.bindings);
     if (!this.bindings) return false;
 
     for (let [k, v] of Object.entries(this.fields)) {

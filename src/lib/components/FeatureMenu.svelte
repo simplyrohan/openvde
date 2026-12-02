@@ -98,6 +98,7 @@
         class="icon-button"
         onclick={() => {
           draft = undefined;
+          studio.timeline.index = originalTimelineIndex;
         }}
       >
         <X />
@@ -133,6 +134,7 @@
         // draft = undefined;
         // currentFeature.boundTo = undefined;
         if (onBeforeClose) onBeforeClose();
+        studio.timeline.index = originalTimelineIndex;
 
         await studio.regenFeatures();
 

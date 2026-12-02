@@ -22,7 +22,6 @@ export class Box extends Tool<typeof boxFields> {
   static fs = boxFields;
 
   toAst() {
-    console.log(this.fields);
     return [
       ast.Assign(
         [getBindingAST(this.bindings[0])],

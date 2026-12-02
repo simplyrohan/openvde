@@ -1,42 +1,55 @@
 <script lang="ts">
-  // todo: onmount if no values then inherit selected, otherwise overwrite selected.
-  // todo: errors if invalid binding
-  import { Trash } from '@lucide/svelte';
   import { onMount } from 'svelte';
   import { selected } from '../../selected.svelte';
+  import { Trash } from '@lucide/svelte';
   import { EdgeExpr } from './EdgeExpr.svelte';
 
-  let { expr = $bindable() }: { expr: EdgeExpr } = $props();
+  let { expr = $bindable() }: { expr: EdgeExpr | undefined } = $props();
 
-  let valid: true | string = $state(true);
+  let valid = $derived(expr?.validate() ?? false);
+  let focused = $state(false);
 
   onMount(() => {
     if (!expr) {
       console.log('no value, creating new expression');
-      console.log('populating with selected edges');
+      // console.log('populating with selected edges');
 
-      expr = new EdgeExpr(selected.edges);
+      expr = new EdgeExpr($state.snapshot(selected.edges));
     } else {
-      // one thing to think about: how could this break when the timeline changes
-      selected.edges = expr.fields;
+      selected.edges = $state.snapshot(expr.fields);
     }
   });
 
+  // updates edges to selection while focused
   $effect(() => {
-    if (!expr) return;
-
-    expr.fields = selected.edges;
-    valid = expr.validate();
+    if (focused) {
+      expr!.fields = $state.snapshot(selected.edges); // using snapshot because this is manual; we don't want it to update when not focused
+    }
   });
 </script>
 
-<div class="edge-selector" class:error={!(valid == true)}>
-  {#each selected.edges as selection (selection.id)}
+<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+<div
+  class="edge-selector"
+  class:error={!(valid == true)}
+  bind:focused
+  tabindex="0"
+  onfocus={() => {
+    selected.edges = $state.snapshot(expr!.fields);
+  }}
+>
+  {#each expr?.fields as edge (edge.id)}
     <span class="edge">
-      <span>{selection.id}</span>
+      <span>{edge.id}</span>
       <button
-        onclick={() => {
-          let ind = selected.edges.indexOf(selection);
+        onclick={(e) => {
+          e.preventDefault();
+          focused = true;
+          let ind = selected.edges.findIndex((e) => e.id == edge.id);
+          if (ind == -1) {
+            console.warn('could not find edge in selection, skipping');
+            return;
+          }
           selected.edges.splice(ind, 1);
         }}
       >
@@ -56,12 +69,11 @@
     flex-direction: column;
     gap: 0.5rem;
 
-    padding: $spacing * 3;
-    border-radius: $radius-md;
-
-    background-color: rgba($bg-3, 0.6);
-
     min-height: 2rem;
+
+    // .error {
+    //   // todo
+    // }
 
     .edge {
       display: flex;

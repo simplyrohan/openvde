@@ -42,7 +42,7 @@
             : $state.snapshot(value),
         ]));
 
-        console.log('assigned', draft.fields)
+        // console.log('assigned', draft.fields)
 
         boundTo = feature;
       }}

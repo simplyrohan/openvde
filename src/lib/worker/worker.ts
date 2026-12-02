@@ -26,7 +26,7 @@ async function initPyodide() {
   pyodide = (await loadPyodide({
     indexURL: `https://cdn.jsdelivr.net/pyodide/v${pyodideVersion}/full/`,
   })) as Pyodide;
-  console.log('loaded');
+  // console.log('loaded');
 
   console.log('checking indexeddb');
   const sitePackages = pyodide.runPython(`
@@ -96,7 +96,7 @@ async function runSnippet(
 
   for (const dep of deps) {
     // console.log(dep);
-    console.log('injecting dep', dep.name);
+    // console.log('injecting dep', dep.name);
 
     if (!dep.proxyKey) {
       console.warn('could not find proxy in registry (no proxykey), skipping');

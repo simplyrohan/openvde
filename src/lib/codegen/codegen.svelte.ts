@@ -39,11 +39,6 @@ export class Studio {
   constructor(file: FileSystemFileHandle) {
     this.fileHandle = $state(file);
     this.projectName = $derived(this.fileHandle.name.replace(/\.py$/, ''));
-    $effect.root(() => {
-      $effect(() => {
-        console.log('update', this.bindings);
-      });
-    });
   }
 
   exportStudio(): string {
@@ -71,7 +66,7 @@ export class Studio {
     this.loadingStatus.state = 'regening';
     this.loadingStatus.currentFeature = feature;
 
-    console.log(`checking if ${feature.toolName} needs regeneration`);
+    // console.log(`checking if ${feature.toolName} needs regeneration`);
 
     const featureAST = feature.toAst();
     const mod = {
@@ -80,9 +75,9 @@ export class Studio {
     } as Module;
 
     const featureIndex = this.timeline?.items.indexOf(feature);
-    console.log('feature ind', featureIndex);
+    // console.log('feature ind', featureIndex);
     const dependencySymbolTable = [...this.getBindings(featureIndex)];
-    console.log('deps table', dependencySymbolTable);
+    // console.log('deps table', dependencySymbolTable);
     const deps: ShallowBinding[] = [];
     // this whole dep walking could be cached into the feature itself
     //
@@ -123,7 +118,7 @@ export class Studio {
       }
     }
 
-    console.log('deps:', deps);
+    // console.log('deps:', deps);
 
     if (!feature.bindings[0].proxyKey) {
       feature.dirty = true;

@@ -1,29 +1,23 @@
 <script lang="ts">
-  // we'll need to implement a "context" to make sure to get the model at the current timeline position
   import { onMount } from 'svelte';
   import { selected } from '../../selected.svelte';
   import { Trash } from '@lucide/svelte';
   import { FaceExpr } from './FaceExpr.svelte';
-  import type { ShallowFace } from '$lib/primitives.svelte';
 
   let { expr = $bindable() }: { expr: FaceExpr | undefined } = $props();
 
   let valid = $derived(expr?.validate() ?? true);
   let focused = $state(false);
 
-  // let faces: ShallowFace[] = $state([]); // UI mirror of expr.fields
-
   onMount(() => {
     if (!expr) {
       console.log('no value, creating new expression');
-      console.log('populating with selected faces');
+      // console.log('populating with selected faces');
 
       expr = new FaceExpr($state.snapshot(selected.faces));
     } else {
-      // one thing to think about: how could this break when the timeline changes
       selected.faces = $state.snapshot(expr.fields);
     }
-    // faces = expr.fields;
   });
 
   // updates faces to selection while focused
@@ -51,7 +45,11 @@
         onclick={(e) => {
           e.preventDefault();
           focused = true;
-          let ind = selected.faces.indexOf(face);
+          let ind = selected.faces.findIndex((f) => f.id == face.id);
+          if (ind == -1) {
+            console.warn('could not find face in selection, skipping');
+            return;
+          }
           selected.faces.splice(ind, 1);
         }}
       >
@@ -70,11 +68,6 @@
     display: flex;
     flex-direction: column;
     gap: 0.5rem;
-
-    // padding: $spacing * 3;
-    // border-radius: $radius-md;
-
-    // background-color: rgba($bg-3, 0.6);
 
     min-height: 2rem;
 
