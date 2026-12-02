@@ -2,7 +2,7 @@ import { parse, unparse, walk } from 'py-ast';
 import type { Module } from 'py-ast';
 import { Tool } from './tools.svelte';
 import { runSnippet } from '$lib/exec-bd';
-import { Primitive, type ShallowModel } from '$lib/primitives.svelte';
+import { type ShallowModel } from '$lib/primitives.svelte';
 import { Box } from './tools/box';
 import { Binding, type ShallowBinding } from '../primitives.svelte';
 import { Extrude } from './tools/extrude';
@@ -32,7 +32,9 @@ export class Studio {
   fileHandle: FileSystemFileHandle;
   projectName: string;
 
-  bindings: Binding<any>[] = $derived(this.getBindings(this.timeline.index)); // reacts to change in index or change in features
+  bindings: Binding<any>[] = $derived(
+    this.getBindings(this.timeline.index ?? this.timeline.items.length),
+  ); // reacts to change in index or change in features
 
   constructor(file: FileSystemFileHandle) {
     this.fileHandle = $state(file);

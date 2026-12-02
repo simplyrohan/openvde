@@ -9,7 +9,7 @@ export class EdgeExpr implements Expression<ShallowEdge[]> {
   fields: ShallowEdge[];
 
   constructor(value: ShallowEdge[]) {
-    this.fields = value;
+    this.fields = $state(value);
   }
 
   toAst() {

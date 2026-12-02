@@ -17,3 +17,8 @@ export interface ExpressionConstructor<
   new (...args: any[]): T;
   fromAst(node: ExprNode, ctx: LoadContext): T;
 }
+
+export function cloneExpression<T extends Expression<any>>(expr: T): T {
+  const Constructor = expr.constructor as new (fields: T['fields']) => T;
+  return new Constructor($state.snapshot(expr.fields));
+}

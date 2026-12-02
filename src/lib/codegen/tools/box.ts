@@ -3,7 +3,7 @@ import { Tool } from '../tools.svelte';
 import { ast, type Constant, type StmtNode } from 'py-ast';
 import { Binding, getBindingAST } from '../../primitives.svelte';
 import { ExprField } from '../fields';
-import { NumberExpr } from '../expressions/NumberExpr';
+import { NumberExpr } from '../expressions/NumberExpr.svelte';
 import type { LoadContext } from '../codegen.svelte';
 
 const boxFields = [

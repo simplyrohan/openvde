@@ -5,6 +5,14 @@
   let { children }: { children?: Snippet } = $props();
 </script>
 
-<Canvas renderMode="always">
-  {@render children?.()}
-</Canvas>
+<!-- svelte-ignore a11y_no_static_element_interactions -->
+<div
+  class="canvas-wrapper"
+  onmousedown={(e) => {
+    e.preventDefault();
+  }}
+>
+  <Canvas renderMode="always">
+    {@render children?.()}
+  </Canvas>
+</div>

@@ -3,36 +3,55 @@
   import { onMount } from 'svelte';
   import { selected } from '../../selected.svelte';
   import { Trash } from '@lucide/svelte';
-  import { FaceExpr } from './FaceExpr';
+  import { FaceExpr } from './FaceExpr.svelte';
+  import type { ShallowFace } from '$lib/primitives.svelte';
 
-  let { value = $bindable() }: { value: FaceExpr | undefined } = $props();
+  let { expr = $bindable() }: { expr: FaceExpr | undefined } = $props();
+
+  let valid = $derived(expr?.validate() ?? true);
+  let focused = $state(false);
+
+  // let faces: ShallowFace[] = $state([]); // UI mirror of expr.fields
 
   onMount(() => {
-    if (!value) {
+    if (!expr) {
       console.log('no value, creating new expression');
       console.log('populating with selected faces');
 
-      value = new FaceExpr(selected.faces);
+      expr = new FaceExpr($state.snapshot(selected.faces));
     } else {
       // one thing to think about: how could this break when the timeline changes
-      selected.faces = value.fields;
+      selected.faces = $state.snapshot(expr.fields);
     }
+    // faces = expr.fields;
   });
 
+  // updates faces to selection while focused
   $effect(() => {
-    if (!value) return;
-
-    value.fields = selected.faces;
+    if (focused) {
+      expr!.fields = $state.snapshot(selected.faces); // using snapshot because this is manual; we don't want it to update when not focused
+    }
   });
 </script>
 
-<div class="face-selector">
-  {#each selected.faces as selection (selection.id)}
+<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+<div
+  class="face-selector"
+  class:error={!(valid == true)}
+  bind:focused
+  tabindex="0"
+  onfocus={() => {
+    selected.faces = $state.snapshot(expr!.fields);
+  }}
+>
+  {#each expr?.fields as face (face.id)}
     <span class="face">
-      <span>{selection.id}</span>
+      <span>{face.id}</span>
       <button
-        onclick={() => {
-          let ind = selected.faces.indexOf(selection);
+        onclick={(e) => {
+          e.preventDefault();
+          focused = true;
+          let ind = selected.faces.indexOf(face);
           selected.faces.splice(ind, 1);
         }}
       >
@@ -52,12 +71,16 @@
     flex-direction: column;
     gap: 0.5rem;
 
-    padding: $spacing * 3;
-    border-radius: $radius-md;
+    // padding: $spacing * 3;
+    // border-radius: $radius-md;
 
-    background-color: rgba($bg-3, 0.6);
+    // background-color: rgba($bg-3, 0.6);
 
     min-height: 2rem;
+
+    // .error {
+    //   // todo
+    // }
 
     .face {
       display: flex;

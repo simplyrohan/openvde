@@ -135,9 +135,7 @@ export class Face extends Primitive<ShallowFace> implements IndexedPrimitive {
   type: 'face' = 'face' as const;
 
   // selected = $state(false);
-  selected = $derived(
-    selected.faces.some((f) => isEqual(f, this.getShallow())),
-  );
+  selected = $derived(selected.faces.some((f) => f.id == this.id));
 
   hovered = $state(false);
 

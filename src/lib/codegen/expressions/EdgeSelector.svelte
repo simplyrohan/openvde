@@ -4,30 +4,33 @@
   import { Trash } from '@lucide/svelte';
   import { onMount } from 'svelte';
   import { selected } from '../../selected.svelte';
-  import { EdgeExpr } from './EdgeExpr';
+  import { EdgeExpr } from './EdgeExpr.svelte';
 
-  let { value = $bindable() }: { value: EdgeExpr } = $props();
+  let { expr = $bindable() }: { expr: EdgeExpr } = $props();
+
+  let valid: true | string = $state(true);
 
   onMount(() => {
-    if (!value) {
+    if (!expr) {
       console.log('no value, creating new expression');
       console.log('populating with selected edges');
 
-      value = new EdgeExpr(selected.edges);
+      expr = new EdgeExpr(selected.edges);
     } else {
       // one thing to think about: how could this break when the timeline changes
-      selected.edges = value.fields;
+      selected.edges = expr.fields;
     }
   });
 
   $effect(() => {
-    if (!value) return;
+    if (!expr) return;
 
-    value.fields = selected.faces;
+    expr.fields = selected.edges;
+    valid = expr.validate();
   });
 </script>
 
-<div class="edge-selector">
+<div class="edge-selector" class:error={!(valid == true)}>
   {#each selected.edges as selection (selection.id)}
     <span class="edge">
       <span>{selection.id}</span>

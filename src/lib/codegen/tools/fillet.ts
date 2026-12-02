@@ -2,8 +2,8 @@ import { SquareRoundCorner } from '@lucide/svelte';
 import { ast, type StmtNode } from 'py-ast';
 import { Binding, getBindingAST } from '../../primitives.svelte';
 import type { LoadContext } from '../codegen.svelte';
-import { EdgeExpr } from '../expressions/EdgeExpr';
-import { NumberExpr } from '../expressions/NumberExpr';
+import { EdgeExpr } from '../expressions/EdgeExpr.svelte';
+import { NumberExpr } from '../expressions/NumberExpr.svelte';
 import { ExprField } from '../fields';
 import { Tool } from '../tools.svelte';
 

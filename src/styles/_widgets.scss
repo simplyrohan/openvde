@@ -141,16 +141,30 @@
     margin-bottom: 0.5rem;
   }
 
+  // input-type styling
   input[type='text'],
   input[type='number'],
-  select {
+  select,
+  div[tabindex='0'] {
     @include input-like();
-    appearance: textfield;
+    appearance: textfield; // only for input number
+
+    &:focus {
+      outline: 2px solid $blue-soft;
+      outline-offset: 2px;
+      // border-radius: $radius-xs;
+    }
+
   }
 
   p.error {
     color: $red;
     font-weight: 500;
+  }
+
+  input.error,
+  div[tabindex='0'].error {
+    outline-color: $red;
   }
 
   .lucide-loader-circle {

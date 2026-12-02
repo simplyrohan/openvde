@@ -89,12 +89,14 @@ export class DraftFeature<T extends Tool> {
     console.log(this.bindings);
     if (!this.bindings) return false;
 
-    // const result = valuesSchema(this.tool.fields).safeParse(this.fields);
+    for (let [k, v] of Object.entries(this.fields)) {
+      let field = this.tool.fs.find((f) => f.key == k);
 
-    // if (result.success) {
-    // todo: field validation
+      if (!field) return false; // invalid key
+
+      if (field.validate(v) != true) return false;
+    }
+
     return new this.tool(this.fields, this.bindings);
-    // }
-    // return false;
   }
 }

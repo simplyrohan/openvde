@@ -170,15 +170,17 @@
   <ScriptEditor bind:scriptData={script} studio={currentStudio} />
 
   {#if draftFeature.draft}
-    <FeatureMenu
-      studio={currentStudio}
-      draft={draftFeature.draft}
-      boundTo={draftFeature.boundTo}
-      onBeforeClose={() => {
-        draftFeature.draft = undefined;
-        draftFeature.boundTo = undefined;
-      }}
-    />
+    {#key draftFeature.draft}
+      <FeatureMenu
+        studio={currentStudio}
+        draft={draftFeature.draft}
+        boundTo={draftFeature.boundTo}
+        onBeforeClose={() => {
+          draftFeature.draft = undefined;
+          draftFeature.boundTo = undefined;
+        }}
+      />
+    {/key}
   {/if}
 
   <span class="bottom-left">

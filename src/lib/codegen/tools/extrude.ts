@@ -1,6 +1,6 @@
 import { Box } from '@lucide/svelte';
-import { FaceExpr } from '../expressions/FaceExpr';
-import { NumberExpr } from '../expressions/NumberExpr';
+import { FaceExpr } from '../expressions/FaceExpr.svelte';
+import { NumberExpr } from '../expressions/NumberExpr.svelte';
 import { SelectionField } from '../fields/SelectionField';
 import { Tool } from '../tools.svelte';
 import { ast, type Constant, type ExprNode, type StmtNode } from 'py-ast';

@@ -11,12 +11,13 @@
 
   import Selector from '$lib/codegen/fields/Selector.svelte';
   import FaceSelector from '$lib/codegen/expressions/FaceSelector.svelte';
-  import { FaceExpr } from '$lib/codegen/expressions/FaceExpr';
+  import { FaceExpr } from '$lib/codegen/expressions/FaceExpr.svelte';
 
   import EdgeSelector from '$lib/codegen/expressions/EdgeSelector.svelte';
-  import { EdgeExpr } from '$lib/codegen/expressions/EdgeExpr';
-  import { NumberExpr } from '$lib/codegen/expressions/NumberExpr';
+  import { EdgeExpr } from '$lib/codegen/expressions/EdgeExpr.svelte';
+  import { NumberExpr } from '$lib/codegen/expressions/NumberExpr.svelte';
   import { SelectionField } from '$lib/codegen/fields/SelectionField';
+  import { onDestroy, onMount } from 'svelte';
 
   let {
     draft,
@@ -33,6 +34,20 @@
   } = $props();
 
   let disabled = $derived(draft?.validateDraftContext() == false);
+
+  let originalTimelineIndex: number | undefined;
+  onMount(() => {
+    originalTimelineIndex = $state.snapshot(studio.timeline.index);
+    if (boundTo) {
+      studio.timeline.index = studio.timeline.items.indexOf(boundTo);
+    } else {
+      studio.timeline.index = undefined;
+    }
+  });
+
+  onDestroy(() => {
+    studio.timeline.index = originalTimelineIndex;
+  });
 </script>
 
 {#snippet parameter(field: Field<unknown>)}
@@ -55,10 +70,10 @@
               />
             {/key}
           {:else if field.expr == FaceExpr}
-            <FaceSelector bind:value={draft.fields[key] as FaceExpr} />
+            <FaceSelector bind:expr={draft.fields[key] as FaceExpr} />
           {:else if field.expr == EdgeExpr}
             {#key draft}
-              <EdgeSelector bind:value={draft.fields[key] as EdgeExpr} />
+              <EdgeSelector bind:expr={draft.fields[key] as EdgeExpr} />
             {/key}
           {/if}
         {:else if field instanceof SelectionField}
