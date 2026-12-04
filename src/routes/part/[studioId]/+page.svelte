@@ -154,7 +154,7 @@
         {#each entities as entity, index (index)}
           {#if entity}
             {#if entity instanceof Model}
-              <ModelViewer model={entity.threeChildren} />
+              <ModelViewer model={entity} />
             {:else}
               {console.warn('unknown entity type')}
             {/if}
@@ -189,7 +189,9 @@
       bind:boundTo={draftFeature.boundTo}
     />
 
-    <Primitives bindings={currentStudio.bindings} />
+    {#await entities then models}
+      <Primitives {models} />
+    {/await}
   </span>
 
   <LoadingSpinner studio={currentStudio} />

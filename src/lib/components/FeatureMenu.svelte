@@ -15,6 +15,8 @@
 
   import EdgeSelector from '$lib/codegen/expressions/EdgeSelector.svelte';
   import { EdgeExpr } from '$lib/codegen/expressions/EdgeExpr.svelte';
+  import ModelSelector from '$lib/codegen/expressions/ModelSelector.svelte';
+  import { ModelExpr } from '$lib/codegen/expressions/ModelExpr.svelte';
   import { NumberExpr } from '$lib/codegen/expressions/NumberExpr.svelte';
   import { SelectionField } from '$lib/codegen/fields/SelectionField';
   import { onDestroy, onMount } from 'svelte';
@@ -74,6 +76,10 @@
           {:else if field.expr == EdgeExpr}
             {#key draft}
               <EdgeSelector bind:expr={draft.fields[key] as EdgeExpr} />
+            {/key}
+          {:else if field.expr == ModelExpr}
+            {#key draft}
+              <ModelSelector bind:expr={draft.fields[key] as ModelExpr} />
             {/key}
           {/if}
         {:else if field instanceof SelectionField}

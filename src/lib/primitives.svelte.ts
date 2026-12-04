@@ -86,6 +86,11 @@ export interface ShallowModel {
 }
 
 export class Model extends Primitive<ShallowModel> {
+  selected = $derived(
+    selected.models.some((model) => model.binding?.id === this.binding?.id),
+  );
+  hovered = $state(false);
+  visible = $state(true);
   binding?: Binding<Model>;
 
   // three?: THREE.Group = $state<THREE.Group | undefined>();

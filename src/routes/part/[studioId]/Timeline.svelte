@@ -1,6 +1,9 @@
 <script lang="ts">
   import type { Studio } from '$lib/codegen/codegen.svelte';
-  import { cloneExpression, type Expression } from '$lib/codegen/expressions.svelte';
+  import {
+    cloneExpression,
+    type Expression,
+  } from '$lib/codegen/expressions.svelte';
   import {
     DraftFeature,
     Tool,
@@ -35,12 +38,14 @@
         );
         // draft.fields = $state.snapshot(feature.fields);
         // draft.fields = Object.fromEntries(
-        draft.fields = Object.fromEntries(Object.entries(feature.fields).map(([key, value]) => [
-          key,
-          value && typeof value === 'object' && 'toAst' in value
-            ? cloneExpression(value as Expression<any>)
-            : $state.snapshot(value),
-        ]));
+        draft.fields = Object.fromEntries(
+          Object.entries(feature.fields).map(([key, value]) => [
+            key,
+            value && typeof value === 'object' && 'toAst' in value
+              ? cloneExpression(value as Expression<any>)
+              : $state.snapshot(value),
+          ]),
+        );
 
         // console.log('assigned', draft.fields)
 

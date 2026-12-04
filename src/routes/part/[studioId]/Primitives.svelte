@@ -1,12 +1,44 @@
 <script lang="ts">
-  import type { ShallowBinding } from '$lib/primitives.svelte';
+  import { Eye, EyeOff } from '@lucide/svelte';
+  import { selected } from '$lib/selected.svelte';
+  import type { Model } from '$lib/primitives.svelte';
 
-  let { bindings = $bindable() }: { bindings: ShallowBinding[] } = $props();
+  let { models }: { models: Model[] } = $props();
 </script>
 
 <div class="primitives">
-  {#each bindings as binding (binding.id)}
-    <span>{binding.name}</span>
+  {#each models as model (model)}
+    <div class="model-row" class:hidden={!model.visible}>
+      <button
+        class="model-name"
+        aria-pressed={model.selected}
+        onclick={() => {
+          if (model.selected) {
+            const index = selected.models.findIndex(
+              (selection) => selection.binding?.id === model.binding?.id,
+            );
+            selected.models.splice(index, 1);
+          } else {
+            selected.models.push(model.getShallow());
+          }
+        }}
+        onpointerenter={() => (model.hovered = true)}
+        onpointerleave={() => (model.hovered = false)}
+        >{model.binding?.name}</button
+      >
+      <button
+        class="icon-button"
+        aria-label={`${model.visible ? 'Hide' : 'Show'} ${model.binding?.name}`}
+        title={`${model.visible ? 'Hide' : 'Show'} ${model.binding?.name}`}
+        aria-pressed={!model.visible}
+        onclick={() => {
+          model.visible = !model.visible;
+          model.hovered = false;
+        }}
+      >
+        {#if model.visible}<Eye />{:else}<EyeOff />{/if}
+      </button>
+    </div>
   {/each}
 </div>
 
@@ -26,5 +58,20 @@
     gap: 0.75rem;
 
     padding: 1rem;
+  }
+
+  .model-row {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+
+    &.hidden .model-name {
+      color: $secondary;
+      opacity: 0.6;
+    }
+  }
+
+  .model-name {
+    flex: 1;
   }
 </style>
