@@ -20,6 +20,7 @@ export interface ShallowBinding<T = unknown> {
   name: string;
   proxyKey?: PyProxyKey<T>;
   revision: number;
+  readonly immutable?: boolean;
 }
 
 export function getBindingAST(binding: ShallowBinding) {
@@ -35,7 +36,10 @@ export class Binding<T = unknown> extends Primitive<ShallowBinding> {
 
   revision = $state(0);
 
-  constructor(name: string) {
+  constructor(
+    name: string,
+    public readonly immutable = false,
+  ) {
     super();
     this.name = name;
   }
@@ -77,6 +81,7 @@ export class Binding<T = unknown> extends Primitive<ShallowBinding> {
       name: this.name,
       proxyKey: this.proxyKey,
       revision: this.revision,
+      immutable: this.immutable,
     };
   }
 }
@@ -114,6 +119,29 @@ export class Model extends Primitive<ShallowModel> {
     if (!this.binding) {
       throw new Error('cannot get shallow model without binding');
     }
+    return { binding: this.binding.getShallow() };
+  }
+}
+
+export interface ShallowPlane {
+  binding: ShallowBinding<Plane>;
+}
+
+export class Plane extends Primitive<ShallowPlane> {
+  selected = $derived(
+    selected.planes.some((plane) => plane.binding.id === this.binding.id),
+  );
+  hovered = $state(false);
+  visible = $state(true);
+
+  constructor(
+    public binding: Binding<Plane>,
+    public three: THREE.Plane,
+  ) {
+    super();
+  }
+
+  getShallow() {
     return { binding: this.binding.getShallow() };
   }
 }

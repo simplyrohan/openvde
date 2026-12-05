@@ -21,6 +21,7 @@
   import Scene from './Scene.svelte';
   import FeatureMenu from '$lib/components/FeatureMenu.svelte';
   import ModelViewer from './ModelViewer.svelte';
+  import PlaneViewer from './PlaneViewer.svelte';
   import ToolBar from './ToolBar.svelte';
   import ScriptEditor from './ScriptEditor.svelte';
   import Timeline from './Timeline.svelte';
@@ -29,7 +30,7 @@
 
   import { exportModel, setupEnv } from '$lib/exec-bd';
   import { defaultLines, defaultMesh } from '$lib/config.svelte';
-  import { Binding, Edge, Face, Model } from '$lib/primitives.svelte';
+  import { Binding, Edge, Face, Model, Plane } from '$lib/primitives.svelte';
   import { Studio } from '$lib/codegen/codegen.svelte';
   import type { DraftFeature, Tool } from '$lib/codegen/tools.svelte';
   import { currentProject } from '$lib/project.svelte';
@@ -53,8 +54,11 @@
   // todo: cache model regeration per-model
   let entities = $derived.by(async () => {
     if (!currentStudio) return [];
+    const bindings = currentStudio.bindings.filter(
+      (binding) => binding.proxyKey,
+    );
     let es = [];
-    for (let binding of currentStudio.bindings) {
+    for (let binding of bindings) {
       if (binding.proxyKey) es.push(await loadTHREEModel(binding));
     }
 
@@ -62,9 +66,15 @@
   });
 
   async function loadTHREEModel(binding: Binding<Model>) {
+    let data = await exportModel(binding.proxyKey!);
+    if (!(data instanceof ArrayBuffer)) {
+      return new Plane(
+        binding,
+        new THREE.Plane(new THREE.Vector3(...data.normal), data.constant),
+      );
+    }
     let model = new Model();
     model.binding = binding;
-    let data = await exportModel(binding.proxyKey!);
 
     // console.log('exported model');
     console.info('parsing model');
@@ -155,6 +165,8 @@
           {#if entity}
             {#if entity instanceof Model}
               <ModelViewer model={entity} />
+            {:else if entity instanceof Plane}
+              <PlaneViewer plane={entity} />
             {:else}
               {console.warn('unknown entity type')}
             {/if}

@@ -1,6 +1,6 @@
 import numpy as np
 import trimesh
-from build123d import Edge
+from build123d import Edge, Plane
 from OCP.BRep import BRep_Tool
 from OCP.BRepAdaptor import BRepAdaptor_Curve
 from OCP.GCPnts import GCPnts_QuasiUniformDeflection
@@ -17,6 +17,15 @@ try:
     )
 except ImportError:
     from OCP.TopTools import TopTools_IndexedDataMapOfShapeListOfShape as EdgeFaceMap
+
+
+def export_plane(plane: Plane):
+    normal = plane.z_dir.normalized()
+    return {
+        "type": "plane",
+        "normal": list(normal),
+        "constant": -normal.dot(plane.origin),
+    }
 
 
 def export_model(model, file_path: str):

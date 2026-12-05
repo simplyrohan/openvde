@@ -1,6 +1,7 @@
 import type { PyProxyKey } from './codegen/python.types';
 import type { ShallowBinding } from './primitives.svelte';
 import * as py from './pyodide';
+import type { PlaneData, PrimitiveData } from './mesh.types';
 
 const server = 'http://localhost:8765';
 let sessionPath: string | undefined;
@@ -106,13 +107,16 @@ export async function runSnippet(
   return binds;
 }
 
-export async function exportModel(model: string) {
+export async function exportModel(model: string): Promise<PrimitiveData> {
   await setupEnv();
   if (!sessionPath) return py.exportModel(model);
 
   const response = await request(
     `${sessionPath}/models/${encodeURIComponent(model)}`,
   );
+  if (response.headers.get('Content-Type')?.includes('application/json')) {
+    return (await response.json()) as PlaneData;
+  }
   return response.arrayBuffer();
 }
 

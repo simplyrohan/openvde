@@ -23,7 +23,8 @@ export interface StudioStatus {
 export class Studio {
   id: string = crypto.randomUUID().replace(/-/g, '');
   timeline: Timeline = $state({ items: [], index: undefined });
-  globals: Binding[] = [];
+  globals = $state(['XY', 'XZ', 'YZ'].map((name) => new Binding(name, true)));
+  readonly ready: Promise<void>;
 
   loadingStatus: StudioStatus = $state({
     state: 'idle',
@@ -37,12 +38,34 @@ export class Studio {
   ); // reacts to change in index or change in features
 
   constructor(file: FileSystemFileHandle) {
+    this.ready = this.initializeGlobals();
     this.fileHandle = $state(file);
     this.projectName = $derived(this.fileHandle.name.replace(/\.py$/, ''));
   }
 
+  private async initializeGlobals() {
+    const snippet = [
+      'import build123d',
+      ...this.globals.map(
+        (binding) =>
+          `_objects__${binding.id} = build123d.Plane.${binding.name}`,
+      ),
+    ].join('\n');
+    const proxies = await runSnippet(
+      snippet,
+      [],
+      this.globals.map((b) => b.getShallow()),
+    );
+    await Promise.all(
+      this.globals.map((binding) => binding.replaceProxy(proxies[binding.id])),
+    );
+  }
+
   exportStudio(): string {
     let script = `import build123d`;
+    for (const binding of this.globals) {
+      script += `\n${binding.name} = build123d.Plane.${binding.name}`;
+    }
     for (const feature of this.timeline.items) {
       script += '\n\n';
 
@@ -53,6 +76,7 @@ export class Studio {
   }
 
   public async regenFeatures() {
+    await this.ready;
     for (const feature of this.timeline.items) {
       await this.regenFeature(feature);
     }
@@ -204,7 +228,9 @@ export class Studio {
     studio.timeline.items = [];
 
     const ctx: LoadContext = {
-      symbols: {},
+      symbols: Object.fromEntries(
+        studio.globals.map((binding) => [binding.name, { binding }]),
+      ),
     };
 
     for (const node of walk(ast)) {
@@ -254,9 +280,12 @@ export class Studio {
     // Object.values(Object.fromEntries( ensures that when two bindings have the same name, the later one overwrites (scoping)
     return Object.values(
       Object.fromEntries(
-        this.timeline.items
-          .slice(0, timelineIndex)
-          .flatMap((f) => f.bindings.map((b) => [b.name, b])),
+        [
+          ...this.timeline.items
+            .slice(0, timelineIndex)
+            .flatMap((f) => f.bindings),
+          ...this.globals,
+        ].map((binding) => [binding.name, binding]),
       ),
     );
   }

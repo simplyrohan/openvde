@@ -10,9 +10,9 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
 if __package__:
-    from .export import export_model
+    from .export import export_model, export_plane
 else:
-    from export import export_model
+    from export import export_model, export_plane
 
 
 IDLE_TIMEOUT = 120
@@ -109,6 +109,8 @@ async def export(session_id: str, proxy_key: str):
         raise HTTPException(404, "Proxy not found") from error
 
     try:
+        if isinstance(model, build123d.Plane):
+            return export_plane(model)
         with TemporaryDirectory() as directory:
             path = Path(directory) / "model.glb"
             export_model(model, str(path))
