@@ -1,75 +1,132 @@
 import asyncio
-import json
-import pathlib
 import uuid
+from pathlib import Path
+from tempfile import TemporaryDirectory
 
 import build123d
-from export import export_model
-from websockets.asyncio.server import ServerConnection, serve
+import uvicorn
+from fastapi import FastAPI, HTTPException, Response
+from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel
 
-proxyRegistry = {}
+if __package__:
+    from .export import export_model, export_plane
+else:
+    from export import export_model, export_plane
 
 
-async def connection(websocket: ServerConnection):
-    proxyRegistry[websocket.id] = {}
+IDLE_TIMEOUT = 120
+
+
+app = FastAPI()
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:1420", "http://127.0.0.1:1420"],
+    allow_methods=["GET", "POST", "DELETE"],
+    allow_headers=["Content-Type"],
+)
+sessions: dict[str, tuple[dict, asyncio.TimerHandle]] = {}
+
+
+def save_session(session_id: str, proxies: dict):
+    close_session(session_id)
+    timer = asyncio.get_running_loop().call_later(IDLE_TIMEOUT, close_session, session_id)
+    sessions[session_id] = (proxies, timer)
+
+
+def get_proxies(session_id: str) -> dict:
+    entry = sessions.get(session_id)
+    if entry is None or entry[1].when() <= asyncio.get_running_loop().time():
+        close_session(session_id)
+        raise HTTPException(404, "session not found or expired")
+    proxies, _ = entry
+    save_session(session_id, proxies)
+    return proxies
+
+
+@app.post("/sessions", status_code=201)
+async def create_session():
+    session_id = uuid.uuid4().hex
+    save_session(session_id, {})
+    return {"sessionId": session_id}
+
+
+@app.post("/sessions/{session_id}/heartbeat", status_code=204)
+async def heartbeat(session_id: str):
+    get_proxies(session_id)
+
+
+def close_session(session_id: str):
+    entry = sessions.pop(session_id, None)
+    if entry is not None:
+        entry[1].cancel()
+
+
+@app.delete("/sessions/{session_id}", status_code=204)
+async def delete_session(session_id: str):
+    close_session(session_id)
+
+
+class Snippet(BaseModel):
+    snippet: str
+    deps: list[dict]
+    bindings: list[dict]
+
+
+@app.post("/sessions/{session_id}/runSnippet")
+async def run_snippet(session_id: str, request: Snippet):
+    proxies = get_proxies(session_id)
     try:
-        async for message in websocket:
-            data = json.loads(message)
+        namespace = {
+            "extrude": build123d.extrude,
+            "Box": build123d.Box,
+            "fillet": build123d.fillet,
+        }
+        for dep in request.deps:
+            namespace[f"_objects__{dep['id']}"] = proxies[dep["proxyKey"]]
 
-            if data["type"] == "runSnippet":
-                print("Running snippet", data["snippet"])
+        exec(request.snippet, namespace)  # huge security vuln
 
-                globs = {
-                    "extrude": build123d.extrude,
-                    "Box": build123d.Box,
-                    "fillet": build123d.fillet,
-                }
-
-                for dep in data["deps"]:
-                    globs[f"_objects__{dep['id']}"] = proxyRegistry[websocket.id][
-                        dep["proxyKey"]
-                    ]
-                try:
-                    exec(data["snippet"], globs) # todo: this is a huge security vuln, use sandboxing
-                except Exception as e:
-                    print("error", e)
-                    await websocket.send(json.dumps({"type": "error", "error": str(e)}))
-                    continue
-
-                binds = {}
-                for binding in data["bindings"]:
-                    value = globs[f"_objects__{binding['id']}"]
-
-                    key = uuid.uuid4().hex
-                    proxyRegistry[websocket.id][key] = value
-                    binds[binding["id"]] = key
-
-                await websocket.send(json.dumps({"type": "snippetRun", "binds": binds}))
-
-            elif data["type"] == "exportModel":
-                print("got", data)
-                print(f"Exporting model: {data['model']}")
-                model = proxyRegistry[websocket.id][data["model"]]
-                path = pathlib.Path(f"/tmp/part_{data['model']}.glb")
-                export_model(model, str(path))
-                file = path.read_bytes()
-                await websocket.send(file)
-                # await websocket.send(json.dumps({"model": file, "type": "exportModel"}))
-            elif data["type"] == "destroyProxy":
-                print(f"Destroying proxy: {data['proxy']}")
-                del proxyRegistry[websocket.id][data["proxy"]]
-                await websocket.send(json.dumps({"type": "proxyDestroyed"}))
-            else:
-                raise ValueError(f"Unknown message type: {data['type']}")
+        objects = {
+            binding["id"]: namespace[f"_objects__{binding['id']}"]
+            for binding in request.bindings
+        }
+        binds = {binding_id: uuid.uuid4().hex for binding_id in objects}
+        proxies.update({binds[binding_id]: value for binding_id, value in objects.items()})
+        return {"type": "snippetRun", "binds": binds}
+    except (Exception, SystemExit) as error:
+        raise HTTPException(400, str(error) or type(error).__name__) from error
     finally:
-        del proxyRegistry[websocket.id]
+        save_session(session_id, proxies)
 
 
-async def main():
-    async with serve(connection, "localhost", 8765):
-        print("WebSocket server running on ws://localhost:8765")
-        await asyncio.get_running_loop().create_future()
+@app.get("/sessions/{session_id}/models/{proxy_key}")
+async def export(session_id: str, proxy_key: str):
+    proxies = get_proxies(session_id)
+    try:
+        model = proxies[proxy_key]
+    except KeyError as error:
+        raise HTTPException(404, "Proxy not found") from error
+
+    try:
+        if isinstance(model, build123d.Plane):
+            return export_plane(model)
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "model.glb"
+            export_model(model, str(path))
+            return Response(path.read_bytes(), media_type="model/gltf-binary")
+    finally:
+        save_session(session_id, proxies)
+
+
+@app.delete("/sessions/{session_id}/proxies/{proxy_key}", status_code=204)
+async def destroy_proxy(session_id: str, proxy_key: str):
+    proxies = get_proxies(session_id)
+    try:
+        del proxies[proxy_key]
+    except KeyError as error:
+        raise HTTPException(404, "Proxy not found") from error
 
 
 if __name__ == "__main__":
-    asyncio.run(main())
+    uvicorn.run(app, host="localhost", port=8765, timeout_keep_alive=120)
