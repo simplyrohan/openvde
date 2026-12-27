@@ -28,7 +28,7 @@
   import Tabs from '../../Tabs.svelte';
   import LoadingSpinner from './LoadingSpinner.svelte';
 
-  import { exportModel, setupEnv } from '$lib/exec-bd';
+  import { exportModel, sessionPath, setupEnv } from '$lib/exec-bd';
   import { defaultLines, defaultMesh } from '$lib/config.svelte';
   import { Binding, Edge, Face, Model, Plane } from '$lib/primitives.svelte';
   import { Studio } from '$lib/codegen/codegen.svelte';
@@ -211,7 +211,15 @@
   <Tabs />
 
   <div class="loading-banner" class:ready>
-    <LoaderCircle /> <span>Loading OpenVDE...</span>
+    <span>
+      <LoaderCircle /> <span>Loading OpenVDE...</span>
+    </span>
+
+    {#if sessionPath == undefined}
+      <sub
+        >Couldn't connect to local server, installing Pyodide (this will take a while)</sub
+      >
+    {/if}
   </div>
 {/if}
 
@@ -229,6 +237,15 @@
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
+
+    flex-direction: column;
+
+    span {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+    }
 
     background-color: rgba($bg-1, 0.5);
     backdrop-filter: blur(0.5rem);

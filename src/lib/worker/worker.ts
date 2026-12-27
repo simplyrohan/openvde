@@ -4,9 +4,10 @@ import * as Comlink from 'comlink';
 import { loadPyodide, version as pyodideVersion } from 'pyodide';
 
 import bootstrap from './bootstrap.py?raw';
-import exportScript from './export.py?raw';
+import exportScript from '../../../server/export.py?raw';
+import exportPrimitive from './export.py?raw';
 import type { PyProxy } from 'pyodide/ffi';
-import type { MeshData } from '$lib/mesh.types';
+import type { PlaneData, PrimitiveData } from '$lib/mesh.types';
 import type { PyProxyKey } from '$lib/codegen/python.types';
 import type { ShallowBinding } from '$lib/primitives.svelte';
 import type { Pyodide } from './pyodideModule';
@@ -17,7 +18,8 @@ let pyodide: Pyodide;
 // There is no good way to share PyProxy objects across threads (Comlink needs a proxy which makes everything weird)
 const proxyRegistry = new Map<string, PyProxy>();
 
-let exportModelPy: ((model: PyProxy, file: string) => void) | undefined =
+let exportModelPy:
+  ((model: PyProxy, file: string) => string | undefined) | undefined =
   undefined;
 
 async function initPyodide() {
@@ -34,28 +36,25 @@ import site
 site.getsitepackages()[0]
   `) as string;
 
-  pyodide.FS.mount(pyodide.FS.filesystems.IDBFS, {}, sitePackages);
+  const fs = pyodide.FS;
+  fs.mount(fs.filesystems.IDBFS, {}, sitePackages);
 
   await new Promise<void>((resolve, reject) => {
     pyodide.FS.syncfs(true, (err: Error) => (err ? reject(err) : resolve()));
   });
 
   const marker = `${sitePackages}/.install_complete`;
-  let alreadyInstalled = false;
-  try {
-    pyodide.FS.stat(marker);
-    alreadyInstalled = true;
-  } catch {
-    console.log('already installed');
-  }
-
-  if (!alreadyInstalled) {
+  const installed = fs.analyzePath(marker).exists;
+  if (!installed || fs.readFile(marker, { encoding: 'utf8' }) !== bootstrap) {
+    // Start with an empty mount so micropip can't reuse incompatible packages.
+    fs.unmount(sitePackages);
+    fs.mount(fs.filesystems.IDBFS, {}, sitePackages);
     console.log('bootstrapping ocp.wasm...');
     await pyodide.loadPackage('micropip');
 
     await pyodide.runPythonAsync(bootstrap);
 
-    pyodide.FS.writeFile(marker, 'ok');
+    fs.writeFile(marker, bootstrap);
 
     // Push changes back out to IndexedDB
     await new Promise<void>((resolve, reject) => {
@@ -69,7 +68,7 @@ site.getsitepackages()[0]
 
   console.log('loading runtime helpers');
   exportModelPy = (await pyodide.runPythonAsync(
-    exportScript,
+    exportScript + '\n' + exportPrimitive,
   )) as typeof exportModelPy;
 
   console.timeEnd('loaded pyodide in');
@@ -139,7 +138,7 @@ async function runSnippet(
   return binds;
 }
 
-function exportModel(modelKey: string) {
+function exportModel(modelKey: string): PrimitiveData {
   console.time('exported model in');
 
   const model = proxyRegistry.get(modelKey);
@@ -148,13 +147,12 @@ function exportModel(modelKey: string) {
 
   if (!exportModelPy) throw new Error('exporting before loading');
 
-  exportModelPy(model, 'part.glb');
+  const plane = exportModelPy(model, 'part.glb');
 
   console.timeEnd('exported model in');
 
-  const file = pyodide.FS.readFile('part.glb').buffer as MeshData;
-
-  return file;
+  if (plane) return JSON.parse(plane) as PlaneData;
+  return pyodide.FS.readFile('part.glb').buffer as ArrayBuffer;
 }
 
 function destroyProxy(key: string) {
@@ -168,15 +166,7 @@ function destroyProxy(key: string) {
   proxy.destroy();
 }
 
-initPyodide()
-  .then(() => {
-    self.postMessage({
-      status: 'ready',
-    });
-  })
-  .catch(() => {});
-
-const api = { exportModel, destroyProxy, runSnippet };
+const api = { initPyodide, exportModel, destroyProxy, runSnippet };
 
 export type WorkerAPI = typeof api;
 

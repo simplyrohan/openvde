@@ -1,33 +1,21 @@
 import * as Comlink from 'comlink';
 import type { WorkerAPI } from './worker/worker';
 
-let worker: Worker;
 export let exportModel: Comlink.Remote<WorkerAPI>['exportModel'];
 export let destroyProxy: Comlink.Remote<WorkerAPI>['destroyProxy'];
 export let runSnippet: Comlink.Remote<WorkerAPI>['runSnippet'];
 
-export function initPyodide() {
-  return new Promise<void>((resolve) => {
-    console.log('starting worker...');
-    worker = new Worker(new URL('$lib/worker/worker.ts', import.meta.url), {
-      type: 'module',
-    });
-
-    window.addEventListener('beforeunload', () => {
-      console.log('terminating worker');
-      worker.terminate();
-    });
-
-    ({ exportModel, destroyProxy, runSnippet } =
-      Comlink.wrap<WorkerAPI>(worker));
-
-    worker.addEventListener(
-      'message',
-      (event: MessageEvent<{ status: 'ready' }>) => {
-        if (event.data.status == 'ready') {
-          resolve();
-        }
-      },
-    );
+export async function initPyodide() {
+  const worker = new Worker(new URL('$lib/worker/worker.ts', import.meta.url), {
+    type: 'module',
   });
+  const api = Comlink.wrap<WorkerAPI>(worker);
+  try {
+    await api.initPyodide();
+  } catch (error) {
+    worker.terminate();
+    throw error;
+  }
+  ({ exportModel, destroyProxy, runSnippet } = api);
+  window.addEventListener('beforeunload', () => worker.terminate());
 }

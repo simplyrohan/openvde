@@ -16,3 +16,9 @@
     {@render children?.()}
   </Canvas>
 </div>
+
+<style>
+  .canvas-wrapper {
+    height: 100%;
+  }
+</style>

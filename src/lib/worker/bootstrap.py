@@ -9,7 +9,7 @@ LIB3MF_WHEEL = "lib3mf-OCP.wasm"
 LIB3MF_MOCK_NAMES = ["lib3mf", "py-lib3mf"]
 
 
-async def bootstrap(version: str | None = None) -> None:
+async def bootstrap() -> None:
     print("Installing OCB wheel")
     await micropip.install(OCP_WHEEL)
 
@@ -31,8 +31,7 @@ async def bootstrap(version: str | None = None) -> None:
         micropip.add_mock_package(mock_name, lib3mf_version, modules=modules)
 
     print("Installing build123d")
-    spec = f"build123d=={version}" if version else "build123d"
-    await micropip.install(spec)
+    await micropip.install("build123d==0.13.0")
 
     print("Installing trimesh")
     await micropip.install("trimesh")
