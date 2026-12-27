@@ -1,7 +1,7 @@
 <h1 align="center">OpenVDE</h1>
 <p align="center">A CAD platform using Python as the storage format.</p>
 
-<img align="center" src="/assets/app.png" style="border-radius: 15px;" height="300px">
+<img align="center" src="/assets/app.png" style="border-radius: 15px;">
 
 <br>
 
