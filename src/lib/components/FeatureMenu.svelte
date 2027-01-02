@@ -1,21 +1,16 @@
 <script lang="ts" generics="T extends Tool">
-  // import { currentFeature } from '$lib/featureMenu.svelte';
   import { ExprField, type Field } from '$lib/codegen/fields';
   import { X } from '@lucide/svelte';
   import { fly } from 'svelte/transition';
   import { backOut } from 'svelte/easing';
-  // import { Expression } from '$lib/codegen/expressions.svelte';
   import type { DraftFeature, Tool } from '$lib/codegen/tools.svelte';
   import type { Studio } from '$lib/codegen/codegen.svelte';
   import UnitNumber from '$lib/codegen/expressions/UnitNumber.svelte';
 
   import Selector from '$lib/codegen/fields/Selector.svelte';
-  import FaceSelector from '$lib/codegen/expressions/FaceSelector.svelte';
+  import GeometrySelector from '$lib/codegen/expressions/GeometrySelector.svelte';
   import { FaceExpr } from '$lib/codegen/expressions/FaceExpr.svelte';
-
-  import EdgeSelector from '$lib/codegen/expressions/EdgeSelector.svelte';
   import { EdgeExpr } from '$lib/codegen/expressions/EdgeExpr.svelte';
-  import ModelSelector from '$lib/codegen/expressions/ModelSelector.svelte';
   import { ModelExpr } from '$lib/codegen/expressions/ModelExpr.svelte';
   import { NumberExpr } from '$lib/codegen/expressions/NumberExpr.svelte';
   import { SelectionField } from '$lib/codegen/fields/SelectionField';
@@ -31,12 +26,13 @@
     draft: DraftFeature<T> | undefined;
     studio: Studio;
     boundTo?: T;
-    onBeforeClose?: () => void;
+    onBeforeClose: () => void;
     onAfterClose?: () => void;
   } = $props();
 
   let disabled = $derived(draft?.validateDraftContext() == false);
 
+  let fields = $state<HTMLDivElement>();
   let originalTimelineIndex: number | undefined;
   onMount(() => {
     originalTimelineIndex = $state.snapshot(studio.timeline.index);
@@ -45,6 +41,12 @@
     } else {
       studio.timeline.index = undefined;
     }
+
+    fields
+      ?.querySelector<HTMLElement>(
+        'input:enabled, select:enabled, [tabindex="0"]',
+      )
+      ?.focus({ preventScroll: true });
   });
 
   onDestroy(() => {
@@ -65,22 +67,24 @@
 
         {#if field instanceof ExprField}
           {#if field.expr == NumberExpr}
-            <!-- should #key be on the entire component? -->
-            {#key draft}
-              <UnitNumber
-                bind:expr={draft.fields[key] as NumberExpr | undefined}
-              />
-            {/key}
+            <UnitNumber
+              bind:expr={draft.fields[key] as NumberExpr | undefined}
+            />
           {:else if field.expr == FaceExpr}
-            <FaceSelector bind:expr={draft.fields[key] as FaceExpr} />
+            <GeometrySelector
+              type="faces"
+              expr={draft.fields[key] as FaceExpr}
+            />
           {:else if field.expr == EdgeExpr}
-            {#key draft}
-              <EdgeSelector bind:expr={draft.fields[key] as EdgeExpr} />
-            {/key}
+            <GeometrySelector
+              type="edges"
+              expr={draft.fields[key] as EdgeExpr}
+            />
           {:else if field.expr == ModelExpr}
-            {#key draft}
-              <ModelSelector bind:expr={draft.fields[key] as ModelExpr} />
-            {/key}
+            <GeometrySelector
+              type="models"
+              expr={draft.fields[key] as ModelExpr}
+            />
           {/if}
         {:else if field instanceof SelectionField}
           <Selector
@@ -103,14 +107,14 @@
       <button
         class="icon-button"
         onclick={() => {
-          draft = undefined;
+          onBeforeClose();
           studio.timeline.index = originalTimelineIndex;
         }}
       >
         <X />
       </button>
     </span>
-    <div class="fields">
+    <div class="fields" bind:this={fields}>
       {#each draft.tool.fs as object (object.key)}
         {@render parameter(object)}
       {/each}
@@ -137,9 +141,7 @@
           console.log('pushing feature to timeline');
           studio.timeline.items.push(validate);
         }
-        // draft = undefined;
-        // currentFeature.boundTo = undefined;
-        if (onBeforeClose) onBeforeClose();
+        onBeforeClose();
         studio.timeline.index = originalTimelineIndex;
 
         await studio.regenFeatures();

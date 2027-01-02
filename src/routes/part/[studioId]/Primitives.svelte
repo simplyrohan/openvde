@@ -1,6 +1,6 @@
 <script lang="ts">
   import { Eye, EyeOff } from '@lucide/svelte';
-  import { selected } from '$lib/selected.svelte';
+  import { selected, selection } from '$lib/selected.svelte';
   import { Model, type Plane } from '$lib/primitives.svelte';
 
   let { models }: { models: (Model | Plane)[] } = $props();
@@ -12,6 +12,10 @@
       {#if model instanceof Model}
         <button
           class="model-name"
+          disabled={!!selection.active && selection.active !== 'models'}
+          onmousedown={(event) => {
+            if (selection.active === 'models') event.preventDefault();
+          }}
           aria-pressed={model.selected}
           onclick={() => {
             if (model.selected) {
@@ -30,6 +34,7 @@
       {:else}
         <button
           class="model-name"
+          disabled={!!selection.active}
           aria-pressed={model.selected}
           onclick={() => {
             if (model.selected) {

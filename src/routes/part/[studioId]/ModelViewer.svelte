@@ -30,29 +30,14 @@
         }}
         onclick={(e: IntersectionEvent<MouseEvent>) => {
           e.stopPropagation();
-          if (node.selected) {
-            // node.selected = false;
-
-            if (node.type == 'edge') {
-              selected.edges.splice(
-                selected.edges.indexOf(node.getShallow()),
-                1,
-              );
-            } else {
-              selected.faces.splice(
-                selected.faces.indexOf(node.getShallow()),
-                1,
-              );
-            }
-          } else {
-            // node.selected = true;
-
-            if (node.type == 'edge') {
-              selected.edges.push(node.getShallow());
-            } else {
-              selected.faces.push(node.getShallow());
-            }
-          }
+          const items = node.type === 'edge' ? selected.edges : selected.faces;
+          const index = items.findIndex(
+            (item) =>
+              item.id === node.id &&
+              item.model.binding?.id === model.binding?.id,
+          );
+          if (index === -1) items.push(node.getShallow());
+          else items.splice(index, 1);
         }}
       ></T>
     {/each}

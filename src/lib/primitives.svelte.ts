@@ -1,5 +1,4 @@
 // Primitives are objects that exist in the Python runtime and are a result of some AST
-import isEqual from 'lodash/isEqual';
 
 import { LineSegments2 } from 'three/examples/jsm/Addons.js';
 import * as THREE from 'three';
@@ -168,7 +167,11 @@ export class Face extends Primitive<ShallowFace> implements IndexedPrimitive {
   type: 'face' = 'face' as const;
 
   // selected = $state(false);
-  selected = $derived(selected.faces.some((f) => f.id == this.id));
+  selected = $derived(
+    selected.faces.some(
+      (f) => f.id === this.id && f.model.binding?.id === this.model.binding?.id,
+    ),
+  );
 
   hovered = $state(false);
 
@@ -198,7 +201,9 @@ export class Edge extends Primitive<ShallowEdge> implements IndexedPrimitive {
 
   // selected = $state(false);
   selected = $derived(
-    selected.edges.some((e) => isEqual(e, this.getShallow())),
+    selected.edges.some(
+      (e) => e.id === this.id && e.model.binding?.id === this.model.binding?.id,
+    ),
   );
   hovered = $state(false);
 

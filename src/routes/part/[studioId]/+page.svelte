@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
+  import { onDestroy, onMount } from 'svelte';
   import { goto } from '$app/navigation';
   import { page } from '$app/state';
   import { resolve } from '$app/paths';
@@ -34,6 +34,7 @@
   import { Studio } from '$lib/codegen/codegen.svelte';
   import type { DraftFeature, Tool } from '$lib/codegen/tools.svelte';
   import { currentProject } from '$lib/project.svelte';
+  import { clearSelection, pruneSelection } from '$lib/selected.svelte';
 
   import { LoaderCircle } from '@lucide/svelte';
   import Primitives from './Primitives.svelte';
@@ -50,6 +51,12 @@
 
     return studio;
   });
+
+  $effect.pre(() => {
+    pruneSelection(currentStudio?.bindings ?? []);
+  });
+
+  onDestroy(() => clearSelection());
 
   // todo: cache model regeration per-model
   let entities = $derived.by(async () => {
@@ -187,6 +194,7 @@
         draft={draftFeature.draft}
         boundTo={draftFeature.boundTo}
         onBeforeClose={() => {
+          clearSelection();
           draftFeature.draft = undefined;
           draftFeature.boundTo = undefined;
         }}

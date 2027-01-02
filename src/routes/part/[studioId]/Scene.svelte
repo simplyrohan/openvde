@@ -3,8 +3,23 @@
   import { T, useThrelte } from '@threlte/core';
   import { OrbitControls, interactivity } from '@threlte/extras';
   import type { Snippet } from 'svelte';
+  import { selection } from '$lib/selected.svelte';
 
-  interactivity();
+  interactivity({
+    filter(hits) {
+      // Filter before dispatch so an incompatible hit cannot obscure a valid one.
+      switch (selection.active) {
+        case 'faces':
+          return hits.filter(({ object }) => object.userData.face);
+        case 'edges':
+          return hits.filter(({ object }) => object.userData.edge);
+        case 'models':
+          return [];
+        default:
+          return hits;
+      }
+    },
+  });
 
   let { children }: { children: Snippet } = $props();
 

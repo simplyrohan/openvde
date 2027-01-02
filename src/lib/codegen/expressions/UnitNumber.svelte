@@ -21,4 +21,9 @@
   });
 </script>
 
-<input type="number" class:error={!(valid == true)} bind:value />
+<input
+  type="number"
+  class:error={!(valid == true)}
+  bind:value
+  onfocus={(event) => event.currentTarget.select()}
+/>
